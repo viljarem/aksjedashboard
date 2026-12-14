@@ -1,0 +1,191 @@
+"""eksporter.py – kjører motoren på kurs-data og skriver filene appen leser.
+
+    python -m bygg.eksporter <sti til kurs-data> <utmappe>
+
+Skriver <ut>/screener.json (én rad per aktiv aksje + markedsoversikt) og
+<ut>/d/00.json … 23.json (pakker med kurser, handler, brudd uten volum og setups per aksje).
+Kursene er kun splittjustert, som TradingView.
+"""
+from __future__ import annotations
+import json, math, sys
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+from motor import indikatorer, k2, parametre as P
+
+INDEKS = "OSEBX.OL"
+ANTALL_PAKKER = 24
+
+
+def _r(x, sig=5):
+    """Avrund til et fornuftig antall sifre; NaN -> None."""
+    if x is None or (isinstance(x, float) and (math.isnan(x) or math.isinf(x))):
+        return None
+    x = float(x)
+    if x == 0:
+        return 0
+    dec = max(0, min(4, sig - 1 - int(math.floor(math.log10(abs(x))))))
+    y = round(x, dec)
+    return int(y) if y == int(y) and abs(y) < 1e15 else y
+
+
+def _pris(a):
+    return [_r(x, 6) for x in a]
+
+
+def _dag(ts) -> int:
+    return int(pd.Timestamp(ts).value // 86_400_000_000_000)
+
+
+def main(kursdata: str, ut: str):
+    sys.path.insert(0, kursdata)
+    from kursdata import les_priser
+    rot = Path(kursdata); utm = Path(ut); (utm / "d").mkdir(parents=True, exist_ok=True)
+    status = json.loads((rot / "data/oslo/status.json").read_text())
+    reg = pd.read_csv(rot / "data/oslo/tickere.csv").set_index("ticker")
+
+    df = les_priser("oslo").drop(columns=["Dividends", "Splits"])
+    df = df.dropna(subset=["Close", "High", "Low", "Open"])
+    df = df[(df["Close"] > 0) & (df["High"] >= df["Low"]) & (df["Volume"] > 0)]
+    df = df.sort_values(["Ticker", "Date"]).drop_duplicates(["Ticker", "Date"]).reset_index(drop=True)
+    aksjer = df[df["Ticker"] != INDEKS].copy()
+    aksjer["RS"] = indikatorer.rs_rating(aksjer)
+    siste = df["Date"].max()
+
+    rader, filer, n_handler = [], {}, 0
+    for t, g in df.groupby("Ticker", sort=True):
+        g = g.set_index("Date").drop(columns="Ticker")
+        er_indeks = t == INDEKS
+        kort = t.replace(".OL", "")
+        navn = str(reg.loc[t, "navn"]).title() if t in reg.index else kort
+        dager = [_dag(x) for x in g.index]
+        fil = {"t": kort, "navn": "Oslo Børs hovedindeks" if er_indeks else navn, "d": dager,
+               "o": _pris(g["Open"]), "h": _pris(g["High"]), "l": _pris(g["Low"]), "c": _pris(g["Close"]),
+               "v": [int(x) for x in g["Volume"]]}
+        filer[kort] = fil
+        if er_indeks or len(g) < 60:
+            if er_indeks:
+                c = g["Close"]
+                indeks = {"close": _r(c.iloc[-1], 6), "endring": _r(c.iloc[-1] / c.iloc[-2] - 1, 3),
+                          "serie": [[_dag(x), _r(y, 6)] for x, y in c.iloc[-260:].items()],
+                          "over_sma50": bool(c.iloc[-1] > c.rolling(50).mean().iloc[-1]),
+                          "over_sma200": bool(c.iloc[-1] > c.rolling(200).mean().iloc[-1])}
+            continue
+        if "RS" not in g:
+            g["RS"] = aksjer.loc[aksjer["Ticker"] == t, "RS"].to_numpy()
+        d = indikatorer.forbered(g)
+        res = k2.kjor(d)
+        naa = res["naa"]
+        dg = lambda i: dager[i] if i is not None and 0 <= i < len(dager) else None
+
+        handler = []
+        for p in res["handler"]:
+            hd = {"type": p["type"], "inn_d": dg(p["inn_i"]), "inn": _r(p["inn"], 6), "stopp": _r(p["stopp"], 6),
+                  "pivot": _r(p["pivot"], 6), "rvol": _r(p["rvol"], 3), "tt": p["tt"]}
+            if p["type"] == "40D":
+                hd["base"] = [dg(max(0, p["base"][0])), _r(p["base"][1], 6), _r(p["base"][2], 6)]
+            else:
+                hd["punkter"] = [[dg(i), _r(x, 6)] for i, x in p["punkter"]]
+                hd["pivot_d"] = dg(p["pivot_i"])
+            if p["ut_i"] is not None:
+                hd.update(ut_d=dg(p["ut_i"]), ut=_r(p["ut"], 6), grunn=p["grunn"], pct=_r(p["pct"], 4), R=_r(p["R"], 3))
+            handler.append(hd)
+        n_handler += len(handler)
+        fil["handler"] = handler
+        fil["lavvol"] = [{"type": x["type"], "d": dg(x["i"]), "pivot": _r(x["pivot"], 6), "stopp": _r(x["stopp"], 6),
+                          "vr0": _r(x["vr0"], 3), "krav": x["krav"], "vol_d": dg(x["vol_i"]), "vol_vr": _r(x["vol_vr"], 3)}
+                         for x in res["lavvol"]]
+        nu = {}
+        if naa["vcp"]:
+            w = naa["vcp"]
+            nu["vcp"] = {"pivot": _r(w["pivot"], 6), "pivot_d": dg(w["pivot_i"]), "stopp": _r(w["stopp"], 6),
+                         "punkter": [[dg(i), _r(x, 6)] for i, x in w["punkter"]],
+                         "dybder": [_r(x * 100, 3) for x in w["dybder"]], "setup": w["setup"]}
+        if naa["d40"]:
+            w = naa["d40"]
+            nu["d40"] = {"pivot": _r(w["pivot"], 6), "stopp": _r(w["stopp"], 6), "fra_d": dg(max(0, w["fra_i"])),
+                         "dybde": _r(w["dybde"] * 100, 3), "setup": w["setup"]}
+        nu["lv"] = [{"type": x["type"], "d": dg(x["i"]), "pivot": _r(x["pivot"], 6), "stopp": _r(x["stopp"], 6),
+                     "vr0": _r(x["vr0"], 3), "beste": _r(x["beste"], 3), "krav": x["krav"],
+                     "voldag": x["voldag"], "dag": x["dag"]} for x in naa["lv"]]
+        fil["naa"] = nu
+
+        # --- rad til screeneren: bare aksjer som fortsatt handles ---
+        aktiv = (t not in reg.index or int(reg.loc[t, "aktiv"]) == 1) and g.index[-1] >= siste - pd.Timedelta(days=10)
+        if not aktiv:
+            continue
+        c = d["Close"]; siste_c = float(c.iloc[-1])
+        vsn = d["Vsnitt50"].iloc[-1]
+        aapne = naa["aapne"]
+        lukkede = [p for p in res["handler"] if p["ut_i"] is not None]
+        rad = {
+            "t": kort, "navn": navn, "marked": str(reg.loc[t, "marked"]) if t in reg.index else "",
+            "dato": dager[-1], "close": _r(siste_c, 6),
+            "endring": _r(siste_c / float(c.iloc[-2]) - 1, 3),
+            "uke": _r(siste_c / float(c.iloc[-6]) - 1, 3) if len(c) > 6 else None,
+            "mnd": _r(siste_c / float(c.iloc[-22]) - 1, 3) if len(c) > 22 else None,
+            "tt": naa["tt"], "krit": [bool(x) for x in d.attrs["tt_krit"]],
+            "rs": _r(d["RS"].iloc[-1], 3), "rvol": _r(d["Volume"].iloc[-1] / vsn, 3) if vsn > 0 else None,
+            "oms": _r(d["Omsetning20"].iloc[-1], 3),
+            "fra_hoy": _r(siste_c / d["Hi52"].iloc[-1] - 1, 3), "fra_lav": _r(siste_c / d["Lo52"].iloc[-1] - 1, 3),
+            "sma50": _r(siste_c / d["SMA50"].iloc[-1] - 1, 3), "sma200": _r(siste_c / d["SMA200"].iloc[-1] - 1, 3),
+            "vcp_status": naa["vcp_status"], "d40_status": naa["d40_status"],
+            "spark": [_r(x, 4) for x in c.iloc[-60:]],
+            "n_handler": len(lukkede),
+            "snitt_R": _r(float(np.mean([p["R"] for p in lukkede])), 3) if lukkede else None,
+        }
+        for key in ("vcp", "d40"):
+            w, br, st = naa[key], naa[key + "_brudd"], naa[key + "_status"]
+            if st == 1 and w:
+                rad[key] = {"pivot": _r(w["pivot"], 6), "stopp": _r(w["stopp"], 6), "avstand": _r(w["avstand"], 3)}
+                if key == "vcp":
+                    rad[key].update(antall=w["antall"], siste=_r(w["siste"], 3),
+                                    dybder=[_r(x * 100, 3) for x in w["dybder"]])
+                else:
+                    rad[key].update(dybde=_r(w["dybde"], 3))
+            elif st > 1 and br:
+                rad[key] = {"pivot": _r(br["pivot"], 6), "stopp": _r(br["stopp"], 6),
+                            "avstand": _r((br["pivot"] - siste_c) / br["pivot"], 3),
+                            "brudd_d": dg(br["i"]), "dager": len(g) - 1 - br["i"],
+                            "signal": br["signal"], "grunn": br["grunn"]}
+        if aapne:
+            rad["aapne"] = [{"type": p["type"], "inn_d": dg(p["inn_i"]), "inn": _r(p["inn"], 6),
+                             "stopp": _r(p["stopp"], 6), "pct": _r(siste_c / p["inn"] - 1, 3),
+                             "dager": len(g) - 1 - p["inn_i"]} for p in aapne]
+        if naa["lv"]:
+            rad["lv"] = [{"type": x["type"], "dag": x["dag"], "pivot": _r(x["pivot"], 6), "voldag": x["voldag"],
+                          "andel": _r(max(x["vr0"], x["beste"] or 0) / x["krav"], 3)} for x in naa["lv"]]
+        # Solgt siste handelsdag (til dashbordet)
+        solgt = [p for p in lukkede if p["ut_i"] == len(g) - 1 and g.index[-1] == siste]
+        if solgt:
+            rad["solgt"] = [{"type": p["type"], "grunn": p["grunn"], "pct": _r(p["pct"], 3), "R": _r(p["R"], 3)} for p in solgt]
+        rader.append(rad)
+
+    alle = pd.DataFrame(rader)
+    likvide = alle[alle["oms"] >= P.MIN_OMS]
+    meta = {
+        "regelsett": P.REGELSETT, "siste_handelsdag": f"{siste:%Y-%m-%d}", "dato": _dag(siste),
+        "kjort": status.get("kjort"), "dekning": status.get("dekning"), "komplett": status.get("komplett"),
+        "antall": len(alle), "likvide": len(likvide),
+        "tt7": int((likvide["tt"] == 7).sum()), "tt6": int((likvide["tt"] >= 6).sum()),
+        "over_sma50": int((likvide["sma50"] > 0).sum()), "over_sma200": int((likvide["sma200"] > 0).sum()),
+        "opp": int((likvide["endring"] > 0).sum()), "ned": int((likvide["endring"] < 0).sum()),
+        "indeks": indeks, "handler_totalt": n_handler,
+    }
+    # Kursfilene pakkes i ANTALL_PAKKER filer (ca. 12 aksjer i hver), så appen henter
+    # én liten pakke per chart og publiseringen slipper å håndtere 300 småfiler.
+    for gammel in (utm / "d").glob("*.json"):
+        gammel.unlink()
+    navn = sorted(filer)
+    pakker = {}
+    for nr in range(ANTALL_PAKKER):
+        del_ = navn[nr * len(navn) // ANTALL_PAKKER:(nr + 1) * len(navn) // ANTALL_PAKKER]
+        (utm / "d" / f"{nr:02d}.json").write_text(json.dumps({t: filer[t] for t in del_}, separators=(",", ":")))
+        pakker.update({t: nr for t in del_})
+    (utm / "screener.json").write_text(json.dumps({"meta": meta, "pakker": pakker, "rader": rader}, separators=(",", ":")))
+    print(f"{len(rader)} aksjer, {n_handler} handler, siste handelsdag {siste:%Y-%m-%d}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "app")

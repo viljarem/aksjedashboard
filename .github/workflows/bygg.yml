@@ -1,0 +1,57 @@
+# Bygger appens datafiler fra kurs-data etter børsslutt og legger appen ut på GitHub Pages.
+# kurs-data henter kurser kl. xx:40 (første forsøk ca. 17:40 norsk tid, backup hver time).
+# Denne jobben kjører et kvarter etter hvert forsøk og bygger bare når kurs-data har nye kurser.
+name: Bygg app-data
+on:
+  schedule:
+    - cron: "55 15,16,17,18,20 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: bygg
+  cancel-in-progress: false
+jobs:
+  bygg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: viljarem/kurs-data
+          path: kurs-data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Er kursene nye?
+        id: ny
+        run: |
+          ny=$(jq -r .siste_handelsdag kurs-data/data/oslo/status.json)
+          gammel=$(jq -r .meta.siste_handelsdag app/screener.json 2>/dev/null || echo "")
+          komplett=$(jq -r .komplett kurs-data/data/oslo/status.json)
+          if [ "$ny" != "$gammel" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "kjor=ja" >> "$GITHUB_OUTPUT"; fi
+          echo "kurs-data: $ny (komplett: $komplett), appen: $gammel"
+      - name: Kjør motoren
+        if: steps.ny.outputs.kjor == 'ja'
+        run: python -m bygg.eksporter kurs-data app
+      - name: Lagre screener.json (brukes til å se om kursene er nye)
+        if: steps.ny.outputs.kjor == 'ja'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add app/screener.json
+          git commit -m "Data $(jq -r .meta.siste_handelsdag app/screener.json)" || exit 0
+          git push
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.ny.outputs.kjor == 'ja'
+        with:
+          path: app
+      - uses: actions/deploy-pages@v4
+        if: steps.ny.outputs.kjor == 'ja'
