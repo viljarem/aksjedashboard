@@ -118,6 +118,15 @@ tbody tr.klikk:hover{background:var(--flate2)}
 #screenerkort{padding:0;overflow:hidden}
 #screenerkort .rull{max-height:calc(100vh - 210px)}
 svg.spark{width:84px;height:24px;display:block}
+.minigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.mini{background:var(--flate);border:1px solid var(--linje);border-radius:12px;padding:12px 12px 10px;box-shadow:var(--skygge);cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:6px}
+.mini:hover{border-color:var(--dempet)}
+.mini .hode{display:flex;align-items:baseline;gap:8px;min-width:0}
+.mini .hode .tk{font-size:17px}
+.mini .hode .nv{color:var(--dempet);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.mini .hode .kurs{font-weight:700;white-space:nowrap}
+.mini canvas{width:100%;height:170px;display:block}
+.mini .fot2{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12px;color:var(--dempet);min-height:22px}
 /* Chart */
 .chartoppsett{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
 .charthode{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:10px}
@@ -216,7 +225,7 @@ const KRIT = ["Close over SMA150 og SMA200", "SMA150 over SMA200", "SMA200 stige
 /* ---------- innstillinger (lagres i denne nettleseren) ---------- */
 const STD = {tema: "auto", type: "candlestick", sma50: true, sma150: false, sma200: true, volum: true, log: false, periode: 2,
   vis40: true, visVcp: true, visHandler: true, visLv: true, visSetup: true, visTT: true};
-let I = {...STD}, F = {tt: 6, likvid: true, status: "alle", sok: "", sort: "rs", ned: true}, valgt = "";
+let I = {...STD}, F = {tt: 6, likvid: true, status: "alle", sok: "", sort: "rs", ned: true, vis: "liste", per: 126}, valgt = "";
 try { Object.assign(I, JSON.parse(localStorage.getItem("brudd.innst") || "{}")); Object.assign(F, JSON.parse(localStorage.getItem("brudd.filter") || "{}")); valgt = localStorage.getItem("brudd.valgt") || ""; } catch (e) {}
 const lagre = () => { try { localStorage.setItem("brudd.innst", JSON.stringify(I)); localStorage.setItem("brudd.filter", JSON.stringify(F)); localStorage.setItem("brudd.valgt", valgt); } catch (e) {} };
 function settTema() { const r = document.documentElement; if (I.tema === "auto") r.removeAttribute("data-tema"); else r.setAttribute("data-tema", I.tema); }
@@ -335,11 +344,14 @@ function visScreener() {
     el.dataset.bygd = 1;
     el.innerHTML = '<div class="filtre"><div class="gruppe" id="f-tt"><span>Trend template</span>' + [0, 5, 6, 7].map(n => '<button class="valg" data-tt="' + n + '">' + (n ? (n === 7 ? "7/7" : "minst " + n) : "Alle") + "</button>").join("") + "</div>" +
       '<div class="gruppe" id="f-st"><span>Vis</span>' + [["alle", "Alle"], ["setup", "Setups"], ["brudd", "Ferske brudd"], ["lv", "Uten volum"], ["aapen", "Åpne handler"]].map(([k, n]) => '<button class="valg" data-st="' + k + '">' + n + "</button>").join("") + "</div>" +
-      '<div class="gruppe"><button class="valg" id="f-lik">Bare likvide</button></div><span class="antall" id="f-ant"></span></div><div class="kort" id="screenerkort"><div class="rull"><table><thead><tr>' +
+      '<div class="gruppe"><button class="valg" id="f-lik">Bare likvide</button></div>' +
+      '<div class="gruppe" id="f-vis"><span>Visning</span><button class="valg" data-vis="liste">Liste</button><button class="valg" data-vis="graf">Grafer</button></div>' +
+      '<div class="gruppe" id="f-per"><span>Periode</span>' + [[63, "3 mnd"], [126, "6 mnd"], [252, "1 år"]].map(([n, t]) => '<button class="valg" data-per="' + n + '">' + t + "</button>").join("") + "</div>" +
+      '<span class="antall" id="f-ant"></span></div><div class="minigrid" id="s-graf" hidden></div><div class="kort" id="screenerkort"><div class="rull"><table><thead><tr>' +
       KOL.map(([k, n, c]) => '<th class="' + (c || "") + '">' + (k ? '<button data-sort="' + k + '">' + n + "<span></span></button>" : n) + "</th>").join("") + '</tr></thead><tbody id="s-rader"></tbody></table></div></div>';
     el.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.tt != null) F.tt = +b.dataset.tt; else if (b.dataset.st) F.status = b.dataset.st; else if (b.id === "f-lik") F.likvid = !F.likvid;
+      if (b.dataset.tt != null) F.tt = +b.dataset.tt; else if (b.dataset.st) F.status = b.dataset.st; else if (b.id === "f-lik") F.likvid = !F.likvid; else if (b.dataset.vis) F.vis = b.dataset.vis; else if (b.dataset.per) F.per = +b.dataset.per;
       else if (b.dataset.sort) { if (F.sort === b.dataset.sort) F.ned = !F.ned; else { F.sort = b.dataset.sort; F.ned = !["t", "pivot"].includes(F.sort); } } else return;
       lagre(); visScreener();
     });
@@ -347,11 +359,66 @@ function visScreener() {
   el.querySelectorAll("[data-tt]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.tt === F.tt));
   el.querySelectorAll("[data-st]").forEach(b => b.setAttribute("aria-pressed", b.dataset.st === F.status));
   $("#f-lik").setAttribute("aria-pressed", F.likvid);
+  el.querySelectorAll("[data-vis]").forEach(b => b.setAttribute("aria-pressed", b.dataset.vis === F.vis));
+  el.querySelectorAll("[data-per]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.per === F.per));
+  const graf = F.vis === "graf"; $("#f-per").hidden = !graf; $("#s-graf").hidden = !graf; $("#screenerkort").hidden = graf;
   el.querySelectorAll("[data-sort] span").forEach(s => s.textContent = s.parentNode.dataset.sort === F.sort ? (F.ned ? " ↓" : " ↑") : "");
   liste = filtrer();
   $("#f-ant").textContent = liste.length + " av " + RADER.length + " aksjer";
+  if (graf) { visGrafer(); return; }
   const st = (s, w) => '<span class="st s' + s + '" title="' + esc(w && w.grunn ? w.grunn : "") + '">' + (s === 2 && w ? "Ferskt brudd " + w.dager + " d" : STATUS[s].split(",")[0]) + "</span>";
   $("#s-rader").innerHTML = liste.map(r => { const tp = tilPivot(r); return '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + '</span> <span class="dempet">' + esc(r.navn) + '</span></td><td class="h">' + kr(r.close) + '</td><td class="h ' + fortegn(r.endring) + '">' + pst(r.endring) + '</td><td class="h ' + fortegn(r.mnd) + '">' + pst(r.mnd) + "</td><td>" + ttPrikker(r) + '</td><td class="h">' + (r.rs == null ? "–" : Math.round(r.rs)) + '</td><td class="h">' + gang(r.rvol) + '</td><td class="h">' + mill(r.oms) + '</td><td class="h">' + pst0(r.fra_hoy) + "</td><td>" + st(r.vcp_status, r.vcp) + "</td><td>" + st(r.d40_status, r.d40) + '</td><td class="h">' + (tp == null ? "–" : pst0(tp)) + "</td><td>" + spark(r.spark, r.spark[r.spark.length - 1] >= r.spark[0] ? css("--opp") : css("--ned")) + "</td></tr>"; }).join("") || '<tr><td colspan="13" class="tom" style="padding:16px">Ingen aksjer passer filteret.</td></tr>';
+}
+
+/* ---------- screener som små grafer ---------- */
+let miniObs = null;
+function miniLinjer(r) {
+  const a = [], sett = new Set(), legg = (y, farge, strek, tekst) => { const k = farge + y; if (y == null || sett.has(k)) return; sett.add(k); a.push({y, farge, strek, tekst}); };
+  for (const [k, typ, c] of [["vcp", "VCP", "--vcp"], ["d40", "40D", "--c40"]]) {
+    const st = r[k + "_status"], w = r[k];
+    if (w && st >= 1 && st <= 3) { legg(w.pivot, c, [5, 3], typ + " pivot " + kr(w.pivot)); if (st < 3) legg(w.stopp, "--ned", [2, 3], "stopp " + kr(w.stopp)); }
+  }
+  for (const p of r.aapne || []) { legg(p.inn, p.type === "40D" ? "--c40" : "--vcp", [], p.type + " kjøpt " + kr(p.inn)); legg(p.stopp, "--ned", [5, 3], "stopp " + kr(p.stopp)); }
+  for (const x of r.lv || []) legg(x.pivot, "--lv", [5, 3], x.type + " uten volum " + kr(x.pivot));
+  return a;
+}
+function tegnMini(cv, f, r) {
+  const n = Math.min(F.per, f.c.length), i0 = f.c.length - n, dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!W || !n) return;
+  cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const opp = css("--opp"), ned = css("--ned"), dempet = css("--dempet"), linje = css("--linje"), hV = 24, hP = H - hV - 6, hoyre = 4, pw = (W - hoyre) / n;
+  let lo = Infinity, hi = -Infinity, vMax = 0;
+  for (let i = i0; i < f.c.length; i++) { if (f.l[i] < lo) lo = f.l[i]; if (f.h[i] > hi) hi = f.h[i]; if (f.v[i] > vMax) vMax = f.v[i]; }
+  const linjer = miniLinjer(r).filter(l => l.y > lo * .85 && l.y < hi * 1.15);
+  for (const l of linjer) { if (l.y < lo) lo = l.y; if (l.y > hi) hi = l.y; }
+  const sp = (hi - lo) || 1, y = p => 4 + (hi - p) / sp * (hP - 8), x = i => (i - i0 + .5) * pw;
+  g.strokeStyle = linje; g.lineWidth = 1; g.beginPath(); g.moveTo(0, hP + .5); g.lineTo(W, hP + .5); g.stroke();
+  const s50 = sma(f.c, 50); g.strokeStyle = dempet; g.globalAlpha = .7; g.lineWidth = 1.2; g.beginPath(); let forste = true;
+  for (let i = i0; i < f.c.length; i++) { if (s50[i] == null) continue; forste ? g.moveTo(x(i), y(s50[i])) : g.lineTo(x(i), y(s50[i])); forste = false; }
+  g.stroke(); g.globalAlpha = 1;
+  const bw = Math.max(1, Math.min(7, pw * .7));
+  for (let i = i0; i < f.c.length; i++) {
+    const c = f.c[i] >= f.o[i] ? opp : ned, xx = x(i);
+    g.strokeStyle = c; g.fillStyle = c; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(xx) + .5, y(f.h[i])); g.lineTo(Math.round(xx) + .5, y(f.l[i])); g.stroke();
+    const y1 = y(Math.max(f.o[i], f.c[i])), y2 = y(Math.min(f.o[i], f.c[i])); g.fillRect(xx - bw / 2, y1, bw, Math.max(1, y2 - y1));
+    g.globalAlpha = .45; const vh = vMax ? f.v[i] / vMax * (hV - 2) : 0; g.fillRect(xx - bw / 2, H - vh, bw, vh); g.globalAlpha = 1;
+  }
+  for (const h of f.handler || []) { const i = f.d.indexOf(h.inn_d); if (i < i0) continue; const c = css(h.type === "40D" ? "--c40" : "--vcp"), xx = x(i), yy = Math.min(hP - 2, y(f.l[i]) + 10); g.fillStyle = c; g.beginPath(); g.moveTo(xx, yy - 7); g.lineTo(xx - 5, yy + 1); g.lineTo(xx + 5, yy + 1); g.closePath(); g.fill(); }
+  g.font = "600 10.5px " + css("--font"); g.textBaseline = "bottom"; let brukt = [];
+  for (const l of linjer) {
+    const c = css(l.farge), yy = Math.round(y(l.y)) + .5; g.strokeStyle = c; g.lineWidth = 1.4; g.setLineDash(l.strek); g.beginPath(); g.moveTo(0, yy); g.lineTo(W, yy); g.stroke(); g.setLineDash([]);
+    let ty = yy - 2; if (ty < 14) ty = yy + 13; while (brukt.some(b => Math.abs(b - ty) < 12)) ty += 12; brukt.push(ty);
+    const tw = g.measureText(l.tekst).width; g.fillStyle = css("--flate"); g.globalAlpha = .8; g.fillRect(2, ty - 12, tw + 6, 12); g.globalAlpha = 1; g.fillStyle = c; g.fillText(l.tekst, 5, ty);
+  }
+}
+function visGrafer() {
+  const el = $("#s-graf"), st = (s, typ, w) => s ? '<span class="st s' + s + '">' + typ + " · " + (s === 2 && w ? "ferskt brudd " + w.dager + " d" : STATUS[s].split(",")[0].toLowerCase()) + "</span>" : "";
+  if (miniObs) miniObs.disconnect();
+  el.innerHTML = liste.map(r => { const tp = tilPivot(r); return '<div class="mini" data-t="' + esc(r.t) + '"><div class="hode"><span class="tk">' + esc(r.t) + '</span><span class="nv">' + esc(r.navn) + '</span><span class="kurs">' + kr(r.close) + ' <span class="' + fortegn(r.endring) + '">' + pst(r.endring) + '</span></span></div><canvas data-c="' + esc(r.t) + '" aria-label="Kursgraf ' + esc(r.t) + '"></canvas><div class="fot2">' + ttPrikker(r) + st(r.vcp_status, "VCP", r.vcp) + st(r.d40_status, "40D", r.d40) + (r.aapne ? '<span class="st s2">åpen ' + pst(r.aapne[0].pct) + "</span>" : "") + (tp != null ? "<span>til pivot " + pst0(tp) + "</span>" : "") + "</div></div>"; }).join("") || '<div class="tom">Ingen aksjer passer filteret.</div>';
+  const tegn = cv => hentFil(cv.dataset.c).then(f => tegnMini(cv, f, PER.get(cv.dataset.c))).catch(() => {});
+  if (!("IntersectionObserver" in window)) { el.querySelectorAll("canvas").forEach(tegn); return; }
+  miniObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { miniObs.unobserve(e.target); tegn(e.target); } }), {root: $("#main"), rootMargin: "300px"});
+  el.querySelectorAll("canvas").forEach(cv => miniObs.observe(cv));
 }
 
 /* ---------- chart ---------- */
