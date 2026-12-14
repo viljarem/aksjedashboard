@@ -245,13 +245,16 @@ const fortegn = x => x > 0 ? "opp" : x < 0 ? "ned" : "dempet";
 const STATUS = ["Ingen", "Setup, venter på brudd", "Ferskt brudd", "Over pivot, ikke signal", "Forlenget, ikke jag", "Falt under pivot"];
 const KRIT = ["Close over SMA150 og SMA200", "SMA150 over SMA200", "SMA200 stiger (22 dager)", "SMA50 over SMA150 over SMA200", "Close over SMA50", "Minst 30 % over 52-ukers lav", "Maks 25 % under 52-ukers høy"];
 
-/* ---------- innstillinger (lagres i denne nettleseren) ---------- */
+/* ---------- innstillinger (lagres i nettleseren og synkroniseres, se «synkronisering») ---------- */
 const STD = {tema: "auto", type: "candlestick", sma50: true, sma150: false, sma200: true, volum: true, log: false, periode: 2,
   vis40: true, visVcp: true, visHandler: true, visLv: true, visSetup: true, visTT: true,
   sma10: false, sma20: false, ema10: false, ema21: false, bb: false, volsma: true, rsi: false, obv: false, macd: false, rsl: false, atr: false};
-let I = {...STD}, F = {tt: 6, likvid: true, status: "alle", sok: "", sort: "rs", ned: true, vis: "liste", per: 126}, valgt = "";
+const FSTD = {tt: 6, likvid: true, status: "alle", sok: "", sort: "rs", ned: true, vis: "liste", per: 126};
+let I = {...STD}, F = {...FSTD}, valgt = "";
 try { Object.assign(I, JSON.parse(localStorage.getItem("brudd.innst") || "{}")); Object.assign(F, JSON.parse(localStorage.getItem("brudd.filter") || "{}")); valgt = localStorage.getItem("brudd.valgt") || ""; } catch (e) {}
-const lagre = () => { try { localStorage.setItem("brudd.innst", JSON.stringify(I)); localStorage.setItem("brudd.filter", JSON.stringify(F)); localStorage.setItem("brudd.valgt", valgt); } catch (e) {} };
+const synkInnst = () => { const {sok, ...f} = F; return {I, F: f}; };  // søketeksten følger ikke med til andre enheter
+let sistInnst = JSON.stringify(synkInnst());
+const lagre = () => { try { localStorage.setItem("brudd.innst", JSON.stringify(I)); localStorage.setItem("brudd.filter", JSON.stringify(F)); localStorage.setItem("brudd.valgt", valgt); } catch (e) {} const s = JSON.stringify(synkInnst()); if (s !== sistInnst) { sistInnst = s; endret("innst"); } };
 function settTema() { const r = document.documentElement; if (I.tema === "auto") r.removeAttribute("data-tema"); else r.setAttribute("data-tema", I.tema); }
 settTema();
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -474,7 +477,7 @@ const TEGNEVERKTOY = [
   ["fibonacci", "Fibonacci-nivåer", '<path d="M3 5h18M3 10h18M3 14h18M3 19h18"/>'],
   ["measure-xy", "Mål avstand og endring", '<path d="M4 20V4M4 20h16M8 20v-3M12 20v-5M16 20v-3M4 16h3M4 12h5M4 8h3"/>']];
 const tegnNokkel = t => "brudd.tegn." + t;
-function lagreTegninger() { if (!graf || !grafT) return; try { const a = (graf.options.annotations && graf.options.annotations.length === graf.annotations.length ? graf.options.annotations : graf.annotations.map(x => x.userOptions)); localStorage.setItem(tegnNokkel(grafT), JSON.stringify(a)); } catch (e) {} oppdaterTegnKnapper(); }
+function lagreTegninger() { if (!graf || !grafT) return; try { const a = (graf.options.annotations && graf.options.annotations.length === graf.annotations.length ? graf.options.annotations : graf.annotations.map(x => x.userOptions)); const s = JSON.stringify(a), k = tegnNokkel(grafT); if (s !== (localStorage.getItem(k) || "[]")) { localStorage.setItem(k, s); endret("tegn." + grafT); } } catch (e) {} oppdaterTegnKnapper(); }
 function hentTegninger(t) { try { const a = JSON.parse(localStorage.getItem(tegnNokkel(t)) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function oppdaterTegnKnapper() { const a = $("#slett-valgt"), b = $("#slett-alle"); if (a) a.disabled = !valgtTegning; if (b) b.disabled = !graf || !graf.annotations.length; }
 
@@ -687,9 +690,91 @@ function visInnst() {
     '<div class="felt"><div class="lbl">Paneler og akse</div><div>' + br("volum", "Volum") + br("visTT", "Trend template-stripe") + br("log", "Logaritmisk prisakse") + "</div></div></div>" +
     '<div class="kort"><h2>Signaler i chart</h2><div class="felt"><div class="lbl">Bruddtyper</div><div>' + br("vis40", "40D-base") + br("visVcp", "VCP") + "</div></div>" +
     '<div class="felt"><div class="lbl">Vis<small>Tersklene er låst til regelsett K2</small></div><div>' + br("visHandler", "Handler med resultat") + br("visLv", "Brudd uten nok volum") + br("visSetup", "Setups som venter på brudd") + "</div></div></div>" +
-    '<div class="kort"><h2>Data</h2><p style="margin:0" class="dempet">Sluttkurser per ' + esc(dato(META.dato, true)) + ", hentet " + esc(META.kjort || "") + ". " + META.antall + " aksjer på Oslo Børs, Euronext Expand og Euronext Growth, " + META.handler_totalt + " K2-handler siden 2017. Kursene er splittjustert, ikke utbyttejustert, som i TradingView. Innstillingene lagres i denne nettleseren.</p></div></div>";
+    '<div class="kort"><h2>Data</h2><p style="margin:0" class="dempet">Sluttkurser per ' + esc(dato(META.dato, true)) + ", hentet " + esc(META.kjort || "") + ". " + META.antall + " aksjer på Oslo Børs, Euronext Expand og Euronext Growth, " + META.handler_totalt + " K2-handler siden 2017. Kursene er splittjustert, ikke utbyttejustert, som i TradingView.</p><p style='margin:8px 0 0' class='dempet' id='synkstatus'></p></div></div>";
+  visSynk();
   el.onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k; I[k] = k === "periode" ? +b.dataset.v : b.dataset.v; lagre(); settTema(); visInnst(); };
   el.onchange = e => { const k = e.target.dataset.k; if (!k) return; I[k] = e.target.checked; lagre(); };
+}
+
+/* ---------- synkronisering mellom enheter ----------
+   Innstillinger og tegninger ligger alltid i localStorage, så appen virker uten nett og uten innlogging.
+   Når siden kjører som Claude-side, speiles de til en privat samling per bruker (data/users/<id>):
+   ett dokument «innst» og ett dokument per aksje med tegninger. Hvert dokument har tidsstempel t,
+   og nyeste endring vinner. Eldre tegninger uten tidsstempel slås sammen med det som ligger lagret. */
+const SY = {kol: null, klar: false, t: {}, fjernT: {}, timer: {}, kjede: {}, status: "lokal", sist: 0, venter: false, vakt: 0};
+try { SY.t = JSON.parse(localStorage.getItem("brudd.synk") || "{}") || {}; } catch (e) {}
+const lagreSynkT = () => { try { localStorage.setItem("brudd.synk", JSON.stringify(SY.t)); } catch (e) {} };
+const dokId = n => n === "innst" ? "innst" : "tegn-" + n.slice(5).replace(/[^A-Za-z0-9_.-]/g, c => "~" + c.charCodeAt(0).toString(16));
+function lokalVerdi(n) { return n === "innst" ? synkInnst() : hentTegninger(n.slice(5)); }
+function settLokal(n, v) {
+  if (n === "innst") {
+    if (!v || typeof v !== "object") return;
+    I = {...STD, ...(v.I || {})}; F = {...FSTD, ...(v.F || {}), sok: F.sok}; sistInnst = JSON.stringify(synkInnst());
+    try { localStorage.setItem("brudd.innst", JSON.stringify(I)); localStorage.setItem("brudd.filter", JSON.stringify(F)); } catch (e) {}
+  } else { try { localStorage.setItem(tegnNokkel(n.slice(5)), JSON.stringify(Array.isArray(v) ? v : [])); } catch (e) {} }
+}
+function endret(n) {
+  SY.t[n] = Math.max(Date.now(), (SY.fjernT[n] || 0) + 1); lagreSynkT();
+  if (SY.klar) { clearTimeout(SY.timer[n]); SY.timer[n] = setTimeout(() => send(n), 800); }
+}
+function send(n, forsok = 0) {
+  if (!SY.kol) return;
+  const t = SY.t[n] || 0, body = {n, t, v: JSON.parse(JSON.stringify(lokalVerdi(n)))};
+  SY.kjede[n] = (SY.kjede[n] || Promise.resolve()).then(() => SY.kol.doc(dokId(n)).set(body)).then(() => { SY.fjernT[n] = Math.max(SY.fjernT[n] || 0, t); SY.sist = Date.now(); visSynk("ok"); },
+    e => { if (e && e.code === "unavailable" && !forsok) setTimeout(() => send(n, 1), 1500 + Math.random() * 2000); else visSynk("feil"); });
+}
+function lokaleNokler() {
+  const a = new Set(Object.keys(SY.t)); if (localStorage.getItem("brudd.innst")) a.add("innst");
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("brudd.tegn.") && localStorage.getItem(k) !== "[]") a.add("tegn." + k.slice(11)); }
+  return a;
+}
+function motta(snap) {
+  const full = !snap.metadata.fromCache, fjern = new Map(), tegn = new Set(); let innst = false;
+  snap.docs.forEach(d => { const x = d.data(); if (x && typeof x.n === "string" && typeof x.t === "number" && (x.n === "innst" || x.n.startsWith("tegn."))) fjern.set(x.n, x); });
+  fjern.forEach((x, n) => {
+    SY.fjernT[n] = Math.max(SY.fjernT[n] || 0, x.t);
+    const lt = SY.t[n];
+    if (lt == null && n !== "innst" && hentTegninger(n.slice(5)).length) {
+      // Tegninger fra før synkroniseringen fantes: slå sammen i stedet for å overskrive.
+      const sett = new Set(), alle = [];
+      hentTegninger(n.slice(5)).concat(Array.isArray(x.v) ? x.v : []).forEach(a => { const k = JSON.stringify(a); if (!sett.has(k)) { sett.add(k); alle.push(a); } });
+      settLokal(n, alle); SY.t[n] = Math.max(Date.now(), x.t + 1); tegn.add(n);
+      if (SY.klar) send(n);
+    } else if (lt == null || x.t > lt) { settLokal(n, x.v); SY.t[n] = x.t; if (n === "innst") innst = true; else tegn.add(n); }
+  });
+  lagreSynkT();
+  if (full && !SY.klar) {
+    SY.klar = true; clearTimeout(SY.vakt); SY.sist = Date.now(); visSynk("ok");
+    lokaleNokler().forEach(n => { const x = fjern.get(n); if (!x || (SY.t[n] || 0) > x.t) send(n); });
+  }
+  if (innst || (grafT && tegn.has("tegn." + grafT))) oppfrisk(innst);
+}
+function oppfrisk(innst) {
+  // Vent med å tegne på nytt hvis brukeren er midt i en tegning eller skriver i et felt.
+  if (document.querySelector("#verktoy .aktiv") || (document.activeElement && document.activeElement.matches("input:not([type=checkbox]),textarea"))) { SY.venter = SY.venter === true || innst ? true : "tegn"; return; }
+  if (innst) { settTema(); if (META) rute(); }
+  else if (grafFil && grafFil.t === grafT && $("#v-chart").classList.contains("paa")) tegnGraf(grafFil, true);
+}
+document.addEventListener("focusout", () => setTimeout(() => { if (SY.venter && !document.querySelector("#verktoy .aktiv")) { const v = SY.venter; SY.venter = false; oppfrisk(v === true); } }, 400));
+function visSynk(s) {
+  if (s) SY.status = s;
+  const el = document.getElementById("synkstatus"); if (!el) return;
+  const kl = SY.sist ? new Date(SY.sist).toLocaleTimeString("nb-NO", {hour: "2-digit", minute: "2-digit"}) : "";
+  el.textContent = {lokal: "Innstillinger og tegninger lagres bare i denne nettleseren.",
+    kobler: "Kobler til synkronisering …",
+    treg: "Får ikke kontakt med synkroniseringen ennå. Endringer lagres i denne nettleseren og sendes når kontakten er tilbake.",
+    ok: "Innstillinger og tegninger synkroniseres mellom mobil og PC når du er logget inn på Claude" + (kl ? " (sist synkronisert " + kl + ")." : "."),
+    feil: "Synkroniseringen feilet. Endringene ligger trygt i denne nettleseren og sendes ved neste endring."}[SY.status];
+}
+async function synk() {
+  if (!window.claude || typeof claude.use !== "function") return;
+  try {
+    const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    const id = db && user ? await user.id() : null; if (!id) return;
+    SY.kol = db.collection("data/users/" + id); visSynk("kobler");
+    SY.vakt = setTimeout(() => { if (!SY.klar) visSynk("treg"); }, 10000);
+    SY.kol.onSnapshot(motta, () => { clearTimeout(SY.vakt); visSynk("feil"); });
+  } catch (e) { visSynk("lokal"); }
 }
 
 /* ---------- søk ---------- */
@@ -711,6 +796,7 @@ treff.addEventListener("click", () => { sok.value = ""; treff.hidden = true; });
 document.addEventListener("click", e => { if (!e.target.closest(".sok")) treff.hidden = true; });
 new MutationObserver(() => { if (META) rute(); }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme", "data-tema"]});
 start();
+synk();
 </script>
 </body>
 </html>
