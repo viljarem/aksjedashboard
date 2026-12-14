@@ -135,7 +135,27 @@ svg.spark{width:84px;height:24px;display:block}
 .charthode .kurs{font-size:20px;font-weight:700;margin-left:auto}
 .bla{display:flex;gap:4px}
 .bla button{border:1px solid var(--linje);background:var(--flate);border-radius:7px;width:30px;height:30px;display:grid;place-items:center}
-#graf{height:min(68vh,640px);min-height:420px}
+#graf{min-height:340px}
+.chartkort{position:relative}
+.chartkort:fullscreen{background:var(--bg);padding:16px;overflow:auto}
+.verktoy{display:flex;gap:3px;align-items:center;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
+.vk{flex:none;height:32px;min-width:32px;border:1px solid transparent;background:none;border-radius:7px;display:inline-grid;place-items:center;color:var(--dempet);padding:0}
+.vk svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vk:hover:not(:disabled){background:var(--flate2);color:var(--blekk)}
+.vk.aktiv,.vk[aria-pressed="true"]{background:var(--blekk);color:var(--flate)}
+.vk.bred{display:inline-flex;gap:6px;padding:0 10px;font-weight:600;border-color:var(--linje);color:var(--blekk);align-items:center}
+.vk.tekst{padding:0 8px;font-weight:700;font-size:12px}
+.vk:disabled{opacity:.35;cursor:default}
+.skille{width:1px;height:20px;background:var(--linje);flex:none;margin:0 4px}
+.indpanel{position:absolute;left:16px;z-index:20;background:var(--flate);border:1px solid var(--linje);border-radius:10px;box-shadow:var(--skygge);padding:12px 14px;width:min(360px,calc(100% - 32px));max-height:60vh;overflow:auto}
+.indpanel h3{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dempet);margin:12px 0 6px}
+.indpanel h3:first-child{margin-top:0}
+.indpanel .bryter{margin:0 14px 6px 0}
+.prikk{width:12px;height:3px;border-radius:2px;display:inline-block}
+.aktive{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11.5px;color:var(--dempet);min-height:16px;margin-bottom:2px}
+.aktive i{width:10px;height:3px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:middle}
+.highcharts-popup{display:none!important}
+@media (pointer:coarse){.vk{height:38px;min-width:38px}}
 .side{display:flex;flex-direction:column;gap:16px}
 .status td{padding:6px 6px;font-size:12.5px;white-space:normal;vertical-align:top}
 .status td:first-child{color:var(--dempet);white-space:nowrap;width:74px}
@@ -170,7 +190,8 @@ svg.spark{width:84px;height:24px;display:block}
   .merke,.stripe .fot{display:none}
   .nav{flex-direction:row;margin:0;flex:1;justify-content:space-around}
   .nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}
-  main{padding:14px}.marked{grid-template-columns:1fr}.felt{grid-template-columns:1fr}
+  main{padding:10px}.marked{grid-template-columns:1fr}.felt{grid-template-columns:1fr}
+  .chartkort{padding:12px 10px}.charthode .tk{font-size:22px}.charthode .kurs{font-size:17px}.charthode .navn{font-size:12px}
   claude-header,.topp{padding:8px 14px}
 }
 @media (prefers-reduced-motion:no-preference){.nav a,.valg{transition:background .12s,color .12s}}
@@ -205,8 +226,10 @@ svg.spark{width:84px;height:24px;display:block}
     </main>
   </div>
 </div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/11.4.8/highstock.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/highcharts/11.4.8/highcharts-more.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@12.1.2/highstock.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@12.1.2/highcharts-more.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@12.1.2/modules/annotations-advanced.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/highcharts@12.1.2/modules/stock-tools.js"></script>
 <script>
 "use strict";
 const DAG = 864e5, $ = (s, r = document) => r.querySelector(s);
@@ -224,7 +247,8 @@ const KRIT = ["Close over SMA150 og SMA200", "SMA150 over SMA200", "SMA200 stige
 
 /* ---------- innstillinger (lagres i denne nettleseren) ---------- */
 const STD = {tema: "auto", type: "candlestick", sma50: true, sma150: false, sma200: true, volum: true, log: false, periode: 2,
-  vis40: true, visVcp: true, visHandler: true, visLv: true, visSetup: true, visTT: true};
+  vis40: true, visVcp: true, visHandler: true, visLv: true, visSetup: true, visTT: true,
+  sma10: false, sma20: false, ema10: false, ema21: false, bb: false, volsma: true, rsi: false, obv: false, macd: false, rsl: false, atr: false};
 let I = {...STD}, F = {tt: 6, likvid: true, status: "alle", sok: "", sort: "rs", ned: true, vis: "liste", per: 126}, valgt = "";
 try { Object.assign(I, JSON.parse(localStorage.getItem("brudd.innst") || "{}")); Object.assign(F, JSON.parse(localStorage.getItem("brudd.filter") || "{}")); valgt = localStorage.getItem("brudd.valgt") || ""; } catch (e) {}
 const lagre = () => { try { localStorage.setItem("brudd.innst", JSON.stringify(I)); localStorage.setItem("brudd.filter", JSON.stringify(F)); localStorage.setItem("brudd.valgt", valgt); } catch (e) {} };
@@ -422,8 +446,13 @@ function visGrafer() {
 }
 
 /* ---------- chart ---------- */
-let graf = null, grafFil = null;
+let graf = null, grafFil = null, grafT = "", valgtTegning = null, osebxP = null;
 function sma(c, n) { const ut = new Array(c.length).fill(null); let s = 0; for (let i = 0; i < c.length; i++) { s += c[i]; if (i >= n) s -= c[i - n]; if (i >= n - 1) ut[i] = s / n; } return ut; }
+function ema(c, n) { const ut = new Array(c.length).fill(null), k = 2 / (n + 1); let e = null, s = 0; for (let i = 0; i < c.length; i++) { if (c[i] == null) continue; if (e == null) { s += c[i]; if (i >= n - 1) { e = s / n; ut[i] = e; } } else { e = c[i] * k + e * (1 - k); ut[i] = e; } } return ut; }
+function rsi(c, n) { const ut = new Array(c.length).fill(null); let opp = 0, ned = 0; for (let i = 1; i < c.length; i++) { const d = c[i] - c[i - 1], u = Math.max(d, 0), v = Math.max(-d, 0); if (i <= n) { opp += u / n; ned += v / n; } else { opp = (opp * (n - 1) + u) / n; ned = (ned * (n - 1) + v) / n; } if (i >= n) ut[i] = ned === 0 ? 100 : 100 - 100 / (1 + opp / ned); } return ut; }
+function obv(f) { const ut = new Array(f.c.length).fill(0); for (let i = 1; i < f.c.length; i++) ut[i] = ut[i - 1] + (f.c[i] > f.c[i - 1] ? f.v[i] : f.c[i] < f.c[i - 1] ? -f.v[i] : 0); return ut; }
+function atrPst(f, n) { const ut = new Array(f.c.length).fill(null); let a = 0; for (let i = 1; i < f.c.length; i++) { const tr = Math.max(f.h[i] - f.l[i], Math.abs(f.h[i] - f.c[i - 1]), Math.abs(f.l[i] - f.c[i - 1])); a = i <= n ? a + tr / n : (a * (n - 1) + tr) / n; if (i >= n) ut[i] = a / f.c[i] * 100; } return ut; }
+function bollinger(c, n, k) { const m = sma(c, n), ut = []; for (let i = n - 1; i < c.length; i++) { let s = 0; for (let j = i - n + 1; j <= i; j++) s += (c[j] - m[i]) ** 2; const sd = Math.sqrt(s / n); ut.push([i, m[i] - k * sd, m[i] + k * sd]); } return ut; }
 function ttSerie(f, s50, s150, s200) {
   const n = f.c.length, ut = new Array(n).fill(0);
   for (let i = 200; i < n; i++) {
@@ -433,35 +462,113 @@ function ttSerie(f, s50, s150, s200) {
   }
   return ut;
 }
+/* Indikatorer brukeren kan slå av og på. [nøkkel, navn, farge] */
+const SNITT = [["sma10", "SMA10", "#EC4899", 10, 0], ["sma20", "SMA20", "#F59E0B", 20, 0], ["sma50", "SMA50", "", 50, 0], ["sma150", "SMA150", "#3B82F6", 150, 0], ["sma200", "SMA200", "#EF6C00", 200, 0], ["ema10", "EMA10", "#14B8A6", 10, 1], ["ema21", "EMA21", "#8B5CF6", 21, 1]];
+const PANELER = [["rsi", "RSI (14)"], ["obv", "OBV, volumbalanse"], ["macd", "MACD (12, 26, 9)"], ["rsl", "RS-linje mot OSEBX"], ["atr", "ATR % (14)"]];
+const TEGNEVERKTOY = [
+  ["segment", "Trendlinje", '<path d="M4 19L20 5"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="5" r="2"/>'],
+  ["ray", "Stråle", '<path d="M4 18L22 6"/><circle cx="4" cy="18" r="2"/><circle cx="13" cy="12" r="2"/>'],
+  ["horizontal-line", "Horisontal linje", '<path d="M2 12h20"/><circle cx="12" cy="12" r="2"/>'],
+  ["vertical-line", "Vertikal linje", '<path d="M12 2v20"/><circle cx="12" cy="12" r="2"/>'],
+  ["parallel-channel", "Parallellkanal", '<path d="M3 16L19 5M5 21L21 10"/>'],
+  ["fibonacci", "Fibonacci-nivåer", '<path d="M3 5h18M3 10h18M3 14h18M3 19h18"/>'],
+  ["measure-xy", "Mål avstand og endring", '<path d="M4 20V4M4 20h16M8 20v-3M12 20v-5M16 20v-3M4 16h3M4 12h5M4 8h3"/>']];
+const tegnNokkel = t => "brudd.tegn." + t;
+function lagreTegninger() { if (!graf || !grafT) return; try { const a = (graf.options.annotations && graf.options.annotations.length === graf.annotations.length ? graf.options.annotations : graf.annotations.map(x => x.userOptions)); localStorage.setItem(tegnNokkel(grafT), JSON.stringify(a)); } catch (e) {} oppdaterTegnKnapper(); }
+function hentTegninger(t) { try { const a = JSON.parse(localStorage.getItem(tegnNokkel(t)) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+function oppdaterTegnKnapper() { const a = $("#slett-valgt"), b = $("#slett-alle"); if (a) a.disabled = !valgtTegning; if (b) b.disabled = !graf || !graf.annotations.length; }
+
 async function visChart() {
   const el = $("#v-chart"), r = PER.get(valgt);
   if (!liste.length) liste = filtrer();
-  el.innerHTML = '<div class="chartoppsett"><div class="kort"><div class="charthode"><span class="tk">' + esc(valgt) + '</span><span class="navn">' + esc(r ? r.navn : "") + '</span><div class="bla"><button id="forrige" title="Forrige i lista (pil opp)" aria-label="Forrige aksje">‹</button><button id="neste" title="Neste i lista (pil ned)" aria-label="Neste aksje">›</button></div>' +
-    (r ? '<span class="kurs">' + kr(r.close) + ' <span class="' + fortegn(r.endring) + '" style="font-size:14px">' + pst(r.endring) + "</span></span>" : "") + '</div><div id="graf"><div class="melding">Laster ' + esc(valgt) + ' …</div></div><div class="tegn"><span><i style="background:var(--c40)"></i>40D-brudd</span><span><i style="background:var(--vcp)"></i>VCP-brudd</span><span><i style="background:var(--lv)"></i>Brudd uten nok volum</span><span><i style="background:var(--opp)"></i>Solgt med gevinst</span><span><i style="background:var(--ned)"></i>Solgt med tap / stopp</span><span><i style="background:var(--opp);height:4px"></i>Trend template minst 6/7 (stripe nederst)</span></div></div><div class="side" id="side"></div></div><div class="kort" style="margin-top:16px" id="handler"></div>';
+  const ik = '<svg viewBox="0 0 24 24" aria-hidden="true">', br = (k, n, c) => '<label class="bryter"><input type="checkbox" data-ind="' + k + '"' + (I[k] ? " checked" : "") + ">" + (c ? '<i class="prikk" style="background:' + c + '"></i>' : "") + n + "</label>";
+  el.innerHTML = '<div class="chartoppsett"><div class="kort chartkort" id="chartkort"><div class="charthode"><span class="tk">' + esc(valgt) + '</span><span class="navn">' + esc(r ? r.navn : "") + '</span><div class="bla"><button id="forrige" title="Forrige i lista (pil opp)" aria-label="Forrige aksje">‹</button><button id="neste" title="Neste i lista (pil ned)" aria-label="Neste aksje">›</button></div>' +
+    (r ? '<span class="kurs">' + kr(r.close) + ' <span class="' + fortegn(r.endring) + '" style="font-size:14px">' + pst(r.endring) + "</span></span>" : "") + "</div>" +
+    '<div class="verktoy" id="verktoy" role="toolbar" aria-label="Chartverktøy"><div class="indwrap"><button class="vk bred" id="ind-knapp" aria-expanded="false" aria-controls="indpanel">' + ik + '<path d="M3 17l5-6 4 3 6-8"/><path d="M3 21h18"/></svg>Indikatorer</button>' +
+      '<div class="indpanel" id="indpanel" hidden><h3>Glidende snitt</h3><div>' + SNITT.map(([k, n, c]) => br(k, n, c || "var(--dempet)")).join("") + "</div><h3>På prisgrafen</h3><div>" + br("bb", "Bollinger-bånd (20, 2)") + br("visTT", "Trend template-stripe") + "</div><h3>Volum</h3><div>" + br("volum", "Volum") + br("volsma", "Volum-SMA50") + "</div><h3>Egne paneler</h3><div>" + PANELER.map(([k, n]) => br(k, n)).join("") + "</div></div></div>" +
+      '<span class="skille"></span>' + [["candlestick", "Candlestick", '<path d="M8 3v18M8 7H6v9h4V7zM16 2v20M16 6h-2v10h4V6z"/>'], ["line", "Linje", '<path d="M3 17l5-6 4 3 4-7 5 4"/>']].map(([v, n, p]) => '<button class="vk" data-type="' + v + '" title="' + n + '" aria-label="' + n + '" aria-pressed="' + ((I.type === "line") === (v === "line")) + '">' + ik + p + "</svg></button>").join("") +
+      '<button class="vk tekst" id="log-knapp" title="Logaritmisk prisakse" aria-pressed="' + !!I.log + '">log</button><span class="skille"></span>' +
+      TEGNEVERKTOY.map(([k, n, p]) => '<button class="vk highcharts-' + k + '" title="' + n + '" aria-label="' + n + '">' + ik + p + "</svg></button>").join("") +
+      '<button class="vk" id="slett-valgt" title="Slett valgt tegning" aria-label="Slett valgt tegning" disabled>' + ik + '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button><button class="vk tekst" id="slett-alle" title="Slett alle tegninger i denne aksjen" disabled>Tøm</button>' +
+      '<span class="skille"></span><button class="vk" id="fullskjerm" title="Fullskjerm" aria-label="Fullskjerm">' + ik + '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>' +
+    '<div class="aktive" id="aktive"></div><div id="graf"><div class="melding">Laster ' + esc(valgt) + ' …</div></div><div class="tegn"><span><i style="background:var(--c40)"></i>40D-brudd</span><span><i style="background:var(--vcp)"></i>VCP-brudd</span><span><i style="background:var(--lv)"></i>Brudd uten nok volum</span><span><i style="background:var(--opp)"></i>Solgt med gevinst</span><span><i style="background:var(--ned)"></i>Solgt med tap / stopp</span></div></div><div class="side" id="side"></div></div><div class="kort" style="margin-top:16px" id="handler"></div>';
   $("#forrige").onclick = () => bla(-1); $("#neste").onclick = () => bla(1);
+  const tegnPaaNytt = () => { if (grafFil) tegnGraf(grafFil, true); };
+  $("#ind-knapp").onclick = e => { const p = $("#indpanel"), v = $("#verktoy"); p.style.top = (v.offsetTop + v.offsetHeight) + "px"; p.hidden = !p.hidden; e.currentTarget.setAttribute("aria-expanded", !p.hidden); };
+  $("#indpanel").onchange = e => { const k = e.target.dataset.ind; if (!k) return; I[k] = e.target.checked; lagre(); tegnPaaNytt(); };
+  $("#verktoy").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.type) { I.type = b.dataset.type; lagre(); el.querySelectorAll("[data-type]").forEach(x => x.setAttribute("aria-pressed", x.dataset.type === I.type)); tegnPaaNytt(); }
+    else if (b.id === "log-knapp") { I.log = !I.log; lagre(); b.setAttribute("aria-pressed", I.log); tegnPaaNytt(); }
+    else if (b.id === "slett-valgt" && valgtTegning && graf) { try { graf.removeAnnotation(valgtTegning); } catch (x) {} valgtTegning = null; lagreTegninger(); }
+    else if (b.id === "slett-alle" && graf) { graf.annotations.slice().forEach(a => { try { graf.removeAnnotation(a); } catch (x) {} }); valgtTegning = null; lagreTegninger(); }
+    else if (b.id === "fullskjerm") { const k = $("#chartkort"); try { (document.fullscreenElement ? document.exitFullscreen() : k.requestFullscreen()).catch(() => {}); } catch (x) {} }
+  });
   let f; try { f = await hentFil(valgt); } catch (e) { $("#graf").innerHTML = '<div class="melding">' + esc(e.message) + "</div>"; return; }
   if (f.t !== valgt) return;
+  if (I.rsl && !f.osebx) { try { osebxP = osebxP || hentFil("OSEBX"); f.osebx = await osebxP; } catch (e) {} }
   grafFil = f; tegnGraf(f); tegnSide(f, r); tegnHandler(f);
 }
 function bla(d) { if (!liste.length) return; const i = liste.findIndex(r => r.t === valgt); aapne(liste[(i + d + liste.length) % liste.length].t); }
-addEventListener("keydown", e => { if (!$("#v-chart").classList.contains("paa") || e.target.matches("input,select,textarea")) return; if (e.key === "ArrowDown") { e.preventDefault(); bla(1); } if (e.key === "ArrowUp") { e.preventDefault(); bla(-1); } });
+addEventListener("keydown", e => { if (!$("#v-chart").classList.contains("paa") || e.target.matches("input,select,textarea")) return; if (e.key === "ArrowDown") { e.preventDefault(); bla(1); } if (e.key === "ArrowUp") { e.preventDefault(); bla(-1); } if ((e.key === "Delete" || e.key === "Backspace") && valgtTegning && graf) { try { graf.removeAnnotation(valgtTegning); } catch (x) {} valgtTegning = null; lagreTegninger(); } });
+document.addEventListener("click", e => { const p = $("#indpanel"); if (p && !p.hidden && !e.target.closest(".indwrap")) { p.hidden = true; $("#ind-knapp").setAttribute("aria-expanded", "false"); } });
+addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { if (grafFil && $("#v-chart").classList.contains("paa") && !document.fullscreenElement) tegnGraf(grafFil, true); }, 250); });
+document.addEventListener("fullscreenchange", () => { if (grafFil && $("#v-chart").classList.contains("paa")) tegnGraf(grafFil, true); });
 
-function tegnGraf(f) {
+async function tegnGraf(f, beholdUtsnitt) {
   if (!window.Highcharts) { $("#graf").innerHTML = '<div class="melding">Kunne ikke laste grafbiblioteket.</div>'; return; }
+  if (I.rsl && !f.osebx) { try { osebxP = osebxP || hentFil("OSEBX"); f.osebx = await osebxP; } catch (e) {} if (f !== grafFil) return; }
   const K = n => css("--" + n), x = f.d.map(d => d * DAG), n = x.length, sist = x[n - 1], hoyre = sist + 12 * DAG;
-  const opp = K("opp"), ned = K("ned"), c40 = K("c40"), cV = K("vcp"), cLv = K("lv"), blekk = K("blekk"), dempet = K("dempet"), linje = K("linje"), flate = K("flate");
+  const opp = K("opp"), ned = K("ned"), c40 = K("c40"), cV = K("vcp"), cLv = K("lv"), blekk = K("blekk"), dempet = K("dempet"), linje = K("linje"), flate = K("flate"), aks = K("aksent");
+  const mobil = innerWidth < 720, touch = matchMedia("(pointer: coarse)").matches, full = !!document.fullscreenElement;
   const farge = t => t === "40D" ? c40 : cV, visT = t => t === "40D" ? I.vis40 : I.visVcp;
   const ohlc = x.map((t, i) => [t, f.o[i], f.h[i], f.l[i], f.c[i]]);
   const s50 = sma(f.c, 50), s150 = sma(f.c, 150), s200 = sma(f.c, 200);
-  const lin = (a) => x.map((t, i) => [t, a[i]]).filter(p => p[1] != null);
+  const lin = a => x.map((t, i) => [t, a[i]]).filter(p => p[1] != null);
   const stille = {enableMouseTracking: false, marker: {enabled: false}, states: {inactive: {opacity: 1}}, dataGrouping: {enabled: false}, showInNavigator: false};
-  const serier = [{type: I.type, id: "kurs", name: f.t, data: I.type === "line" ? x.map((t, i) => [t, f.c[i]]) : ohlc, color: I.type === "line" ? blekk : ned, lineColor: I.type === "line" ? undefined : ned, upColor: opp, upLineColor: opp, lineWidth: I.type === "line" ? 1.6 : 1, dataGrouping: {enabled: false}, zIndex: 3}];
-  [[I.sma50, s50, "SMA50", dempet, 1.6], [I.sma150, s150, "SMA150", K("forl"), 1], [I.sma200, s200, "SMA200", K("setup"), 1]].forEach(([paa, a, navn, c, w]) => { if (paa) serier.push({type: "line", name: navn, data: lin(a), color: c, lineWidth: w, ...stille, zIndex: 2}); });
+  const type = I.type === "line" ? "line" : "candlestick", aktive = [];
+  const serier = [{type, id: "kurs", name: f.t, data: type === "line" ? x.map((t, i) => [t, f.c[i]]) : ohlc, color: type === "line" ? blekk : ned, lineColor: type === "line" ? undefined : ned, upColor: opp, upLineColor: opp, lineWidth: type === "line" ? 1.6 : 1, dataGrouping: {enabled: false}, zIndex: 3}];
+  const verdier = {};   // indikatorverdier til infolinjen
+  for (const [k, navn, c0, per, erEma] of SNITT) {
+    if (!I[k]) continue; const c = c0 || dempet, a = k === "sma50" ? s50 : k === "sma150" ? s150 : k === "sma200" ? s200 : erEma ? ema(f.c, per) : sma(f.c, per);
+    serier.push({type: "line", name: navn, data: lin(a), color: c, lineWidth: k === "sma50" ? 1.7 : 1.2, dashStyle: erEma ? "ShortDash" : "Solid", ...stille, zIndex: 2}); aktive.push([navn, c]); verdier[navn] = a;
+  }
+  if (I.bb) { const b = bollinger(f.c, 20, 2); serier.push({type: "arearange", name: "Bollinger", data: b.map(([i, a, c]) => [x[i], a, c]), color: aks, fillOpacity: .07, lineWidth: 1, ...stille, zIndex: 1}); aktive.push(["Bollinger (20, 2)", aks]); }
   const harVol = I.volum && f.v && f.v.some(v => v > 0);
-  if (harVol) serier.push({type: "column", id: "volum", name: "Volum", yAxis: 1, data: x.map((t, i) => ({x: t, y: f.v[i], color: Highcharts.color(i && f.c[i] < f.c[i - 1] ? ned : opp).setOpacity(.55).get()})), turboThreshold: 0, dataGrouping: {enabled: false}, borderWidth: 0, showInNavigator: false, enableMouseTracking: false});
-  if (I.visTT && f.handler) {
+  // Paneler under prisgrafen: volum først, så valgte indikatorer.
+  const paneler = []; if (harVol) paneler.push("volum");
+  for (const [k] of PANELER) if (I[k] && (k !== "rsl" || f.osebx) && f.handler) paneler.push(k);
+  const visTT = I.visTT && f.handler, ttH = visTT ? 2.5 : 0, pH = mobil ? 15 : 14, sumP = paneler.length * (pH + 1.5), prisH = 100 - sumP - ttH - 1;
+  const yAkser = [], akse = {gridLineColor: linje, lineColor: linje, tickColor: linje, labels: {style: {color: dempet}}};
+  yAkser.push({...akse, type: I.log ? "logarithmic" : "linear", height: prisH + "%", crosshair: {color: dempet, dashStyle: "Dot"}, labels: {align: "left", x: 6, style: {color: dempet}}, startOnTick: false, endOnTick: false, resize: {enabled: false}});
+  const yI = {}; let topp = prisH + 1.5;
+  for (const p of paneler) {
+    yI[p] = yAkser.length;
+    yAkser.push({...akse, top: topp + "%", height: pH + "%", offset: 0, gridLineWidth: p === "volum" ? 0 : 1, tickAmount: p === "volum" ? undefined : 3, startOnTick: false, endOnTick: false,
+      labels: {enabled: p !== "volum", align: "left", x: 6, style: {color: dempet, fontSize: "10px"}}, title: {text: null},
+      plotLines: p === "rsi" ? [70, 30].map(v => ({value: v, color: dempet, dashStyle: "Dash", width: 1})) : p === "macd" ? [{value: 0, color: dempet, width: 1}] : undefined,
+      min: p === "rsi" ? 0 : undefined, max: p === "rsi" ? 100 : undefined, tickPositions: p === "rsi" ? [30, 70] : undefined});
+    topp += pH + 1.5;
+  }
+  const ttAkse = yAkser.length; yAkser.push({top: (100 - ttH) + "%", height: Math.max(ttH, .1) + "%", min: 0, max: 1, visible: false});
+  const etikettP = (tekst) => ({enabled: true, align: "left", verticalAlign: "top", x: 4, y: 2, crop: false, overflow: "allow", style: {color: dempet, textOutline: "none", fontWeight: "600", fontSize: "10px"}, formatter() { return this.point.index === 0 ? tekst : null; }});
+  if (harVol) {
+    serier.push({type: "column", id: "volum", name: "Volum", yAxis: yI.volum, data: x.map((t, i) => ({x: t, y: f.v[i], color: Highcharts.color(i && f.c[i] < f.c[i - 1] ? ned : opp).setOpacity(.55).get()})), turboThreshold: 0, dataGrouping: {enabled: false}, borderWidth: 0, showInNavigator: false, enableMouseTracking: false});
+    if (I.volsma) { const a = sma(f.v, 50); serier.push({type: "line", name: "Volum-SMA50", yAxis: yI.volum, data: lin(a), color: K("setup"), lineWidth: 1.3, ...stille}); aktive.push(["Volum-SMA50", K("setup")]); }
+  }
+  if (yI.rsi != null) { const a = rsi(f.c, 14); verdier.RSI = a; serier.push({type: "line", name: "RSI", yAxis: yI.rsi, data: lin(a), color: aks, lineWidth: 1.3, ...stille}); aktive.push(["RSI (14)", aks]); }
+  if (yI.obv != null) { const a = obv(f); serier.push({type: "line", name: "OBV", yAxis: yI.obv, data: lin(a), color: "#14B8A6", lineWidth: 1.3, ...stille}); aktive.push(["OBV", "#14B8A6"]); }
+  if (yI.macd != null) {
+    const e12 = ema(f.c, 12), e26 = ema(f.c, 26), m = f.c.map((_, i) => e12[i] != null && e26[i] != null ? e12[i] - e26[i] : null), sig = ema(m, 9);
+    serier.push({type: "column", name: "MACD-histogram", yAxis: yI.macd, data: x.map((t, i) => m[i] != null && sig[i] != null ? {x: t, y: m[i] - sig[i], color: Highcharts.color(m[i] >= sig[i] ? opp : ned).setOpacity(.5).get()} : null).filter(Boolean), turboThreshold: 0, borderWidth: 0, ...stille});
+    serier.push({type: "line", name: "MACD", yAxis: yI.macd, data: lin(m), color: aks, lineWidth: 1.3, ...stille}, {type: "line", name: "Signal", yAxis: yI.macd, data: lin(sig), color: K("setup"), lineWidth: 1.1, ...stille}); aktive.push(["MACD", aks]);
+  }
+  if (yI.rsl != null) { const m = new Map(f.osebx.d.map((d, i) => [d, f.osebx.c[i]])); let basis = null; const a = f.d.map((d, i) => { const o = m.get(d); if (!o) return null; const v = f.c[i] / o; if (basis == null) basis = v; return v / basis * 100; }); serier.push({type: "line", name: "RS-linje", yAxis: yI.rsl, data: lin(a), color: "#EC4899", lineWidth: 1.4, ...stille}); aktive.push(["RS-linje mot OSEBX", "#EC4899"]); }
+  if (yI.atr != null) { const a = atrPst(f, 14); verdier.ATR = a; serier.push({type: "line", name: "ATR %", yAxis: yI.atr, data: lin(a), color: "#8B5CF6", lineWidth: 1.3, ...stille}); aktive.push(["ATR % (14)", "#8B5CF6"]); }
+  if (visTT) {
     const tt = ttSerie(f, s50, s150, s200), c6 = Highcharts.color(opp).setOpacity(.35).get();
-    serier.push({type: "column", name: "TT", yAxis: 2, data: x.map((t, i) => tt[i] >= 6 ? {x: t, y: 1, color: tt[i] === 7 ? opp : c6} : null).filter(Boolean), turboThreshold: 0, pointPadding: 0, groupPadding: 0, borderWidth: 0, ...stille});
+    serier.push({type: "column", name: "TT", yAxis: ttAkse, data: x.map((t, i) => tt[i] >= 6 ? {x: t, y: 1, color: tt[i] === 7 ? opp : c6} : null).filter(Boolean), turboThreshold: 0, pointPadding: 0, groupPadding: 0, borderWidth: 0, ...stille});
+    aktive.push(["Trend template minst 6/7", opp]);
   }
   const kjop = [], salg = [], lvFlagg = [];
   for (const h of f.handler || []) {
@@ -488,7 +595,7 @@ function tegnGraf(f) {
     lvFlagg.push({x: v.d * DAG, title: v.type + " ⚠", text: "<b>" + v.type + "-brudd uten nok volum</b> (ikke kjøpssignal)<br>Volum " + gang(v.vr0) + " = " + pst0(v.vr0 / v.krav, 0) + " av kravet " + gang(v.krav) + "<br>Pivot " + kr(v.pivot) + " · stopp " + kr(v.stopp)});
     if (v.vol_d != null) lvFlagg.push({x: v.vol_d * DAG, title: "✓ volum", text: "<b>" + v.type + ": volumet kom</b> " + Math.round(v.vol_d - v.d) + " dager etter bruddet<br>Volum " + gang(v.vol_vr) + " (krav " + gang(v.krav) + ")<br>Manuell kjøpskandidat, ikke K2-signal"});
   }
-  const flagg = {type: "flags", onSeries: "kurs", shape: "squarepin", lineWidth: 1, style: {color: "#fff", fontSize: "10px", fontWeight: "700"}, states: {inactive: {opacity: 1}}, showInNavigator: false, zIndex: 6, allowOverlapX: true};
+  const flagg = {type: "flags", onSeries: "kurs", shape: "squarepin", lineWidth: 1, style: {color: "#fff", fontSize: mobil ? "9px" : "10px", fontWeight: "700"}, states: {inactive: {opacity: 1}}, showInNavigator: false, zIndex: 6, allowOverlapX: true};
   if (kjop.length) serier.push({...flagg, name: "Kjøp", data: kjop.sort((a, b) => a.x - b.x), onKey: "low", y: 22});
   if (salg.length) serier.push({...flagg, name: "Salg", data: salg.sort((a, b) => a.x - b.x), onKey: "high", y: -34});
   if (lvFlagg.length) serier.push({...flagg, name: "Uten volum", data: lvFlagg.sort((a, b) => a.x - b.x), onKey: "high", y: -34, color: cLv, fillColor: flate, style: {color: cLv, fontSize: "10px", fontWeight: "700"}});
@@ -505,28 +612,46 @@ function tegnGraf(f) {
     }
     for (const v of nu.lv || []) if (visT(v.type) && I.visLv) serier.push({type: "line", data: [[v.d * DAG, v.pivot], [hoyre, v.pivot]], color: cLv, dashStyle: "Dash", lineWidth: 2, ...stille, zIndex: 4, dataLabels: etikett(v.type + " uten volum, dag " + v.dag + "/5 · pivot " + kr(v.pivot), cLv, true)});
   }
-  const akse = {gridLineColor: linje, lineColor: linje, tickColor: linje, labels: {style: {color: dempet}}};
-  const hPris = harVol ? "74%" : "95%";
+  // Høyde: prisgrafen skal ikke krympe når det legges til paneler.
+  const boks = $("#graf"), ekstra = paneler.filter(p => p !== "volum").length;
+  boks.style.height = full ? "calc(100vh - 150px)" : Math.round((mobil ? Math.max(340, Math.min(innerHeight - 250, 520)) : Math.max(440, Math.min(innerHeight * .68, 680))) + ekstra * (mobil ? 80 : 105)) + "px";
+  $("#aktive").innerHTML = aktive.map(([n2, c]) => '<span><i style="background:' + c + '"></i>' + esc(n2) + "</span>").join("");
+  let utsnitt = null; if (beholdUtsnitt && graf && grafT === f.t) { try { const e = graf.xAxis[0].getExtremes(); utsnitt = [e.min, e.max]; } catch (e) {} }
   if (graf) { try { graf.destroy(); } catch (e) {} }
+  grafT = f.t; valgtTegning = null;
+  const aFyll = Highcharts.color(aks).setOpacity(.12).get();
   graf = Highcharts.stockChart("graf", {
-    chart: {backgroundColor: "transparent", animation: false, spacing: [6, 2, 6, 2], style: {fontFamily: K("font")}, panning: {enabled: true}, zooming: {mouseWheel: {enabled: true}}},
+    chart: {backgroundColor: "transparent", animation: false, spacing: [6, 2, 6, 2], style: {fontFamily: K("font")}, panning: {enabled: true, type: "x"}, zooming: {mouseWheel: {enabled: true}, pinchType: "x"}},
     credits: {enabled: false}, legend: {enabled: false}, scrollbar: {enabled: false}, accessibility: {enabled: false},
-    plotOptions: {series: {animation: false}, candlestick: {pointPadding: .12, groupPadding: 0}, ohlc: {pointPadding: .12, groupPadding: 0}},
-    rangeSelector: {selected: I.periode, inputEnabled: false, buttons: [{type: "month", count: 3, text: "3 m"}, {type: "month", count: 6, text: "6 m"}, {type: "year", count: 1, text: "1 år"}, {type: "year", count: 3, text: "3 år"}, {type: "all", text: "Alt"}],
-      buttonTheme: {fill: "none", stroke: "none", r: 6, width: 38, style: {color: dempet, fontWeight: "600"}, states: {hover: {fill: K("flate2"), style: {color: blekk}}, select: {fill: blekk, style: {color: flate}}}}},
-    navigator: {height: 34, maskFill: Highcharts.color(K("aksent")).setOpacity(.12).get(), outlineColor: linje, handles: {backgroundColor: flate, borderColor: dempet}, series: {color: dempet, lineWidth: 1, fillOpacity: .08}, xAxis: {gridLineColor: linje, labels: {style: {color: dempet}}}},
-    xAxis: {...akse, ordinal: true, overscroll: 12 * DAG, crosshair: {color: dempet, dashStyle: "Dot"}},
-    yAxis: [{...akse, type: I.log ? "logarithmic" : "linear", height: hPris, crosshair: {color: dempet, dashStyle: "Dot"}, labels: {align: "left", x: 6, style: {color: dempet}}, startOnTick: false, endOnTick: false},
-      {...akse, top: "76%", height: "19%", gridLineWidth: 0, labels: {enabled: false}, visible: harVol},
-      {top: "97%", height: "3%", min: 0, max: 1, visible: false}],
-    tooltip: {split: false, shared: true, useHTML: false, backgroundColor: flate, borderColor: linje, borderRadius: 8, shadow: false, style: {color: blekk, fontSize: "12px"},
+    stockTools: {gui: {enabled: false}},
+    navigation: {bindingsClassName: "verktoy",
+      annotationsOptions: {shapeOptions: {stroke: aks, strokeWidth: 2, fill: aFyll}, labelOptions: {style: {color: blekk, fontSize: "11px"}, backgroundColor: flate, borderColor: aks}},
+      bindings: {fibonacci: {annotationsOptions: {typeOptions: {lineColor: aks, lineColors: [aks, aks, aks, aks, aks, aks, aks], backgroundColors: ["transparent", "transparent", "transparent", "transparent", "transparent", "transparent"], labels: {style: {color: dempet}}}}},
+        measureXY: {annotationsOptions: {typeOptions: {background: {fill: aFyll, stroke: aks, strokeWidth: 1}, crosshairX: {stroke: aks}, crosshairY: {stroke: aks}, label: {style: {color: blekk, fontSize: "11px"}}}}},
+        parallelChannel: {annotationsOptions: {typeOptions: {background: {fill: aFyll}, line: {stroke: aks, strokeWidth: 2}}}}},
+      events: {selectButton(e) { e.button.classList.add("aktiv"); }, deselectButton(e) { e.button.classList.remove("aktiv"); setTimeout(lagreTegninger, 50); },
+        showPopup(e) { if (e.annotation) { valgtTegning = e.annotation; oppdaterTegnKnapper(); } }, closePopup() { valgtTegning = null; oppdaterTegnKnapper(); }}},
+    annotations: hentTegninger(f.t),
+    plotOptions: {series: {animation: false}, candlestick: {pointPadding: .12, groupPadding: 0}},
+    rangeSelector: {selected: utsnitt ? undefined : I.periode, inputEnabled: false, dropdown: "never", buttons: [{type: "month", count: 3, text: "3 m"}, {type: "month", count: 6, text: "6 m"}, {type: "year", count: 1, text: "1 år"}, {type: "year", count: 3, text: "3 år"}, {type: "all", text: "Alt"}],
+      buttonTheme: {fill: "none", stroke: "none", r: 6, width: mobil ? 32 : 38, style: {color: dempet, fontWeight: "600"}, states: {hover: {fill: K("flate2"), style: {color: blekk}}, select: {fill: blekk, style: {color: flate}}}}},
+    navigator: {enabled: !mobil, height: 34, maskFill: aFyll, outlineColor: linje, handles: {backgroundColor: flate, borderColor: dempet}, series: {color: dempet, lineWidth: 1, fillOpacity: .08}, xAxis: {gridLineColor: linje, labels: {style: {color: dempet}}}},
+    xAxis: {...akse, ordinal: true, overscroll: 12 * DAG, crosshair: {color: dempet, dashStyle: "Dot"}, min: utsnitt ? utsnitt[0] : undefined, max: utsnitt ? utsnitt[1] : undefined},
+    yAxis: yAkser,
+    tooltip: {split: false, shared: true, useHTML: false, backgroundColor: Highcharts.color(flate).setOpacity(.88).get(), borderColor: linje, borderRadius: 8, borderWidth: 0, shadow: false, padding: 6, followTouchMove: false, style: {color: blekk, fontSize: mobil ? "11px" : "12px"},
+      positioner(w, h, p) { const hp = this.chart.hoverPoint; if (hp && hp.series && hp.series.type === "flags") return this.getPosition(w, h, p); return {x: this.chart.plotLeft + 2, y: this.chart.plotTop + 2}; },
       formatter() {
         if (!this.points) return this.point.text;
         const i = x.indexOf(this.x); if (i < 0) return false;
         const vs = f.v.slice(Math.max(0, i - 50), i), snitt = vs.length >= 10 ? vs.reduce((a, b) => a + b, 0) / vs.length : null;
-        return "<b>" + Highcharts.dateFormat("%A %e. %b %Y", this.x) + "</b><br>Å " + kr(f.o[i]) + "  H " + kr(f.h[i]) + "  L " + kr(f.l[i]) + "  C <b>" + kr(f.c[i]) + "</b>" + (i ? '  <span style="color:' + (f.c[i] >= f.c[i - 1] ? opp : ned) + '">' + pst(f.c[i] / f.c[i - 1] - 1) + "</span>" : "") + "<br>Volum " + nf(0).format(f.v[i]) + (snitt ? " (" + gang(f.v[i] / snitt) + " snitt 50 d)" : "") + (s50[i] != null ? "<br>SMA50 " + kr(s50[i]) : "");
+        const ind = Object.entries(verdier).filter(([, a]) => a[i] != null).map(([k, a]) => k + " " + (k === "RSI" || k === "ATR" ? nf(1).format(a[i]) : kr(a[i]))).join("  ");
+        return "<b>" + Highcharts.dateFormat(mobil ? "%e. %b %Y" : "%a %e. %b %Y", this.x) + "</b>  Å " + kr(f.o[i]) + "  H " + kr(f.h[i]) + "  L " + kr(f.l[i]) + "  C <b>" + kr(f.c[i]) + "</b>" + (i ? '  <span style="color:' + (f.c[i] >= f.c[i - 1] ? opp : ned) + '">' + pst(f.c[i] / f.c[i - 1] - 1) + "</span>" : "") + "<br>Vol " + mill(f.v[i]) + (snitt ? " (" + gang(f.v[i] / snitt) + ")" : "") + (ind ? "  " + ind : "");
       }},
     series: serier});
+  // Lagre tegninger etter at noe er tegnet eller flyttet.
+  const etter = () => setTimeout(lagreTegninger, 350);
+  graf.container.addEventListener("pointerup", etter); graf.container.addEventListener("touchend", etter);
+  oppdaterTegnKnapper();
 }
 function tegnSide(f, r) {
   const el = $("#side"); if (!r) { el.innerHTML = '<div class="kort"><div class="tom">' + (f.handler ? "Aksjen handles ikke lenger, så den er ikke med i screeneren." : "Indeks, ingen signaler.") + "</div></div>"; return; }
@@ -556,9 +681,9 @@ function visInnst() {
   const valg = (k, a) => '<div class="gruppe">' + a.map(([v, n]) => '<button class="valg" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (String(I[k]) === String(v)) + '">' + n + "</button>").join("") + "</div>";
   el.innerHTML = '<div class="innst"><div class="kort"><h2>Utseende</h2><div class="felt"><div class="lbl">Tema<small>Automatisk følger Claude-appen</small></div><div class="tema">' +
     [["auto", "Automatisk", "linear-gradient(135deg,#fff 50%,#141B26 50%)"], ["lyst", "Lyst", "#EEF1F4"], ["morkt", "Mørkt", "#141B26"], ["sunrise", "Sunrise", "linear-gradient(160deg,#FBEBDD,#F0A27A)"]].map(([v, n, bg]) => '<button data-k="tema" data-v="' + v + '" aria-pressed="' + (I.tema === v) + '"><i style="background:' + bg + '"></i>' + n + "</button>").join("") + "</div></div></div>" +
-    '<div class="kort"><h2>Chart</h2><div class="felt"><div class="lbl">Type</div>' + valg("type", [["candlestick", "Candlestick"], ["ohlc", "OHLC"], ["line", "Linje"]]) + "</div>" +
+    '<div class="kort"><h2>Chart</h2><div class="felt"><div class="lbl">Type</div>' + valg("type", [["candlestick", "Candlestick"], ["line", "Linje"]]) + "</div>" +
     '<div class="felt"><div class="lbl">Periode ved åpning</div>' + valg("periode", [[0, "3 m"], [1, "6 m"], [2, "1 år"], [3, "3 år"], [4, "Alt"]]) + "</div>" +
-    '<div class="felt"><div class="lbl">Glidende snitt<small>SMA50 er salgslinjen i K2</small></div><div>' + br("sma50", "SMA50") + br("sma150", "SMA150") + br("sma200", "SMA200") + "</div></div>" +
+    '<div class="felt"><div class="lbl">Glidende snitt<small>SMA50 er salgslinjen i K2. Flere indikatorer velges i Chart.</small></div><div>' + br("sma50", "SMA50") + br("sma150", "SMA150") + br("sma200", "SMA200") + "</div></div>" +
     '<div class="felt"><div class="lbl">Paneler og akse</div><div>' + br("volum", "Volum") + br("visTT", "Trend template-stripe") + br("log", "Logaritmisk prisakse") + "</div></div></div>" +
     '<div class="kort"><h2>Signaler i chart</h2><div class="felt"><div class="lbl">Bruddtyper</div><div>' + br("vis40", "40D-base") + br("visVcp", "VCP") + "</div></div>" +
     '<div class="felt"><div class="lbl">Vis<small>Tersklene er låst til regelsett K2</small></div><div>' + br("visHandler", "Handler med resultat") + br("visLv", "Brudd uten nok volum") + br("visSetup", "Setups som venter på brudd") + "</div></div></div>" +
