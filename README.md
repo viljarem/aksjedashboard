@@ -8,7 +8,8 @@ kjøpssignaler etter regelsett K2 (40D-base og VCP).
 - `bygg/eksporter.py` – kjører motoren på kursene i kurs-data og skriver `app/screener.json`
   og `app/d/00.json … 23.json`.
 - `app/index.html` – selve appen (Highcharts Stock).
-- `.github/workflows/bygg.yml` – bygger data etter børsslutt og legger appen på GitHub Pages.
+- Appen vises som en Claude-side. En planlagt Claude-oppgave kjører `bygg.eksporter` etter
+  børsslutt og publiserer `app/` dit. Ingenting kjøres på GitHub i dette repoet.
 
 Kursene hentes ikke her. De kommer fra `viljarem/kurs-data`, som allerede har daglig
 jobb med backup-kjøringer og kvalitetskontroll.
