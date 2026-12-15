@@ -206,6 +206,31 @@ svg.spark{width:84px;height:24px;display:block}
 .lenke:hover{color:var(--blekk)}.lenke.ned{color:var(--ned)}.nmer{margin-top:10px;color:var(--aksent);font-size:12.5px}
 .ntekst{white-space:pre-wrap;overflow-wrap:anywhere;max-width:78ch;line-height:1.5}
 .dagbokside{max-width:860px}
+#v-logg.paa{display:flex;flex-direction:column;gap:16px;max-width:1100px}
+.loggtopp{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;justify-content:space-between}
+.fliser{display:flex;flex-wrap:wrap;gap:12px;flex:1}
+.flis{background:var(--flate);border:1px solid var(--linje);border-radius:12px;padding:12px 16px;min-width:150px;flex:1 1 150px;display:flex;flex-direction:column;gap:2px}
+.flis span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dempet)}
+.flis b{font-size:22px;font-stretch:85%;line-height:1.15}.flis small{color:var(--dempet);font-size:12px}
+.loggtopp > .valg{align-self:center;padding:9px 16px}
+.hskjema{display:flex;flex-direction:column;gap:12px}.hskjema.smal{margin-top:12px;padding-top:12px;border-top:1px dashed var(--linje)}
+.hskjema h3{margin:0;font-size:13px}
+.hgitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.hgitter.to{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.felt2{display:flex;flex-direction:column;gap:4px;min-width:0}.felt2 > span{font-size:11.5px;font-weight:600;color:var(--dempet)}
+.felt2 input,.felt2 select,.felt2 textarea{padding:7px 9px;border:1px solid var(--linje);border-radius:7px;background:var(--bg);width:100%;min-width:0}
+.felt2 textarea{resize:vertical;line-height:1.45}
+.hkrit{border:1px solid var(--linje);border-radius:9px;padding:8px 12px 4px;margin:0;display:flex;flex-wrap:wrap}
+.hkrit legend{font-size:11.5px;font-weight:600;color:var(--dempet);padding:0 4px}.hkrit .bryter{margin-bottom:6px}
+.hforslag,.hsum{font-size:12.5px;line-height:1.45}.hforslag:empty,.hsum:empty{display:none}
+.hliste{list-style:none;margin:0;padding:0}.handel{padding:12px 0;border-top:1px solid var(--linje)}.hliste > :first-child{border-top:0;padding-top:0}
+.hhode{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.tickknapp{border:0;background:none;padding:0;font-size:18px;color:var(--blekk)}.tickknapp:hover{color:var(--aksent)}
+.valg.liten{padding:3px 10px;font-size:12px}
+.htall{display:flex;flex-wrap:wrap;gap:6px 28px;margin:8px 0 0}.htall dt{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dempet)}.htall dd{margin:0}
+.hdetalj{margin-top:10px;padding:12px 14px;background:var(--bg);border-radius:9px;font-size:13px}.hdetalj p{margin:0 0 8px}.hdetalj .ntekst{margin-bottom:8px}
+.hsalg{margin:0 0 8px;padding-left:18px}
+.hmini{list-style:none;margin:0;padding:0;font-size:12.5px}.hmini li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--linje)}.hmini li:first-child{border-top:0}
+@media (max-width:720px){.hgitter.to{grid-template-columns:1fr}.nav a{padding:6px 3px;font-size:10px}}
 @media (max-width:1100px){.chartoppsett{grid-template-columns:1fr}.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
 @media (max-width:720px){
   .app{grid-template-columns:1fr;grid-template-rows:1fr auto}
@@ -229,6 +254,7 @@ svg.spark{width:84px;height:24px;display:block}
       <a href="#screener" data-v="screener"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>Screener</a>
       <a href="#chart" data-v="chart"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 8h-2v7h4V8zM17 3v18M17 6h-2v9h4V6z"/></svg>Chart</a>
       <a href="#dagbok" data-v="dagbok"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1zM9 8h6M9 12h6M5 17h14"/></svg>Dagbok</a>
+      <a href="#logg" data-v="logg"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M17 16l2 2 3-4"/></svg>Handler</a>
       <a href="#innstillinger" data-v="innstillinger"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Innstillinger</a>
     </nav>
     <div class="fot" id="fot"></div>
@@ -247,6 +273,7 @@ svg.spark{width:84px;height:24px;display:block}
       <section class="visning" id="v-screener"></section>
       <section class="visning" id="v-chart"></section>
       <section class="visning" id="v-dagbok"></section>
+      <section class="visning" id="v-logg"></section>
       <section class="visning" id="v-innstillinger"></section>
     </main>
   </div>
@@ -272,7 +299,7 @@ const KRIT = ["Close over SMA150 og SMA200", "SMA150 over SMA200", "SMA200 stige
 
 /* ---------- innstillinger (lagres i nettleseren og synkroniseres, se «synkronisering») ---------- */
 const STD = {tema: "auto", type: "candlestick", sma50: true, sma150: false, sma200: true, volum: true, log: false, periode: 2,
-  vis40: true, visVcp: true, visHandler: true, visLv: true, visSetup: true, visTT: true,
+  vis40: true, visVcp: true, visHandler: true, visLv: true, visSetup: true, visTT: true, kurtasje: 29,
   sma10: false, sma20: false, ema10: false, ema21: false, bb: false, volsma: true, rsi: false, obv: false, macd: false, rsl: false, atr: false};
 const FSTD = {tt: 6, likvid: true, status: "alle", sok: "", sort: "rs", ned: true, vis: "liste", per: 126};
 let I = {...STD}, F = {...FSTD}, valgt = "";
@@ -305,7 +332,7 @@ async function start() {
 }
 
 /* ---------- ruting ---------- */
-const TITLER = {dashbord: "Dashbord", screener: "Screener", chart: "Chart", dagbok: "Dagbok", innstillinger: "Innstillinger"};
+const TITLER = {dashbord: "Dashbord", screener: "Screener", chart: "Chart", dagbok: "Dagbok", logg: "Handelslogg", innstillinger: "Innstillinger"};
 function rute() {
   let h = (location.hash || "#dashbord").slice(1), v = h.split("-")[0];
   if (v === "chart" && h.length > 6) { const t = h.slice(6).toUpperCase(); if (PER.has(t)) valgt = t; }
@@ -314,7 +341,7 @@ function rute() {
   document.querySelectorAll(".nav a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   $("#tittel").textContent = TITLER[v];
   if (!META) return;
-  ({dashbord: visDashbord, screener: visScreener, chart: visChart, dagbok: visDagbok, innstillinger: visInnst})[v]();
+  ({dashbord: visDashbord, screener: visScreener, chart: visChart, dagbok: visDagbok, logg: visLogg, innstillinger: visInnst})[v]();
   lagre();
 }
 addEventListener("hashchange", rute);
@@ -352,7 +379,7 @@ function visDashbord() {
   $("#v-dashbord").innerHTML = '<div class="rutenett">' +
     '<div class="kort s12"><div class="marked"><div class="indeks"><h2>Oslo Børs hovedindeks</h2>' + (ix ? '<span class="tall">' + nf(2).format(ix.close) + '</span><span class="' + fortegn(ix.endring) + '">' + pst(ix.endring, 2) + '</span> <span class="dempet">' + (ix.over_sma50 ? "over" : "under") + " SMA50 · " + (ix.over_sma200 ? "over" : "under") + ' SMA200</span><div id="indeksgraf"></div>' : '<span class="dempet">Indeksen mangler i dagens kursdata.</span>') + '</div>' +
       '<div class="bredde"><h2 style="margin:0">Markedsbredde, ' + m.likvide + " likvide aksjer</h2>" + maaler("Trend template 7/7", m.tt7, m.likvide) + maaler("Trend template minst 6/7", m.tt6, m.likvide) + maaler("Over SMA50", m.over_sma50, m.likvide) + maaler("Over SMA200", m.over_sma200, m.likvide) + maaler("Opp / ned siste dag", m.opp, m.likvide, m.ned) + "</div></div></div>" +
-    '<div class="kort s12" id="dash-dagbok"></div>' +
+    '<div class="kort s12" id="dash-logg"></div><div class="kort s12" id="dash-dagbok"></div>' +
     '<div class="kort s7"><h2>Ferske brudd, kjøpssignal</h2>' + tabell([["Aksje"], ["Type"], ["Bruddag"], ["Pivot", "h"], ["Kjøp maks", "h"], ["Stopp", "h"], ["Close", "h"]],
       ferske.map(({r, typ, w}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(typ) + "</td><td>" + dato(w.brudd_d) + '</td><td class="h">' + kr(w.pivot) + '</td><td class="h">' + kr(w.pivot * 1.03) + '</td><td class="h">' + kr(Math.max(w.stopp, r.close * .93)) + '</td><td class="h">' + kr(r.close) + "</td></tr>"), "Ingen ferske brudd siste fem handelsdager.") + "</div>" +
     '<div class="kort s5"><h2>Brudd uten nok volum, følges 5 dager</h2>' + tabell([["Aksje"], ["Type"], ["Dag"], ["Pivot", "h"], ["Volum", "h"]],
@@ -364,7 +391,7 @@ function visDashbord() {
       (solgt.length ? '<h2 style="margin-top:16px">Solgt siste handelsdag</h2>' + tabell([["Aksje"], ["Type"], ["Årsak"], ["Resultat", "h"], ["R", "h"]],
         solgt.map(({r, x}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(x.type) + "</td><td>" + esc(x.grunn) + '</td><td class="h ' + fortegn(x.pct) + '">' + pst(x.pct) + '</td><td class="h">' + nf(2).format(x.R) + "</td></tr>"), "") : "") + "</div>" +
     '<div class="kort s6"><h2>Sterkest siste dag</h2>' + bevegelser(lik.slice(0, 6)) + '</div><div class="kort s6"><h2>Svakest siste dag</h2>' + bevegelser(lik.slice(-6).reverse()) + "</div></div>";
-  tegnIndeks(); visNotater($("#dash-dagbok"), {maks: 4});
+  tegnIndeks(); visNotater($("#dash-dagbok"), {maks: 4}); tegnDashLogg($("#dash-logg"));
 }
 const bevegelser = a => tabell([["Aksje"], ["Navn"], ["Close", "h"], ["Dag", "h"], ["Volum", "h"], ["TT"]], a.map(r => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + '</span></td><td class="dempet">' + esc(r.navn) + '</td><td class="h">' + kr(r.close) + '</td><td class="h ' + fortegn(r.endring) + '">' + pst(r.endring) + '</td><td class="h">' + gang(r.rvol) + "</td><td>" + ttPrikker(r) + "</td></tr>"), "");
 function tegnIndeks() {
@@ -538,6 +565,7 @@ async function visChart() {
   if (I.rsl && !f.osebx) { try { osebxP = osebxP || hentFil("OSEBX"); f.osebx = await osebxP; } catch (e) {} }
   grafFil = f; tegnGraf(f); tegnSide(f, r); tegnHandler(f);
   const nk = document.createElement("div"); nk.className = "kort"; $("#side").appendChild(nk); visNotater(nk, {ticker: valgt, maks: 5});
+  const hk = document.createElement("div"); hk.className = "kort"; hk.id = "chart-logg"; hk.dataset.ticker = valgt; $("#side").insertBefore(hk, nk); tegnChartLogg(hk);
 }
 function bla(d) { if (!liste.length) return; const i = liste.findIndex(r => r.t === valgt); aapne(liste[(i + d + liste.length) % liste.length].t); }
 addEventListener("keydown", e => { if (!$("#v-chart").classList.contains("paa") || e.target.matches("input,select,textarea")) return; if (e.key === "ArrowDown") { e.preventDefault(); bla(1); } if (e.key === "ArrowUp") { e.preventDefault(); bla(-1); } if ((e.key === "Delete" || e.key === "Backspace") && valgtTegning && graf) { try { graf.removeAnnotation(valgtTegning); } catch (x) {} valgtTegning = null; lagreTegninger(); } });
@@ -629,6 +657,14 @@ async function tegnGraf(f, beholdUtsnitt) {
   const nf2 = noterFor(f.t); DB.sistGraf = JSON.stringify(nf2);
   if (I.visNotat !== false && nf2.length) { const dm = new Set(f.d), nd = nf2.map(n => { let d = Math.round(new Date(n.dato + "T00:00:00Z").getTime() / DAG); for (let k = 0; k < 7 && !dm.has(d); k++) d--; return dm.has(d) ? {x: d * DAG, title: "✎", text: "<b>Notat " + esc(datoTekst(n.dato)) + "</b><br>" + esc(n.tekst.length > 220 ? n.tekst.slice(0, 220) + " …" : n.tekst).replace(/\n/g, "<br>")} : null; }).filter(Boolean).sort((a, b) => a.x - b.x);
     if (nd.length) serier.push({...flagg, name: "Notater", data: nd, shape: "circlepin", onKey: "high", y: -52, color: aks, fillColor: flate, style: {color: aks, fontSize: "11px", fontWeight: "700"}}); }
+  const mh = mineHandler().filter(h => h.ticker === f.t); LG.sistGraf = JSON.stringify(mh);
+  if (mh.length) { const dm = new Set(f.d), tilDag = d => { let x = Math.round(new Date(d + "T00:00:00Z").getTime() / DAG); for (let k = 0; k < 7 && !dm.has(x); k++) x--; return dm.has(x) ? x * DAG : null; }, mk = [], ms = [];
+    mh.forEach(h => { const b = beregn(h), xk = tilDag(h.dato); if (xk) mk.push({x: xk, title: "Kjøp", text: "<b>Mitt kjøp " + esc(kortDato(h.dato)) + "</b><br>" + nf(0).format(h.antall) + " à " + kr(h.kurs) + " (" + esc(h.setup) + ")" + (h.stopp ? "<br>Stopp " + kr(h.stopp) : "") + "<br>Resultat " + kroner(b.resultat, true) + " · " + pst(b.pct) + " · " + rTekst(b.R)});
+      h.salg.forEach(sl => { const xs = tilDag(sl.dato); if (xs) ms.push({x: xs, title: "Salg", text: "<b>Mitt salg " + esc(kortDato(sl.dato)) + "</b><br>" + nf(0).format(sl.antall) + " à " + kr(sl.kurs) + " (" + pst(sl.kurs / h.kurs - 1) + " fra kjøp)"}); });
+      if (!b.lukket && I.visHandler) { serier.push({type: "line", data: [[xk || sist, h.kurs], [hoyre, h.kurs]], color: blekk, lineWidth: 1.5, ...stille, zIndex: 4}); if (h.stopp) serier.push({type: "line", data: [[xk || sist, h.stopp], [hoyre, h.stopp]], color: ned, dashStyle: "ShortDash", lineWidth: 1.5, ...stille, zIndex: 4}); } });
+    const mf = {...flagg, shape: "flag", color: blekk, fillColor: blekk, style: {color: flate, fontSize: "10px", fontWeight: "700"}};
+    if (mk.length) serier.push({...mf, name: "Mine kjøp", data: mk.sort((a, b) => a.x - b.x), onKey: "low", y: 44});
+    if (ms.length) serier.push({...mf, name: "Mine salg", data: ms.sort((a, b) => a.x - b.x), onKey: "high", y: -70}); }
   if (kjop.length) serier.push({...flagg, name: "Kjøp", data: kjop.sort((a, b) => a.x - b.x), onKey: "low", y: 22});
   if (salg.length) serier.push({...flagg, name: "Salg", data: salg.sort((a, b) => a.x - b.x), onKey: "high", y: -34});
   if (lvFlagg.length) serier.push({...flagg, name: "Uten volum", data: lvFlagg.sort((a, b) => a.x - b.x), onKey: "high", y: -34, color: cLv, fillColor: flate, style: {color: cLv, fontSize: "10px", fontWeight: "700"}});
@@ -720,10 +756,11 @@ function visInnst() {
     '<div class="felt"><div class="lbl">Paneler og akse</div><div>' + br("volum", "Volum") + br("visTT", "Trend template-stripe") + br("log", "Logaritmisk prisakse") + "</div></div></div>" +
     '<div class="kort"><h2>Signaler i chart</h2><div class="felt"><div class="lbl">Bruddtyper</div><div>' + br("vis40", "40D-base") + br("visVcp", "VCP") + "</div></div>" +
     '<div class="felt"><div class="lbl">Vis<small>Tersklene er låst til regelsett K2</small></div><div>' + br("visHandler", "Handler med resultat") + br("visLv", "Brudd uten nok volum") + br("visSetup", "Setups som venter på brudd") + "</div></div></div>" +
+    '<div class="kort"><h2>Handelslogg</h2><div class="felt"><label class="lbl" for="i-kurtasje">Kurtasje per handel<small>Forhåndsutfylt når du loggfører kjøp og salg</small></label><div><input id="i-kurtasje" data-k="kurtasje" inputmode="decimal" autocomplete="off" style="width:90px;padding:6px 9px;border:1px solid var(--linje);border-radius:7px;background:var(--bg)" value="' + String(I.kurtasje == null ? 29 : I.kurtasje).replace(".", ",") + '"> kr</div></div></div>' +
     '<div class="kort"><h2>Data</h2><p style="margin:0" class="dempet">Sluttkurser per ' + esc(dato(META.dato, true)) + ", hentet " + esc(META.kjort || "") + ". " + META.antall + " aksjer på Oslo Børs, Euronext Expand og Euronext Growth, " + META.handler_totalt + " K2-handler siden 2017. Kursene er splittjustert, ikke utbyttejustert, som i TradingView.</p><p style='margin:8px 0 0' class='dempet' id='synkstatus'></p></div></div>";
   visSynk();
   el.onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k; I[k] = k === "periode" ? +b.dataset.v : b.dataset.v; lagre(); settTema(); visInnst(); };
-  el.onchange = e => { const k = e.target.dataset.k; if (!k) return; I[k] = e.target.checked; lagre(); };
+  el.onchange = e => { const k = e.target.dataset.k; if (!k) return; if (e.target.type === "checkbox") I[k] = e.target.checked; else { const v = tall(e.target.value); I[k] = v == null || v < 0 ? 29 : v; e.target.value = String(I[k]).replace(".", ","); } lagre(); };
 }
 
 /* ---------- synkronisering mellom enheter ----------
@@ -801,7 +838,7 @@ async function synk() {
   try {
     const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
     const id = db && user ? await user.id() : null; if (!id) return;
-    SY.kol = db.collection("data/users/" + id); visSynk("kobler"); dagbokKoble(db, id);
+    SY.kol = db.collection("data/users/" + id); visSynk("kobler"); dagbokKoble(db, id); HL.koble(db, id);
     SY.vakt = setTimeout(() => { if (!SY.klar) visSynk("treg"); }, 10000);
     SY.kol.onSnapshot(motta, () => { clearTimeout(SY.vakt); visSynk("feil"); });
   } catch (e) { visSynk("lokal"); }
@@ -903,6 +940,176 @@ function visNotater(el, o = {}) {
   el.oninput = e => { if (e.target.name === "sok") filt(e); }; el.onchange = e => { if (e.target.name !== "sok") filt(e); };
 }
 function visDagbok() { visNotater($("#v-dagbok"), {}); $("#v-dagbok").classList.add("kort", "dagbokside"); }
+
+/* ---------- handelslogg ----------
+   Brukerens egne handler (ikke modellhandlene til K2). Ett dokument per handel i en privat samling
+   (data/users/<id>/logg/handler), med kopi i localStorage. Salg ligger som en liste i handelen,
+   så en posisjon kan selges i flere omganger. Samme synkmønster som dagboken. */
+function samling(nokkel, sti, rens, vedEndring) {
+  const S = {kol: null, klar: false, m: new Map()};
+  try { (JSON.parse(localStorage.getItem(nokkel) || "[]") || []).forEach(x => { if (x && x.id) S.m.set(x.id, x); }); } catch (e) {}
+  S.lokalt = () => { try { localStorage.setItem(nokkel, JSON.stringify([...S.m.values()])); } catch (e) {} };
+  S.alle = () => [...S.m.values()].filter(x => !x.slettet);
+  S.send = x => { if (!S.kol || !S.klar) return; (x.slettet ? S.kol.doc(x.id).delete() : S.kol.doc(x.id).set(rens(x))).then(() => { const y = S.m.get(x.id); if (y && y.endret === x.endret) { if (y.slettet) S.m.delete(x.id); else delete y.usendt; S.lokalt(); } }, () => {}); };
+  S.sett = x => { x.endret = Date.now(); x.usendt = true; S.m.set(x.id, x); S.lokalt(); S.send(x); vedEndring(true); };
+  S.slett = id => { const x = S.m.get(id); if (!x) return; x.slettet = true; x.usendt = true; x.endret = Date.now(); S.lokalt(); S.send(x); vedEndring(true); };
+  S.motta = snap => {
+    const sett = new Set();
+    snap.docs.forEach(d => { const x = d.data(); if (!x || typeof x !== "object") return; sett.add(d.id); const l = S.m.get(d.id); if (!l || (!l.usendt && (x.endret || 0) !== l.endret) || (l.usendt && (x.endret || 0) > l.endret)) S.m.set(d.id, rens({...x, id: d.id})); });
+    if (!snap.metadata.fromCache) { for (const [id, x] of S.m) if (!sett.has(id) && !x.usendt) S.m.delete(id); const forste = !S.klar; S.klar = true; if (forste) for (const x of S.m.values()) if (x.usendt) S.send(x); }
+    S.lokalt(); vedEndring();
+  };
+  S.koble = (db, id) => { try { S.kol = db.doc("data/users/" + id + "/" + sti[0]).collection(sti[1]); S.kol.onSnapshot(S.motta, () => {}); } catch (e) {} };
+  return S;
+}
+const tall = s => { const x = parseFloat(String(s == null ? "" : s).replace(/\s/g, "").replace(",", ".")); return isFinite(x) ? x : null; };
+const erDato = d => /^\d{4}-\d{2}-\d{2}$/.test(d || "");
+const KRIT_K2 = [["tt", "Trend template minst 6/7"], ["volum", "Volum over kravet"], ["pivot", "Maks 3 % over pivot"], ["stopp", "Stopp maks 7 % under kjøp"], ["likvid", "Likvid nok (omsetning)"]];
+const SETUPER = ["VCP", "40D", "Annet"];
+function rensHandel(h) {
+  const t = x => { const v = tall(x); return v == null ? 0 : v; }, k = h.kriterier && typeof h.kriterier === "object" ? h.kriterier : {};
+  return {id: h.id, ticker: String(h.ticker || "").toUpperCase().slice(0, 12), setup: SETUPER.includes(h.setup) ? h.setup : "Annet", dato: erDato(h.dato) ? h.dato : iDag(), kurs: t(h.kurs), antall: t(h.antall), kurtasje: t(h.kurtasje), stopp: t(h.stopp), pivot: t(h.pivot),
+    kriterier: Object.fromEntries(KRIT_K2.map(([n]) => [n, !!k[n]])), tagger: (Array.isArray(h.tagger) ? h.tagger : []).map(x => String(x).slice(0, 40)).slice(0, 12), plan: String(h.plan || "").slice(0, 8000),
+    salg: (Array.isArray(h.salg) ? h.salg : []).slice(0, 40).map(s => ({dato: erDato(s.dato) ? s.dato : iDag(), kurs: t(s.kurs), antall: t(s.antall), kurtasje: t(s.kurtasje)})),
+    fulgtePlan: h.fulgtePlan === true || h.fulgtePlan === false ? h.fulgtePlan : null, evaluering: String(h.evaluering || "").slice(0, 8000), opprettet: +h.opprettet || Date.now(), endret: +h.endret || Date.now()};
+}
+const LG = {skjema: null, forhand: null, selg: null, apen: null, slett: null, f: {setup: "", plan: "", tagg: "", aar: ""}, venter: false};
+const HL = samling("brudd.handler", ["logg", "handler"], rensHandel, egen => oppdaterLogg(egen));
+/* Regner ut alt som vises om en handel. Kurtasje er med i resultatet; R måles mot risikoen ved kjøp. */
+function beregn(h) {
+  const kost = h.kurs * h.antall + h.kurtasje, solgt = h.salg.reduce((a, s) => a + s.antall, 0), rest = Math.max(0, h.antall - solgt), inn = h.salg.reduce((a, s) => a + s.kurs * s.antall - s.kurtasje, 0);
+  const r = PER.get(h.ticker), naa = r ? r.close : null, lukket = rest <= 0, verdi = rest * (naa != null ? naa : h.kurs), resultat = inn + verdi - kost;
+  const risiko = h.stopp > 0 && h.stopp < h.kurs ? (h.kurs - h.stopp) * h.antall : null, sisteSalg = h.salg.length ? h.salg.map(s => s.dato).sort().pop() : null;
+  const dager = Math.max(0, Math.round((new Date((lukket && sisteSalg ? sisteSalg : iDag()) + "T12:00:00") - new Date(h.dato + "T12:00:00")) / DAG));
+  return {kost, solgt, rest, inn, naa, lukket, verdi, resultat, pct: kost ? resultat / kost : null, risiko, R: risiko ? resultat / risiko : null, sisteSalg, dager,
+    snittSalg: solgt ? h.salg.reduce((a, s) => a + s.kurs * s.antall, 0) / solgt : null, tilStopp: !lukket && naa && h.stopp ? (naa - h.stopp) / naa : null};
+}
+const kroner = (x, fortegn_) => x == null ? "–" : (fortegn_ && x > 0 ? "+" : "") + nf(0).format(Math.round(x)) + " kr";
+const rTekst = x => x == null ? "–" : (x > 0 ? "+" : "") + nf(2).format(x) + "R";
+const kortDato = d => { const x = new Date(d + "T12:00:00"); return isNaN(x) ? d : x.toLocaleDateString("nb-NO", {day: "2-digit", month: "2-digit", year: "2-digit"}); };
+const mineHandler = () => HL.alle().sort((a, b) => a.dato === b.dato ? b.opprettet - a.opprettet : (a.dato < b.dato ? 1 : -1));
+/* Forslag fra motoren for en aksje og en dato: sluttkurs, og K2-signal eller pågående setup hvis det finnes. */
+async function forslagFor(ticker, d) {
+  const f = await hentFil(ticker), dnr = Math.round(new Date(d + "T00:00:00Z").getTime() / DAG); let i = f.d.length - 1; while (i > 0 && f.d[i] > dnr) i--;
+  const ut = {kurs: f.c[i], dag: f.d[i], eksakt: f.d[i] === dnr, siste: i === f.d.length - 1}, k = (f.handler || []).find(h => h.inn_d === f.d[i]);
+  if (k) Object.assign(ut, {k2: true, setup: k.type, pivot: k.pivot, stopp: k.stopp, tt: k.tt, rvol: k.rvol});
+  else if (ut.siste && f.naa) { const w = f.naa.vcp && f.naa.vcp.setup ? ["VCP", f.naa.vcp] : f.naa.d40 && f.naa.d40.setup ? ["40D", f.naa.d40] : null; if (w) Object.assign(ut, {setup: w[0], pivot: w[1].pivot, stopp: w[1].stopp, venter: true}); }
+  return ut;
+}
+function handelSkjema(h) {
+  const ny = !h, v = h || {ticker: (LG.forhand && LG.forhand.ticker) || "", dato: iDag(), kurs: "", antall: "", kurtasje: I.kurtasje == null ? 29 : I.kurtasje, stopp: "", pivot: "", setup: "VCP", kriterier: {}, tagger: [], plan: ""}, n = x => x === "" || x == null || x === 0 ? "" : String(x).replace(".", ",");
+  const felt = (navn, etikett, verdi, ekstra) => '<label class="felt2"><span>' + etikett + '</span><input name="' + navn + '" value="' + esc(verdi) + '" ' + (ekstra || 'inputmode="decimal" autocomplete="off"') + "></label>";
+  return '<form class="hskjema" data-handel="' + esc(ny ? "" : h.id) + '"><h2>' + (ny ? "Loggfør kjøp" : "Rediger kjøpet i " + esc(h.ticker)) + '</h2><div class="hgitter">' +
+    felt("ticker", "Ticker", v.ticker, 'list="tickerliste" autocomplete="off" required') + felt("dato", "Kjøpsdato", v.dato, 'type="date" max="' + iDag() + '" required') + felt("kurs", "Kurs", n(v.kurs)) + felt("antall", "Antall aksjer", n(v.antall)) + felt("kurtasje", "Kurtasje, kr", n(v.kurtasje) || "0") + felt("stopp", "Stopp", n(v.stopp)) + felt("pivot", "Pivot (valgfritt)", n(v.pivot)) +
+    '<label class="felt2"><span>Setup</span><select name="setup">' + SETUPER.map(s => '<option' + (v.setup === s ? " selected" : "") + ">" + s + "</option>").join("") + "</select></label></div>" +
+    '<div class="hforslag dempet" id="hforslag"></div><fieldset class="hkrit"><legend>Kriterier som var oppfylt</legend>' + KRIT_K2.map(([k, t]) => '<label class="bryter"><input type="checkbox" name="k-' + k + '"' + (v.kriterier[k] ? " checked" : "") + ">" + t + "</label>").join("") + "</fieldset>" +
+    '<div class="hgitter to">' + felt("tagger", "Tagger, skilt med komma", v.tagger.join(", "), 'autocomplete="off"') + '<label class="felt2"><span>Plan og begrunnelse</span><textarea name="plan" rows="2">' + esc(v.plan) + "</textarea></label></div>" +
+    '<div class="hsum dempet" id="hsum"></div><div class="nfeil" role="alert" hidden></div><div class="nrad"><button class="valg prim" type="submit">' + (ny ? "Lagre kjøpet" : "Lagre endringene") + '</button><button class="valg" type="button" data-lukk>Avbryt</button></div></form>';
+}
+function oppdaterSkjemaSum(f) {
+  const d = new FormData(f), kurs = tall(d.get("kurs")), ant = tall(d.get("antall")), kurt = tall(d.get("kurtasje")) || 0, stopp = tall(d.get("stopp")), el = f.querySelector("#hsum"); if (!el) return;
+  el.textContent = kurs && ant ? "Kostpris " + kroner(kurs * ant + kurt) + (stopp && stopp < kurs ? " · risiko " + kroner((kurs - stopp) * ant) + " (" + pst0((kurs - stopp) / kurs) + " til stopp)" : "") : "";
+}
+async function oppdaterForslag(f, fyll) {
+  const d = new FormData(f), t = String(d.get("ticker") || "").trim().toUpperCase(), dt = String(d.get("dato") || ""), el = f.querySelector("#hforslag"); if (!el) return;
+  if (!t || !PAKKER.hasOwnProperty(t) || !erDato(dt)) { el.textContent = ""; return; }
+  let x; try { x = await forslagFor(t, dt); } catch (e) { el.textContent = ""; return; }
+  if (!f.isConnected) return;
+  const sett = (n, v) => { const i = f.elements[n]; if (i && fyll && v != null && (!i.value || i.dataset.auto === "1")) { i.value = String(v).replace(".", ","); i.dataset.auto = "1"; } };
+  sett("kurs", x.kurs); if (x.setup) { sett("pivot", x.pivot); sett("stopp", x.stopp); if (fyll) f.elements.setup.value = x.setup; }
+  if (x.k2 && fyll) KRIT_K2.forEach(([k]) => { f.elements["k-" + k].checked = true; });
+  el.textContent = (x.eksakt ? "Sluttkurs " : "Ingen handel den dagen. Siste sluttkurs før (" + dato(x.dag, true) + ") var ") + kr(x.kurs) + ". " +
+    (x.k2 ? "K2 ga " + x.setup + "-signal denne dagen: pivot " + kr(x.pivot) + ", stopp " + kr(x.stopp) + ", volum " + gang(x.rvol) + ", trend template " + x.tt + "/7. Feltene er fylt ut, og du kan endre alt." : x.venter ? "K2 har en " + x.setup + "-setup som venter på brudd: pivot " + kr(x.pivot) + ", stopp " + kr(x.stopp) + "." : "K2 ga ikke kjøpssignal denne dagen.");
+  oppdaterSkjemaSum(f);
+}
+function handelRad(h) {
+  const b = beregn(h), id = esc(h.id), kn = '<span class="nvalg">' + (LG.slett === h.id ? 'Slette handelen? <button class="lenke ned" data-hslett-ja="' + id + '">Ja, slett</button><button class="lenke" data-hnei>Nei</button>' : (b.lukket ? "" : '<button class="valg liten prim" data-hselg="' + id + '">Selg</button>') + '<button class="lenke" data-hapen="' + id + '">' + (LG.apen === h.id ? "Skjul" : "Detaljer") + '</button><button class="lenke" data-hrediger="' + id + '">Rediger</button><button class="lenke" data-hslett="' + id + '">Slett</button>') + "</span>";
+  let ut = '<li class="handel' + (b.lukket ? " lukket" : "") + '" data-h="' + id + '"><div class="hhode"><button class="tk tickknapp" data-t="' + esc(h.ticker) + '" title="Åpne i Chart">' + esc(h.ticker) + '</button><span class="pille ' + (h.setup === "40D" ? "t40" : h.setup === "VCP" ? "tvcp" : "lv") + '">' + esc(h.setup) + "</span>" +
+    (b.lukket ? (h.fulgtePlan === true ? '<span class="st s2">fulgte planen</span>' : h.fulgtePlan === false ? '<span class="st s5">fulgte ikke planen</span>' : '<span class="st s1">ikke evaluert</span>') : "") + h.tagger.map(t => '<button class="tagg" data-htagg="' + esc(t) + '">#' + esc(t) + "</button>").join("") + (h.usendt ? '<span class="dempet" title="Ikke synkronisert ennå">●</span>' : "") + kn + "</div>" +
+    '<dl class="htall"><div><dt>Kjøpt</dt><dd>' + kortDato(h.dato) + " · " + nf(0).format(h.antall) + " à " + kr(h.kurs) + "</dd></div>" +
+    (b.lukket ? "<div><dt>Solgt</dt><dd>" + kortDato(b.sisteSalg) + " à " + kr(b.snittSalg) + " · " + b.dager + " d</dd></div>" : "<div><dt>Kurs nå</dt><dd>" + (b.naa == null ? "ukjent" : kr(b.naa)) + (b.solgt ? " · " + nf(0).format(b.rest) + " igjen" : "") + " · " + b.dager + " d</dd></div><div><dt>Stopp</dt><dd" + (b.tilStopp != null && b.tilStopp < .02 ? ' class="ned"' : "") + ">" + (h.stopp ? kr(h.stopp) + (b.tilStopp != null ? " (" + pst0(b.tilStopp) + " unna)" : "") : "ikke satt") + "</dd></div>") +
+    '<div><dt>Resultat</dt><dd class="' + fortegn(b.resultat) + '"><b>' + kroner(b.resultat, true) + "</b> · " + pst(b.pct) + " · " + rTekst(b.R) + "</dd></div></dl>";
+  if (LG.selg === h.id) ut += '<form class="hskjema smal" data-salg="' + id + '"><div class="hgitter">' + '<label class="felt2"><span>Salgsdato</span><input name="dato" type="date" value="' + iDag() + '" min="' + esc(h.dato) + '" max="' + iDag() + '" required></label><label class="felt2"><span>Kurs</span><input name="kurs" inputmode="decimal" autocomplete="off" value="' + (b.naa != null ? String(b.naa).replace(".", ",") : "") + '"></label><label class="felt2"><span>Antall (av ' + nf(0).format(b.rest) + ')</span><input name="antall" inputmode="decimal" autocomplete="off" value="' + String(b.rest).replace(".", ",") + '"></label><label class="felt2"><span>Kurtasje, kr</span><input name="kurtasje" inputmode="decimal" autocomplete="off" value="' + String(I.kurtasje == null ? 29 : I.kurtasje).replace(".", ",") + '"></label></div><div class="nfeil" role="alert" hidden></div><div class="nrad"><button class="valg prim" type="submit">Lagre salget</button><button class="valg" type="button" data-hnei>Avbryt</button></div></form>';
+  if (LG.apen === h.id) {
+    const kr2 = KRIT_K2.filter(([k]) => h.kriterier[k]).map(([, t]) => t), mangler = KRIT_K2.filter(([k]) => !h.kriterier[k]).map(([, t]) => t);
+    ut += '<div class="hdetalj"><p><b>Kriterier oppfylt (' + kr2.length + "/" + KRIT_K2.length + "):</b> " + (kr2.length ? esc(kr2.join(" · ")) : "ingen krysset av") + (mangler.length ? '<br><span class="dempet">Ikke oppfylt: ' + esc(mangler.join(" · ")) + "</span>" : "") + "</p>" +
+      (h.pivot ? "<p><b>Pivot:</b> " + kr(h.pivot) + " · kjøpt " + pst(h.kurs / h.pivot - 1) + " fra pivot</p>" : "") + (h.plan ? '<p><b>Plan:</b></p><div class="ntekst">' + esc(h.plan) + "</div>" : "") +
+      "<p><b>Kostpris:</b> " + kroner(b.kost) + " inkl. kurtasje " + kroner(h.kurtasje) + (b.risiko ? " · <b>risiko ved kjøp:</b> " + kroner(b.risiko) : "") + "</p>" +
+      (h.salg.length ? "<p><b>Salg:</b></p><ul class=\"hsalg\">" + h.salg.map((s, i) => "<li>" + kortDato(s.dato) + " · " + nf(0).format(s.antall) + " à " + kr(s.kurs) + " · kurtasje " + kroner(s.kurtasje) + ' <button class="lenke" data-hsalgslett="' + id + ":" + i + '">Fjern</button></li>').join("") + "</ul>" : "") +
+      (b.lukket ? '<form class="hskjema smal" data-eval="' + id + '"><h3>Evaluering</h3><div class="nrad"><label class="bryter"><input type="radio" name="plan" value="ja"' + (h.fulgtePlan === true ? " checked" : "") + '>Fulgte planen</label><label class="bryter"><input type="radio" name="plan" value="nei"' + (h.fulgtePlan === false ? " checked" : "") + '>Fulgte ikke planen</label></div><label class="felt2"><span>Tagger, skilt med komma</span><input name="tagger" autocomplete="off" value="' + esc(h.tagger.join(", ")) + '"></label><label class="felt2"><span>Hva gikk bra, hva gikk dårlig, hva tar jeg med videre?</span><textarea name="evaluering" rows="3">' + esc(h.evaluering) + '</textarea></label><div class="nrad"><button class="valg prim" type="submit">Lagre evalueringen</button></div></form>' : "") + "</div>";
+  }
+  return ut + "</li>";
+}
+function loggStatistikk(lukkede) {
+  const rad = (navn, a) => { if (!a.length) return ""; const b = a.map(beregn), v = b.filter(x => x.resultat > 0), t = b.filter(x => x.resultat <= 0), sR = b.filter(x => x.R != null), sum = b.reduce((s, x) => s + x.resultat, 0);
+    return "<tr><td>" + navn + '</td><td class="h">' + a.length + '</td><td class="h">' + pst0(v.length / a.length, 0) + '</td><td class="h">' + (sR.length ? rTekst(sR.reduce((s, x) => s + x.R, 0) / sR.length) : "–") + '</td><td class="h opp">' + (v.length ? kroner(v.reduce((s, x) => s + x.resultat, 0) / v.length, true) : "–") + '</td><td class="h ned">' + (t.length ? kroner(t.reduce((s, x) => s + x.resultat, 0) / t.length) : "–") + '</td><td class="h ' + fortegn(sum) + '"><b>' + kroner(sum, true) + "</b></td></tr>"; };
+  return '<div class="rull"><table><thead><tr><th>Utvalg</th><th class="h">Handler</th><th class="h">Vinnere</th><th class="h">Snitt R</th><th class="h">Snitt vinner</th><th class="h">Snitt taper</th><th class="h">Sum</th></tr></thead><tbody>' + rad("Alle lukkede", lukkede) + SETUPER.map(s => rad("Setup: " + s, lukkede.filter(h => h.setup === s))).join("") + rad("Fulgte planen", lukkede.filter(h => h.fulgtePlan === true)) + rad("Fulgte ikke planen", lukkede.filter(h => h.fulgtePlan === false)) + "</tbody></table></div>";
+}
+function visLogg() {
+  const el = $("#v-logg"); if (!$("#tickerliste")) { const d = document.createElement("datalist"); d.id = "tickerliste"; d.innerHTML = RADER.map(r => '<option value="' + esc(r.t) + '">' + esc(r.navn) + "</option>").join(""); document.body.appendChild(d); }
+  const alle = mineHandler(), aapne = alle.filter(h => !beregn(h).lukket), lukkede = alle.filter(h => beregn(h).lukket), f = LG.f;
+  const vist = lukkede.filter(h => (!f.setup || h.setup === f.setup) && (!f.plan || (f.plan === "ja" ? h.fulgtePlan === true : f.plan === "nei" ? h.fulgtePlan === false : h.fulgtePlan == null)) && (!f.tagg || h.tagger.includes(f.tagg)) && (!f.aar || (beregn(h).sisteSalg || "").startsWith(f.aar)));
+  const ba = aapne.map(beregn), ur = ba.reduce((s, x) => s + x.resultat, 0), verdi = ba.reduce((s, x) => s + x.verdi, 0), iAar = String(new Date().getFullYear()), real = lukkede.filter(h => (beregn(h).sisteSalg || "").startsWith(iAar)).reduce((s, h) => s + beregn(h).resultat, 0);
+  const aar = [...new Set(lukkede.map(h => (beregn(h).sisteSalg || "").slice(0, 4)).filter(Boolean))].sort().reverse(), tagger = [...new Set(lukkede.flatMap(h => h.tagger))].sort((a, b) => a.localeCompare(b, "nb"));
+  const rediger = LG.skjema && LG.skjema !== "ny" ? HL.m.get(LG.skjema) : null, opt = (v, t, valgt_) => '<option value="' + v + '"' + (valgt_ === v ? " selected" : "") + ">" + t + "</option>";
+  el.innerHTML = '<div class="loggtopp"><div class="fliser"><div class="flis"><span>Åpne posisjoner</span><b>' + aapne.length + "</b><small>" + (aapne.length ? "verdi " + kroner(verdi) : "ingen akkurat nå") + '</small></div><div class="flis"><span>Urealisert</span><b class="' + fortegn(ur) + '">' + (aapne.length ? kroner(ur, true) : "–") + '</b><small>etter kurtasje</small></div><div class="flis"><span>Realisert ' + iAar + '</span><b class="' + fortegn(real) + '">' + kroner(real, true) + "</b><small>" + lukkede.length + " lukkede handler i alt</small></div></div>" + (LG.skjema ? "" : '<button class="valg prim" data-hny>Loggfør kjøp</button>') + "</div>" +
+    (LG.skjema ? '<div class="kort">' + handelSkjema(rediger) + "</div>" : "") +
+    '<div class="kort"><h2>Åpne posisjoner</h2><ul class="hliste">' + (aapne.map(handelRad).join("") || '<li class="tom">Ingen åpne posisjoner. Trykk «Loggfør kjøp» når du har handlet.</li>') + "</ul></div>" +
+    '<div class="kort"><h2>Lukkede handler</h2>' + (lukkede.length ? '<div class="nfilter" style="margin-top:0;border-top:0;padding-top:0"><select name="setup" aria-label="Filtrer på setup">' + opt("", "Alle setups", f.setup) + SETUPER.map(s => opt(s, s, f.setup)).join("") + '</select><select name="plan" aria-label="Filtrer på plan">' + opt("", "Alle", f.plan) + opt("ja", "Fulgte planen", f.plan) + opt("nei", "Fulgte ikke planen", f.plan) + opt("ikke", "Ikke evaluert", f.plan) + '</select><select name="aar" aria-label="Filtrer på år">' + opt("", "Alle år", f.aar) + aar.map(a => opt(a, a, f.aar)).join("") + '</select><div class="ntagger">' + tagger.map(t => '<button class="tagg" data-htagg="' + esc(t) + '" aria-pressed="' + (f.tagg === t) + '">#' + esc(t) + "</button>").join("") + "</div></div>" : "") +
+    '<ul class="hliste">' + (vist.map(handelRad).join("") || '<li class="tom">' + (lukkede.length ? "Ingen lukkede handler passer filteret." : "Ingen lukkede handler ennå.") + "</li>") + "</ul></div>" +
+    (lukkede.length ? '<div class="kort"><h2>Statistikk, lukkede handler</h2>' + loggStatistikk(lukkede) + '<p class="dempet" style="margin:10px 0 0;font-size:12.5px">Resultat er etter kurtasje. R er resultatet delt på risikoen ved kjøp (kurs minus stopp, ganger antall), og regnes bare for handler med stopp.</p></div>' : "");
+  const sk = el.querySelector("form[data-handel]"); if (sk) { oppdaterForslag(sk, !rediger); oppdaterSkjemaSum(sk); if (LG.fokus) { LG.fokus = false; const i = sk.elements[sk.elements.ticker.value ? "kurs" : "ticker"]; if (i) i.focus(); } }
+  if (el.dataset.bundet) return; el.dataset.bundet = 1;
+  const feil = (f2, t) => { const x = f2.querySelector(".nfeil"); if (x) { x.textContent = t; x.hidden = !t; } };
+  el.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || b.dataset.t) return; const d = b.dataset;
+    if ("hny" in d) { LG.skjema = "ny"; LG.forhand = null; LG.fokus = true; } else if ("lukk" in d) LG.skjema = null;
+    else if (d.hselg) { LG.selg = d.hselg; LG.slett = null; } else if (d.hapen) LG.apen = LG.apen === d.hapen ? null : d.hapen;
+    else if (d.hrediger) { LG.skjema = d.hrediger; LG.fokus = true; } else if (d.hslett) LG.slett = d.hslett; else if ("hnei" in d) { LG.slett = null; LG.selg = null; }
+    else if (d.hslettJa) { LG.slett = null; HL.slett(d.hslettJa); return; }
+    else if (d.hsalgslett) { const [id, i] = d.hsalgslett.split(":"), h = HL.m.get(id); if (h) { const s = h.salg.slice(); s.splice(+i, 1); HL.sett({...h, salg: s}); } return; }
+    else if (d.htagg != null) LG.f.tagg = LG.f.tagg === d.htagg ? "" : d.htagg; else return;
+    visLogg(); if (LG.skjema && ("hny" in d || d.hrediger)) el.scrollTo ? $("#main").scrollTo({top: 0, behavior: "smooth"}) : 0;
+  });
+  el.addEventListener("change", e => { const t = e.target, sk2 = t.closest("form[data-handel]"); if (t.closest(".nfilter") && t.name in LG.f) { LG.f[t.name] = t.value; visLogg(); } else if (sk2 && (t.name === "ticker" || t.name === "dato")) { if (t.name === "ticker") t.value = t.value.trim().toUpperCase(); oppdaterForslag(sk2, true); } });
+  el.addEventListener("input", e => { const sk2 = e.target.closest("form[data-handel]"); if (!sk2) return; if (e.target.dataset.auto) e.target.dataset.auto = ""; oppdaterSkjemaSum(sk2); });
+  el.addEventListener("submit", e => {
+    e.preventDefault(); const f2 = e.target, d = new FormData(f2);
+    if (f2.dataset.handel != null && f2.hasAttribute("data-handel")) {
+      const t = String(d.get("ticker") || "").trim().toUpperCase(), kurs = tall(d.get("kurs")), ant = tall(d.get("antall")), stopp = tall(d.get("stopp")), gml = f2.dataset.handel ? HL.m.get(f2.dataset.handel) : null;
+      if (!PAKKER.hasOwnProperty(t)) return feil(f2, "Fant ikke tickeren " + (t || "") + ". Velg en fra lista.");
+      if (!erDato(String(d.get("dato")))) return feil(f2, "Velg kjøpsdato."); if (!(kurs > 0)) return feil(f2, "Skriv inn kjøpskursen."); if (!(ant > 0)) return feil(f2, "Skriv inn antall aksjer.");
+      if (stopp != null && stopp >= kurs) return feil(f2, "Stoppen må ligge under kjøpskursen.");
+      if (gml && gml.salg.reduce((a, s) => a + s.antall, 0) > ant) return feil(f2, "Du har allerede solgt flere aksjer enn dette antallet.");
+      LG.skjema = null; HL.sett({...(gml || {id: "h" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), salg: [], fulgtePlan: null, evaluering: "", opprettet: Date.now()}), ticker: t, dato: String(d.get("dato")), kurs, antall: ant, kurtasje: tall(d.get("kurtasje")) || 0, stopp: stopp || 0, pivot: tall(d.get("pivot")) || 0, setup: String(d.get("setup")), kriterier: Object.fromEntries(KRIT_K2.map(([k]) => [k, d.get("k-" + k) === "on"])), tagger: lesTagger(d.get("tagger")), plan: String(d.get("plan") || "").trim()});
+    } else if (f2.dataset.salg) {
+      const h = HL.m.get(f2.dataset.salg); if (!h) return; const b = beregn(h), kurs = tall(d.get("kurs")), ant = tall(d.get("antall")), dt = String(d.get("dato"));
+      if (!erDato(dt) || dt < h.dato) return feil(f2, "Salgsdatoen kan ikke være før kjøpsdatoen."); if (!(kurs > 0)) return feil(f2, "Skriv inn salgskursen."); if (!(ant > 0) || ant > b.rest + 1e-9) return feil(f2, "Antall må være mellom 1 og " + nf(0).format(b.rest) + ".");
+      LG.selg = null; if (ant >= b.rest - 1e-9) LG.apen = h.id;   // helt solgt: åpne evalueringen
+      HL.sett({...h, salg: h.salg.concat([{dato: dt, kurs, antall: ant, kurtasje: tall(d.get("kurtasje")) || 0}])});
+    } else if (f2.dataset.eval) {
+      const h = HL.m.get(f2.dataset.eval); if (!h) return; const p = d.get("plan");
+      HL.sett({...h, fulgtePlan: p === "ja" ? true : p === "nei" ? false : null, tagger: lesTagger(d.get("tagger")), evaluering: String(d.get("evaluering") || "").trim()});
+    }
+  });
+}
+function oppdaterLogg(egen) {
+  const a = document.activeElement, skriver = a && a.closest && a.closest("#v-logg form");
+  if ($("#v-logg").classList.contains("paa")) { if (skriver && !egen) LG.venter = true; else visLogg(); }
+  const dk = $("#dash-logg"); if (dk && dk.isConnected) tegnDashLogg(dk);
+  const ck = $("#chart-logg"); if (ck && ck.isConnected) tegnChartLogg(ck);
+  if (grafFil && $("#v-chart").classList.contains("paa") && !document.querySelector("#verktoy .aktiv") && LG.sistGraf !== JSON.stringify(mineHandler().filter(h => h.ticker === grafT))) tegnGraf(grafFil, true);
+}
+document.addEventListener("focusout", () => setTimeout(() => { if (LG.venter && !(document.activeElement && document.activeElement.closest && document.activeElement.closest("#v-logg form"))) { LG.venter = false; if ($("#v-logg").classList.contains("paa")) visLogg(); } }, 300));
+function tegnDashLogg(el) {
+  const a = mineHandler().filter(h => !beregn(h).lukket);
+  el.innerHTML = '<h2>Mine åpne posisjoner <a class="h2lenke" href="#logg">Åpne handelsloggen</a></h2>' + tabell([["Aksje"], ["Setup"], ["Kjøpt"], ["Kurs", "h"], ["Nå", "h"], ["Stopp", "h"], ["Resultat", "h"], ["%", "h"], ["R", "h"]], a.map(h => { const b = beregn(h); return '<tr class="klikk" data-t="' + esc(h.ticker) + '"><td><span class="tk">' + esc(h.ticker) + "</span></td><td>" + esc(h.setup) + "</td><td>" + kortDato(h.dato) + '</td><td class="h">' + kr(h.kurs) + '</td><td class="h">' + (b.naa == null ? "–" : kr(b.naa)) + '</td><td class="h' + (b.tilStopp != null && b.tilStopp < .02 ? " ned" : "") + '">' + (h.stopp ? kr(h.stopp) : "–") + '</td><td class="h ' + fortegn(b.resultat) + '">' + kroner(b.resultat, true) + '</td><td class="h ' + fortegn(b.resultat) + '">' + pst(b.pct) + '</td><td class="h">' + rTekst(b.R) + "</td></tr>"; }), 'Ingen åpne posisjoner. Kjøp loggfører du i <a href="#logg">handelsloggen</a>.');
+}
+function tegnChartLogg(el) {
+  const t = el.dataset.ticker, a = mineHandler().filter(h => h.ticker === t);
+  el.innerHTML = "<h2>Mine handler i " + esc(t) + '</h2><ul class="hmini">' + (a.map(h => { const b = beregn(h); return "<li><span>" + kortDato(h.dato) + " · " + nf(0).format(h.antall) + " à " + kr(h.kurs) + (b.lukket ? " → " + kr(b.snittSalg) : " · åpen") + '</span><b class="' + fortegn(b.resultat) + '">' + pst(b.pct) + " · " + rTekst(b.R) + "</b></li>"; }).join("") || '<li class="tom">Ingen egne handler i denne aksjen.</li>') + '</ul><button class="valg" data-chartkjop style="margin-top:10px">Loggfør kjøp i ' + esc(t) + "</button>";
+  el.onclick = e => { if (e.target.closest("[data-chartkjop]")) { LG.skjema = "ny"; LG.forhand = {ticker: t}; LG.fokus = true; location.hash = "logg"; } };
+}
 
 /* ---------- søk ---------- */
 const sok = $("#sok"), treff = $("#treff"); let tI = 0, tA = [];
