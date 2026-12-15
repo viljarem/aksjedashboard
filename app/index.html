@@ -40,7 +40,7 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--blekk);font-family:var(--font);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--aksent);outline-offset:2px;border-radius:4px}
 a{color:var(--aksent)}
@@ -183,6 +183,29 @@ svg.spark{width:84px;height:24px;display:block}
 .tema button[aria-pressed="true"]{border-color:var(--aksent)}
 .tema i{width:28px;height:28px;border-radius:7px;border:1px solid rgba(0,0,0,.15)}
 .melding{padding:40px 0;color:var(--dempet);text-align:center}
+.h2lenke{float:right;text-transform:none;letter-spacing:0;font-weight:600;font-size:12.5px}
+.nskriv{display:flex;flex-direction:column;gap:8px}
+.nskriv textarea{width:100%;resize:vertical;min-height:54px;padding:9px 11px;border:1px solid var(--linje);border-radius:9px;background:var(--bg);line-height:1.45}
+.nrad{display:flex;flex-wrap:wrap;gap:8px}
+.nrad input,.nfilter input,.nfilter select{padding:6px 9px;border:1px solid var(--linje);border-radius:7px;background:var(--bg);min-width:0}
+.nrad input[name=ticker]{width:140px}.nrad input[name=tagger]{flex:1 1 170px}
+.valg.prim{background:var(--aksent);color:var(--aksent-blekk);border-color:var(--aksent)}
+.nfeil{color:var(--ned);font-size:12.5px}
+.nfilter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--linje)}
+.nfilter input[name=sok]{flex:1 1 160px}
+.ntagger{display:flex;flex-wrap:wrap;gap:5px;flex-basis:100%}.ntagger:empty{display:none}
+.tagg{border:1px solid var(--linje);background:none;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600;color:var(--dempet)}
+.tagg:hover{color:var(--blekk);border-color:var(--dempet)}.tagg[aria-pressed="true"]{background:var(--blekk);color:var(--flate);border-color:var(--blekk)}
+.nliste{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column}
+.notat{padding:11px 0;border-top:1px solid var(--linje)}.nliste > .tom{padding:10px 0 0}
+.nhode{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:4px}
+.ndato{font-weight:700;font-stretch:88%;font-size:12.5px}
+.pille.tick{background:none;color:var(--aksent);font-stretch:80%}
+.nvalg{margin-left:auto;display:flex;gap:10px;font-size:12px;color:var(--dempet);align-items:center}
+.lenke{border:0;background:none;padding:0;color:var(--dempet);font-weight:600;font-size:12px;text-decoration:underline;text-underline-offset:2px}
+.lenke:hover{color:var(--blekk)}.lenke.ned{color:var(--ned)}.nmer{margin-top:10px;color:var(--aksent);font-size:12.5px}
+.ntekst{white-space:pre-wrap;overflow-wrap:anywhere;max-width:78ch;line-height:1.5}
+.dagbokside{max-width:860px}
 @media (max-width:1100px){.chartoppsett{grid-template-columns:1fr}.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
 @media (max-width:720px){
   .app{grid-template-columns:1fr;grid-template-rows:1fr auto}
@@ -205,6 +228,7 @@ svg.spark{width:84px;height:24px;display:block}
       <a href="#dashbord" data-v="dashbord"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg>Dashbord</a>
       <a href="#screener" data-v="screener"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>Screener</a>
       <a href="#chart" data-v="chart"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 8h-2v7h4V8zM17 3v18M17 6h-2v9h4V6z"/></svg>Chart</a>
+      <a href="#dagbok" data-v="dagbok"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1zM9 8h6M9 12h6M5 17h14"/></svg>Dagbok</a>
       <a href="#innstillinger" data-v="innstillinger"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Innstillinger</a>
     </nav>
     <div class="fot" id="fot"></div>
@@ -222,6 +246,7 @@ svg.spark{width:84px;height:24px;display:block}
       <section class="visning" id="v-dashbord"><div class="melding">Laster kursdata …</div></section>
       <section class="visning" id="v-screener"></section>
       <section class="visning" id="v-chart"></section>
+      <section class="visning" id="v-dagbok"></section>
       <section class="visning" id="v-innstillinger"></section>
     </main>
   </div>
@@ -280,7 +305,7 @@ async function start() {
 }
 
 /* ---------- ruting ---------- */
-const TITLER = {dashbord: "Dashbord", screener: "Screener", chart: "Chart", innstillinger: "Innstillinger"};
+const TITLER = {dashbord: "Dashbord", screener: "Screener", chart: "Chart", dagbok: "Dagbok", innstillinger: "Innstillinger"};
 function rute() {
   let h = (location.hash || "#dashbord").slice(1), v = h.split("-")[0];
   if (v === "chart" && h.length > 6) { const t = h.slice(6).toUpperCase(); if (PER.has(t)) valgt = t; }
@@ -289,7 +314,7 @@ function rute() {
   document.querySelectorAll(".nav a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   $("#tittel").textContent = TITLER[v];
   if (!META) return;
-  ({dashbord: visDashbord, screener: visScreener, chart: visChart, innstillinger: visInnst})[v]();
+  ({dashbord: visDashbord, screener: visScreener, chart: visChart, dagbok: visDagbok, innstillinger: visInnst})[v]();
   lagre();
 }
 addEventListener("hashchange", rute);
@@ -327,6 +352,7 @@ function visDashbord() {
   $("#v-dashbord").innerHTML = '<div class="rutenett">' +
     '<div class="kort s12"><div class="marked"><div class="indeks"><h2>Oslo Børs hovedindeks</h2>' + (ix ? '<span class="tall">' + nf(2).format(ix.close) + '</span><span class="' + fortegn(ix.endring) + '">' + pst(ix.endring, 2) + '</span> <span class="dempet">' + (ix.over_sma50 ? "over" : "under") + " SMA50 · " + (ix.over_sma200 ? "over" : "under") + ' SMA200</span><div id="indeksgraf"></div>' : '<span class="dempet">Indeksen mangler i dagens kursdata.</span>') + '</div>' +
       '<div class="bredde"><h2 style="margin:0">Markedsbredde, ' + m.likvide + " likvide aksjer</h2>" + maaler("Trend template 7/7", m.tt7, m.likvide) + maaler("Trend template minst 6/7", m.tt6, m.likvide) + maaler("Over SMA50", m.over_sma50, m.likvide) + maaler("Over SMA200", m.over_sma200, m.likvide) + maaler("Opp / ned siste dag", m.opp, m.likvide, m.ned) + "</div></div></div>" +
+    '<div class="kort s12" id="dash-dagbok"></div>' +
     '<div class="kort s7"><h2>Ferske brudd, kjøpssignal</h2>' + tabell([["Aksje"], ["Type"], ["Bruddag"], ["Pivot", "h"], ["Kjøp maks", "h"], ["Stopp", "h"], ["Close", "h"]],
       ferske.map(({r, typ, w}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(typ) + "</td><td>" + dato(w.brudd_d) + '</td><td class="h">' + kr(w.pivot) + '</td><td class="h">' + kr(w.pivot * 1.03) + '</td><td class="h">' + kr(Math.max(w.stopp, r.close * .93)) + '</td><td class="h">' + kr(r.close) + "</td></tr>"), "Ingen ferske brudd siste fem handelsdager.") + "</div>" +
     '<div class="kort s5"><h2>Brudd uten nok volum, følges 5 dager</h2>' + tabell([["Aksje"], ["Type"], ["Dag"], ["Pivot", "h"], ["Volum", "h"]],
@@ -338,7 +364,7 @@ function visDashbord() {
       (solgt.length ? '<h2 style="margin-top:16px">Solgt siste handelsdag</h2>' + tabell([["Aksje"], ["Type"], ["Årsak"], ["Resultat", "h"], ["R", "h"]],
         solgt.map(({r, x}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(x.type) + "</td><td>" + esc(x.grunn) + '</td><td class="h ' + fortegn(x.pct) + '">' + pst(x.pct) + '</td><td class="h">' + nf(2).format(x.R) + "</td></tr>"), "") : "") + "</div>" +
     '<div class="kort s6"><h2>Sterkest siste dag</h2>' + bevegelser(lik.slice(0, 6)) + '</div><div class="kort s6"><h2>Svakest siste dag</h2>' + bevegelser(lik.slice(-6).reverse()) + "</div></div>";
-  tegnIndeks();
+  tegnIndeks(); visNotater($("#dash-dagbok"), {maks: 4});
 }
 const bevegelser = a => tabell([["Aksje"], ["Navn"], ["Close", "h"], ["Dag", "h"], ["Volum", "h"], ["TT"]], a.map(r => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + '</span></td><td class="dempet">' + esc(r.navn) + '</td><td class="h">' + kr(r.close) + '</td><td class="h ' + fortegn(r.endring) + '">' + pst(r.endring) + '</td><td class="h">' + gang(r.rvol) + "</td><td>" + ttPrikker(r) + "</td></tr>"), "");
 function tegnIndeks() {
@@ -511,6 +537,7 @@ async function visChart() {
   if (f.t !== valgt) return;
   if (I.rsl && !f.osebx) { try { osebxP = osebxP || hentFil("OSEBX"); f.osebx = await osebxP; } catch (e) {} }
   grafFil = f; tegnGraf(f); tegnSide(f, r); tegnHandler(f);
+  const nk = document.createElement("div"); nk.className = "kort"; $("#side").appendChild(nk); visNotater(nk, {ticker: valgt, maks: 5});
 }
 function bla(d) { if (!liste.length) return; const i = liste.findIndex(r => r.t === valgt); aapne(liste[(i + d + liste.length) % liste.length].t); }
 addEventListener("keydown", e => { if (!$("#v-chart").classList.contains("paa") || e.target.matches("input,select,textarea")) return; if (e.key === "ArrowDown") { e.preventDefault(); bla(1); } if (e.key === "ArrowUp") { e.preventDefault(); bla(-1); } if ((e.key === "Delete" || e.key === "Backspace") && valgtTegning && graf) { try { graf.removeAnnotation(valgtTegning); } catch (x) {} valgtTegning = null; lagreTegninger(); } });
@@ -599,6 +626,9 @@ async function tegnGraf(f, beholdUtsnitt) {
     if (v.vol_d != null) lvFlagg.push({x: v.vol_d * DAG, title: "✓ volum", text: "<b>" + v.type + ": volumet kom</b> " + Math.round(v.vol_d - v.d) + " dager etter bruddet<br>Volum " + gang(v.vol_vr) + " (krav " + gang(v.krav) + ")<br>Manuell kjøpskandidat, ikke K2-signal"});
   }
   const flagg = {type: "flags", onSeries: "kurs", shape: "squarepin", lineWidth: 1, style: {color: "#fff", fontSize: mobil ? "9px" : "10px", fontWeight: "700"}, states: {inactive: {opacity: 1}}, showInNavigator: false, zIndex: 6, allowOverlapX: true};
+  const nf2 = noterFor(f.t); DB.sistGraf = JSON.stringify(nf2);
+  if (I.visNotat !== false && nf2.length) { const dm = new Set(f.d), nd = nf2.map(n => { let d = Math.round(new Date(n.dato + "T00:00:00Z").getTime() / DAG); for (let k = 0; k < 7 && !dm.has(d); k++) d--; return dm.has(d) ? {x: d * DAG, title: "✎", text: "<b>Notat " + esc(datoTekst(n.dato)) + "</b><br>" + esc(n.tekst.length > 220 ? n.tekst.slice(0, 220) + " …" : n.tekst).replace(/\n/g, "<br>")} : null; }).filter(Boolean).sort((a, b) => a.x - b.x);
+    if (nd.length) serier.push({...flagg, name: "Notater", data: nd, shape: "circlepin", onKey: "high", y: -52, color: aks, fillColor: flate, style: {color: aks, fontSize: "11px", fontWeight: "700"}}); }
   if (kjop.length) serier.push({...flagg, name: "Kjøp", data: kjop.sort((a, b) => a.x - b.x), onKey: "low", y: 22});
   if (salg.length) serier.push({...flagg, name: "Salg", data: salg.sort((a, b) => a.x - b.x), onKey: "high", y: -34});
   if (lvFlagg.length) serier.push({...flagg, name: "Uten volum", data: lvFlagg.sort((a, b) => a.x - b.x), onKey: "high", y: -34, color: cLv, fillColor: flate, style: {color: cLv, fontSize: "10px", fontWeight: "700"}});
@@ -771,11 +801,108 @@ async function synk() {
   try {
     const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
     const id = db && user ? await user.id() : null; if (!id) return;
-    SY.kol = db.collection("data/users/" + id); visSynk("kobler");
+    SY.kol = db.collection("data/users/" + id); visSynk("kobler"); dagbokKoble(db, id);
     SY.vakt = setTimeout(() => { if (!SY.klar) visSynk("treg"); }, 10000);
     SY.kol.onSnapshot(motta, () => { clearTimeout(SY.vakt); visSynk("feil"); });
   } catch (e) { visSynk("lokal"); }
 }
+
+/* ---------- dagbok ----------
+   Notater, valgfritt festet til en ticker. Ligger i localStorage, og speiles til en privat samling
+   per bruker (data/users/<id>/dagbok/notater) når siden kjører som Claude-side. Ett dokument per notat.
+   Notater som er skrevet eller slettet uten kontakt, merkes «usendt» og sendes når kontakten er tilbake. */
+const DB = {kol: null, klar: false, noter: new Map(), feste: [], venter: false, f: {sok: "", ticker: "", tagg: "", per: ""}};
+try { (JSON.parse(localStorage.getItem("brudd.notater") || "[]") || []).forEach(n => { if (n && n.id) DB.noter.set(n.id, n); }); } catch (e) {}
+const lagreNoterLokalt = () => { try { localStorage.setItem("brudd.notater", JSON.stringify([...DB.noter.values()])); } catch (e) {} };
+const iDag = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const noter = () => [...DB.noter.values()].filter(n => !n.slettet).sort((a, b) => a.dato === b.dato ? b.opprettet - a.opprettet : (a.dato < b.dato ? 1 : -1));
+const noterFor = t => noter().filter(n => n.ticker === t);
+const rensNotat = n => ({id: n.id, tekst: String(n.tekst || "").slice(0, 20000), ticker: String(n.ticker || "").toUpperCase().slice(0, 12), tagger: (Array.isArray(n.tagger) ? n.tagger : []).map(x => String(x).slice(0, 40)).slice(0, 12), dato: /^\d{4}-\d{2}-\d{2}$/.test(n.dato) ? n.dato : iDag(), opprettet: +n.opprettet || Date.now(), endret: +n.endret || Date.now()});
+function sendNotat(n) {
+  if (!DB.kol || !DB.klar) return;
+  const ferdig = () => { const x = DB.noter.get(n.id); if (x && x.endret === n.endret) { if (x.slettet) DB.noter.delete(n.id); else delete x.usendt; lagreNoterLokalt(); } };
+  (n.slettet ? DB.kol.doc(n.id).delete() : DB.kol.doc(n.id).set(rensNotat(n))).then(ferdig, () => {});
+}
+function lagreNotat(n) { n.endret = Date.now(); n.usendt = true; DB.noter.set(n.id, n); lagreNoterLokalt(); sendNotat(n); oppdaterNotater(true); }
+function slettNotat(id) { const n = DB.noter.get(id); if (!n) return; n.slettet = true; n.usendt = true; n.endret = Date.now(); lagreNoterLokalt(); sendNotat(n); oppdaterNotater(true); }
+function mottaNoter(snap) {
+  const full = !snap.metadata.fromCache, sett = new Set();
+  snap.docs.forEach(d => { const x = d.data(); if (!x || typeof x.tekst !== "string") return; sett.add(d.id); const l = DB.noter.get(d.id); if (!l || (!l.usendt && (x.endret || 0) !== l.endret) || (l.usendt && (x.endret || 0) > l.endret)) DB.noter.set(d.id, rensNotat({...x, id: d.id})); });
+  if (full) {
+    // Notater som er slettet på en annen enhet forsvinner her også. Usendte lokale beholdes og sendes.
+    for (const [id, n] of DB.noter) if (!sett.has(id) && !n.usendt) DB.noter.delete(id);
+    const forste = !DB.klar; DB.klar = true;
+    if (forste) for (const n of DB.noter.values()) if (n.usendt) sendNotat(n);
+  }
+  lagreNoterLokalt(); oppdaterNotater();
+}
+function dagbokKoble(db, id) {
+  try { DB.kol = db.doc("data/users/" + id + "/dagbok").collection("notater"); DB.kol.onSnapshot(mottaNoter, () => {}); } catch (e) {}
+}
+function filtrerNoter(o) {
+  const f = DB.f, q = f.sok.trim().toLowerCase(), na = Date.now(), dager = {uke: 7, mnd: 31, aar: 366}[f.per];
+  return noter().filter(n => (o.ticker ? n.ticker === o.ticker : (!f.ticker || (f.ticker === "-" ? !n.ticker : n.ticker === f.ticker)) && (!f.tagg || n.tagger.includes(f.tagg)) && (!dager || na - new Date(n.dato).getTime() < dager * DAG) && (!q || n.tekst.toLowerCase().includes(q) || n.ticker.toLowerCase().includes(q) || n.tagger.some(t => t.toLowerCase().includes(q)))));
+}
+const lesTagger = s => [...new Set(String(s || "").split(",").map(x => x.trim().replace(/^#/, "")).filter(Boolean))];
+const datoTekst = d => { const x = new Date(d + "T12:00:00"); return isNaN(x) ? d : x.toLocaleDateString("nb-NO", {weekday: "short", day: "numeric", month: "short", year: "numeric"}); };
+function notatHtml(n, o) {
+  if (o.rediger === n.id) return '<li class="notat" data-n="' + esc(n.id) + '"><form class="nskriv" data-rediger="' + esc(n.id) + '"><textarea name="tekst" rows="4" aria-label="Notat">' + esc(n.tekst) + '</textarea><div class="nrad"><input name="ticker" list="tickerliste" placeholder="Ticker" value="' + esc(n.ticker) + '" aria-label="Ticker" autocomplete="off"><input name="tagger" placeholder="Tagger, skilt med komma" value="' + esc(n.tagger.join(", ")) + '" aria-label="Tagger"><input name="dato" type="date" value="' + esc(n.dato) + '" aria-label="Dato"><button class="valg prim" type="submit">Lagre</button><button class="valg" type="button" data-avbryt>Avbryt</button></div></form></li>';
+  return '<li class="notat" data-n="' + esc(n.id) + '"><div class="nhode"><span class="ndato">' + esc(datoTekst(n.dato)) + "</span>" + (n.ticker && !o.ticker ? '<button class="pille tick" data-t="' + esc(n.ticker) + '" title="Åpne ' + esc(n.ticker) + ' i Chart">' + esc(n.ticker) + "</button>" : "") + n.tagger.map(t => '<button class="tagg" data-tagg="' + esc(t) + '">#' + esc(t) + "</button>").join("") + (n.usendt ? '<span class="dempet" title="Lagret i denne nettleseren, ikke synkronisert ennå">●</span>' : "") +
+    '<span class="nvalg">' + (o.slett === n.id ? 'Slette? <button class="lenke ned" data-slett-ja="' + esc(n.id) + '">Ja, slett</button><button class="lenke" data-avbryt>Nei</button>' : '<button class="lenke" data-rediger-id="' + esc(n.id) + '">Rediger</button><button class="lenke" data-slett="' + esc(n.id) + '">Slett</button>') + '</span></div><div class="ntekst">' + esc(n.tekst) + "</div></li>";
+}
+function tegnNotatliste(m) {
+  const o = m.o, alle = filtrerNoter(o), vis = o.maks && !m.alle ? alle.slice(0, o.maks) : alle, liste = m.el.querySelector(".nliste"); if (!liste) return;
+  liste.innerHTML = vis.map(n => notatHtml(n, m)).join("") || '<li class="tom">' + (noter().length ? "Ingen notater passer filteret." : o.ticker ? "Ingen notater om " + esc(o.ticker) + " ennå." : "Ingen notater ennå. Skriv det første over.") + "</li>";
+  const mer = m.el.querySelector(".nmer"); if (mer) { mer.hidden = alle.length <= vis.length; mer.textContent = "Vis alle " + alle.length + " notater"; }
+  const f = m.el.querySelector(".nfilter"); if (f && !o.ticker) {
+    const tick = [...new Set(noter().map(n => n.ticker).filter(Boolean))].sort(), tag = [...new Set(noter().flatMap(n => n.tagger))].sort((a, b) => a.localeCompare(b, "nb"));
+    const sel = f.querySelector("[name=ticker]"), verdi = DB.f.ticker;
+    sel.innerHTML = '<option value="">Alle aksjer</option><option value="-">Uten ticker</option>' + tick.map(t => '<option value="' + esc(t) + '">' + esc(t) + "</option>").join(""); sel.value = verdi; if (sel.value !== verdi) { DB.f.ticker = ""; sel.value = ""; }
+    f.querySelector("[name=per]").value = DB.f.per;
+    f.querySelector(".ntagger").innerHTML = tag.map(t => '<button class="tagg" data-tagg="' + esc(t) + '" aria-pressed="' + (DB.f.tagg === t) + '">#' + esc(t) + "</button>").join("");
+  }
+}
+function oppdaterNotater(egen) {
+  DB.feste = DB.feste.filter(m => m.el.isConnected);
+  const a = document.activeElement, skriver = a && a.closest && a.closest(".notat form");
+  if (skriver && !egen) { DB.venter = true; return; }      // ikke tegn lista på nytt mens et notat redigeres
+  DB.feste.forEach(tegnNotatliste);
+  if (grafFil && $("#v-chart").classList.contains("paa") && !document.querySelector("#verktoy .aktiv") && DB.sistGraf !== JSON.stringify(noterFor(grafT))) tegnGraf(grafFil, true);
+}
+document.addEventListener("focusout", () => setTimeout(() => { if (DB.venter && !(document.activeElement && document.activeElement.closest && document.activeElement.closest(".notat form"))) { DB.venter = false; oppdaterNotater(); } }, 300));
+/* Fester en dagbok i et element. o.ticker: bare notater for den aksjen. o.maks: vis de nyeste først. */
+function visNotater(el, o = {}) {
+  if (!$("#tickerliste")) { const d = document.createElement("datalist"); d.id = "tickerliste"; d.innerHTML = RADER.map(r => '<option value="' + esc(r.t) + '">' + esc(r.navn) + "</option>").join(""); document.body.appendChild(d); }
+  el.innerHTML = "<h2>" + (o.ticker ? "Notater om " + esc(o.ticker) : "Dagbok") + (o.maks && !o.ticker ? ' <a class="h2lenke" href="#dagbok">Åpne dagboken</a>' : "") + "</h2>" +
+    '<form class="nskriv" data-ny><textarea name="tekst" rows="' + (o.ticker ? 2 : 3) + '" placeholder="' + (o.ticker ? "Skriv et notat om " + esc(o.ticker) + " …" : "Skriv et notat …") + '" aria-label="Nytt notat"></textarea><div class="nrad">' +
+    (o.ticker ? "" : '<input name="ticker" list="tickerliste" placeholder="Ticker (valgfritt)" aria-label="Ticker" autocomplete="off">') + '<input name="tagger" placeholder="Tagger, skilt med komma" aria-label="Tagger"><input name="dato" type="date" value="' + iDag() + '" max="' + iDag() + '" aria-label="Dato"><button class="valg prim" type="submit">Lagre notat</button></div><div class="nfeil" role="alert" hidden></div></form>' +
+    (o.ticker ? "" : '<div class="nfilter"><input name="sok" type="search" placeholder="Søk i notater" aria-label="Søk i notater" value="' + esc(DB.f.sok) + '"><select name="ticker" aria-label="Filtrer på aksje"></select><select name="per" aria-label="Filtrer på periode"><option value="">Hele perioden</option><option value="uke">Siste 7 dager</option><option value="mnd">Siste måned</option><option value="aar">Siste år</option></select><div class="ntagger"></div></div>') +
+    '<ul class="nliste"></ul><button class="lenke nmer" hidden></button>';
+  const m = {el, o, rediger: null, slett: null, alle: false}; DB.feste.push(m); tegnNotatliste(m);
+  el.onsubmit = e => {
+    e.preventDefault(); const f = e.target, d = new FormData(f), tekst = String(d.get("tekst") || "").trim(), feil = f.querySelector(".nfeil");
+    const tick = o.ticker && f.hasAttribute("data-ny") ? o.ticker : String(d.get("ticker") || "").trim().toUpperCase();
+    const si = (t) => { if (feil) { feil.textContent = t; feil.hidden = !t; } };
+    if (!tekst) { si("Skriv noe i notatet før du lagrer."); return; }
+    if (tick && !PAKKER.hasOwnProperty(tick)) { si("Fant ikke tickeren " + tick + ". Velg en fra lista, eller la feltet stå tomt."); return; }
+    si("");
+    if (f.dataset.rediger) { const n = DB.noter.get(f.dataset.rediger); m.rediger = null; if (n) lagreNotat({...n, tekst, ticker: tick, tagger: lesTagger(d.get("tagger")), dato: String(d.get("dato")) || n.dato}); else oppdaterNotater(true); }
+    else { lagreNotat({id: "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), tekst, ticker: tick, tagger: lesTagger(d.get("tagger")), dato: String(d.get("dato")) || iDag(), opprettet: Date.now()}); f.querySelector("textarea").value = ""; f.querySelector("[name=tagger]").value = ""; const ti = f.querySelector("[name=ticker]"); if (ti) ti.value = ""; f.querySelector("[name=dato]").value = iDag(); }
+  };
+  el.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.t) return;                                  // tickerpille: åpner Chart via den felles lytteren
+    if (b.dataset.tagg != null) { DB.f.tagg = DB.f.tagg === b.dataset.tagg ? "" : b.dataset.tagg; if (o.ticker) { location.hash = "dagbok"; return; } oppdaterNotater(true); }
+    else if (b.dataset.redigerId) { m.rediger = b.dataset.redigerId; m.slett = null; tegnNotatliste(m); const t = el.querySelector(".notat form textarea"); if (t) t.focus(); }
+    else if (b.dataset.slett) { m.slett = b.dataset.slett; tegnNotatliste(m); }
+    else if (b.dataset.slettJa) { m.slett = null; slettNotat(b.dataset.slettJa); }
+    else if (b.hasAttribute("data-avbryt")) { m.rediger = null; m.slett = null; tegnNotatliste(m); }
+    else if (b.classList.contains("nmer")) { m.alle = true; tegnNotatliste(m); }
+  };
+  const filt = e => { const n = e.target.name; if (!e.target.closest(".nfilter") || !(n in DB.f)) return; DB.f[n] = e.target.value; DB.feste.filter(x => x.el.isConnected).forEach(tegnNotatliste); };
+  el.oninput = e => { if (e.target.name === "sok") filt(e); }; el.onchange = e => { if (e.target.name !== "sok") filt(e); };
+}
+function visDagbok() { visNotater($("#v-dagbok"), {}); $("#v-dagbok").classList.add("kort", "dagbokside"); }
 
 /* ---------- søk ---------- */
 const sok = $("#sok"), treff = $("#treff"); let tI = 0, tA = [];

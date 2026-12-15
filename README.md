@@ -8,6 +8,8 @@ kjøpssignaler etter regelsett K2 (40D-base og VCP).
 - `bygg/eksporter.py` – kjører motoren på kursene i kurs-data og skriver `app/screener.json`
   og `app/d/00.json … 23.json`.
 - `app/index.html` – selve appen (Highcharts Stock).
+- Dagbok: notater, valgfritt festet til en ticker, lagres privat per bruker i Claude-sidens
+  database (`data/users/<id>/dagbok/notater`, ett dokument per notat) med kopi i nettleseren.
 - Appen vises som en Claude-side. En planlagt Claude-oppgave kjører `bygg.eksporter` etter
   børsslutt og publiserer `app/` dit. Ingenting kjøres på GitHub i dette repoet.
 
