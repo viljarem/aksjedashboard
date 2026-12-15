@@ -288,6 +288,17 @@ svg.spark{width:84px;height:24px;display:block}
 .vk.bred{display:inline-flex;gap:6px;padding:0 12px;font-weight:600;align-items:center;font-size:13px}
 .vk.tekst{padding:0 10px;font-weight:600;font-size:13px;color:var(--ned)}
 .vk:disabled{opacity:.3;cursor:default}
+.stilpanel{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 10px;margin:-4px 0 10px;background:var(--fyll2);border-radius:12px;font-size:13px}
+.stilpanel[hidden]{display:none}
+.stilpanel .sp-gr{display:flex;gap:4px;align-items:center}
+.stilpanel .sp-lbl{color:var(--dempet);font-size:12px;margin-right:2px}
+.stilpanel .fs{width:24px;height:24px;border-radius:50%;border:2px solid transparent;padding:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.stilpanel .fs[aria-pressed="true"]{border-color:var(--blekk);box-shadow:inset 0 0 0 2px var(--flate)}
+.stilpanel .egen{width:28px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+.stilpanel .sp-v{height:28px;min-width:32px;border:0;border-radius:8px;background:none;color:var(--blekk);display:inline-grid;place-items:center;padding:0 6px}
+.stilpanel .sp-v[aria-pressed="true"]{background:var(--flate);box-shadow:0 0 0 1px var(--linje2)}
+.stilpanel .sp-v svg{width:26px;height:12px;stroke:currentColor;fill:none;stroke-linecap:round}
+.stilpanel input[type=text]{height:30px;border:1px solid var(--linje2);border-radius:8px;background:var(--flate);color:var(--blekk);padding:0 8px;font:inherit;width:170px}
 .vk-hjelp{font-size:12px;color:var(--dempet);padding:0 8px 0 4px;white-space:nowrap}
 .skille{width:1px;height:22px;background:var(--linje2);flex:none;margin:0 6px}
 .prikk{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -775,6 +786,68 @@ const TEGNEVERKTOY = [
 const tegnNokkel = t => "brudd.tegn." + t;
 function lagreTegninger() { if (!graf || !grafT) return; if (TID && TID.ide) { oppdaterTegnKnapper(); return; } try { const a = (graf.options.annotations && graf.options.annotations.length === graf.annotations.length ? graf.options.annotations : graf.annotations.map(x => x.userOptions)); const s = JSON.stringify(a), k = tegnNokkel(grafT); if (s !== (localStorage.getItem(k) || "[]")) { localStorage.setItem(k, s); endret("tegn." + grafT); } } catch (e) {} oppdaterTegnKnapper(); }
 function hentTegninger(t) { try { const a = JSON.parse(localStorage.getItem(tegnNokkel(t)) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+/* Stil på tegninger: farge, tykkelse, linjestil og etikett for valgt tegning. Siste valg blir standard for nye tegninger. */
+const PALETT = ["#007AFF", "#FF3B30", "#34C759", "#FF9500", "#AF52DE", "#FFCC00", "#5AC8FA", "#FF2D55", "#8E8E93", "#1C1C1E"];
+const STREKER = [["Solid", "Heltrukket", "M2 6h22"], ["Dash", "Stiplet", "M2 6h6M11 6h5M19 6h5"], ["Dot", "Prikket", "M2 6h.5M7 6h.5M12 6h.5M17 6h.5M22 6h.5"]];
+let STILFOKUS = false;
+function tegnStil(a) {
+  // Les stilen til en tegning fra innstillingene den ble lagret med.
+  const o = a.userOptions || {}, t = o.typeOptions || {}, l = t.line || (o.shapes && o.shapes[0]) || {}, std = I.tegnStil || {};
+  const farge = t.lineColor || (t.background && t.background.stroke) || l.stroke || std.farge || PALETT[0];
+  const lab = (o.labels || []).find(x => x && x.egen);
+  return {farge, bredde: l.strokeWidth || std.bredde || 2, strek: l.dashStyle || std.strek || "Solid", tekst: lab ? lab.text || "" : ""};
+}
+function etikettPunkt(a) {
+  const o = a.userOptions || {}, t = o.typeOptions || {}, p = t.points || (o.shapes && o.shapes[0] && o.shapes[0].points) || [];
+  const q = p[p.length - 1] || p[0] || t.point || {};
+  return {x: q.x, y: q.y, xAxis: 0, yAxis: 0};
+}
+function settTegnStil(endr) {
+  const a = valgtTegning; if (!a || !graf) return;
+  const n = {...tegnStil(a), ...endr}, o = a.userOptions || {}, t = o.typeOptions || {}, fyll = Highcharts.color(n.farge).setOpacity(.12).get();
+  const linje = {stroke: n.farge, strokeWidth: n.bredde, dashStyle: n.strek}, opp = {};
+  if (o.type === "fibonacci") opp.typeOptions = {lineColor: n.farge, lineColors: Array(7).fill(n.farge), line: linje};
+  else if (o.type === "measure") opp.typeOptions = {background: {stroke: n.farge, strokeWidth: n.bredde, fill: fyll}, crosshairX: {stroke: n.farge}, crosshairY: {stroke: n.farge}};
+  else if (t.line || o.type === "crookedLine" || o.type === "infinityLine" || o.type === "parallelChannel") opp.typeOptions = {line: linje, ...(o.type === "parallelChannel" ? {background: {fill: fyll}} : {})};
+  if (o.shapes && o.shapes.length) opp.shapes = o.shapes.map(s => ({...s, ...linje, ...(s.type === "rect" || s.type === "circle" ? {fill: fyll} : {})}));
+  // Egen etikett (merket egen: true) erstattes, andre etiketter (som målingen) beholdes.
+  const andre = (o.labels || []).filter(x => x && !x.egen);
+  if ("tekst" in endr || "farge" in endr) {
+    const gml = (o.labels || []).find(x => x && x.egen), tekst = String(n.tekst || "").slice(0, 80);
+    opp.labels = andre.concat(tekst ? [{egen: true, point: gml ? gml.point : etikettPunkt(a), text: tekst, borderColor: n.farge, style: {color: n.farge, fontSize: "11px", fontWeight: "600"}, y: -14}] : []);
+  }
+  // update() i Highcharts legger ikke til etiketter på en tegning som ikke har dem fra før, så tegningen byttes ut.
+  const ny = Highcharts.merge(o, opp); if (opp.labels) ny.labels = opp.labels; if (opp.shapes) ny.shapes = opp.shapes;
+  try { graf.removeAnnotation(a); valgtTegning = graf.addAnnotation(ny); } catch (e) { return; }
+  I.tegnStil = {farge: n.farge, bredde: n.bredde, strek: n.strek}; lagre();
+  lagreTegninger(); visStilpanel();
+}
+function visStilpanel() {
+  const el = $("#stilpanel"); if (!el) return;
+  if (!valgtTegning || !graf || graf.annotations.indexOf(valgtTegning) < 0) { if (!STILFOKUS) { el.hidden = true; el.innerHTML = ""; } return; }
+  const s = tegnStil(valgtTegning), egen = !PALETT.includes(String(s.farge).toUpperCase());
+  const inp = el.querySelector("input[type=text]");
+  if (inp && document.activeElement === inp) {  // ikke bygg panelet på nytt mens det skrives
+    el.querySelectorAll(".fs").forEach(b => b.setAttribute("aria-pressed", b.dataset.farge === String(s.farge).toUpperCase())); return; }
+  el.innerHTML = '<div class="sp-gr"><span class="sp-lbl">Farge</span>' + PALETT.map(c => '<button class="fs" style="--c:' + c + '" data-farge="' + c + '" aria-label="Farge ' + c + '" aria-pressed="' + (String(s.farge).toUpperCase() === c) + '"></button>').join("") +
+    '<input class="egen" type="color" title="Egen farge" aria-label="Egen farge" value="' + esc(/^#[0-9a-f]{6}$/i.test(s.farge) ? s.farge : "#007AFF") + '"' + (egen ? ' style="outline:2px solid var(--blekk);border-radius:6px"' : "") + "></div>" +
+    '<div class="sp-gr"><span class="sp-lbl">Tykkelse</span>' + [1, 2, 3, 4].map(w => '<button class="sp-v" data-bredde="' + w + '" aria-label="Tykkelse ' + w + '" aria-pressed="' + (s.bredde === w) + '"><svg viewBox="0 0 26 12"><path d="M2 6h22" stroke-width="' + w + '"/></svg></button>').join("") + "</div>" +
+    '<div class="sp-gr"><span class="sp-lbl">Linje</span>' + STREKER.map(([v, n, d]) => '<button class="sp-v" data-strek="' + v + '" title="' + n + '" aria-label="' + n + '" aria-pressed="' + (s.strek === v) + '"><svg viewBox="0 0 26 12"><path d="' + d + '" stroke-width="2"/></svg></button>').join("") + "</div>" +
+    '<div class="sp-gr"><span class="sp-lbl">Etikett</span><input type="text" maxlength="80" placeholder="Skriv tekst …" aria-label="Etikett" value="' + esc(s.tekst) + '"></div>';
+  el.hidden = false;
+}
+function koblStilpanel() {
+  const el = $("#stilpanel"); if (!el) return;
+  let tt = 0;
+  el.addEventListener("pointerdown", () => { STILFOKUS = true; });
+  el.addEventListener("click", e => { const b = e.target.closest("button"); STILFOKUS = false; if (!b) return; e.stopPropagation();
+    if (b.dataset.farge) settTegnStil({farge: b.dataset.farge}); else if (b.dataset.bredde) settTegnStil({bredde: +b.dataset.bredde}); else if (b.dataset.strek) settTegnStil({strek: b.dataset.strek}); });
+  el.addEventListener("input", e => { if (e.target.type === "color") { clearTimeout(tt); tt = setTimeout(() => settTegnStil({farge: e.target.value.toUpperCase()}), 120); }
+    else if (e.target.type === "text") { clearTimeout(tt); const v = e.target.value; tt = setTimeout(() => settTegnStil({tekst: v}), 450); } });
+  el.addEventListener("focusin", () => { STILFOKUS = true; });
+  el.addEventListener("focusout", () => setTimeout(() => { if (!el.contains(document.activeElement)) { STILFOKUS = false; } }, 0));
+  el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.type === "text") { clearTimeout(tt); settTegnStil({tekst: e.target.value}); e.target.blur(); } });
+}
 function oppdaterTegnKnapper() { const a = $("#slett-valgt"), b = $("#slett-alle"); if (a) a.disabled = !valgtTegning; if (b) b.disabled = !graf || !graf.annotations.length; }
 
 async function visChart() {
@@ -791,7 +864,7 @@ async function visChart() {
       '<button class="rund" id="mer-knapp" title="Flere valg" aria-label="Flere valg" aria-haspopup="menu" aria-expanded="false">' + ik + '<circle cx="5.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></button></div></div>' +
     '<div class="verktoy" id="verktoy" role="toolbar" aria-label="Tegneverktøy"' + (TEGNAAPEN ? "" : " hidden") + ">" +
       TEGNEVERKTOY.map(([k, n, p]) => '<button class="vk highcharts-' + k + '" title="' + n + '" aria-label="' + n + '">' + ik + p + "</svg></button>").join("") +
-      '<span class="skille"></span><button class="vk" id="slett-valgt" title="Slett valgt tegning (Delete)" aria-label="Slett valgt tegning" disabled>' + ik + '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button><button class="vk tekst" id="slett-alle" title="Slett alle tegninger i denne aksjen" disabled>Slett alle</button></div>' +
+      '<span class="skille"></span><button class="vk" id="slett-valgt" title="Slett valgt tegning (Delete)" aria-label="Slett valgt tegning" disabled>' + ik + '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button><button class="vk tekst" id="slett-alle" title="Slett alle tegninger i denne aksjen" disabled>Slett alle</button></div><div class="stilpanel" id="stilpanel" role="group" aria-label="Stil for valgt tegning" hidden></div>' +
     '<div class="tidslinje" id="tidslinje" hidden></div><div class="idepanel" id="idepanel" hidden></div><div class="info" id="info" aria-live="off"></div><div id="graf"><div class="melding">Laster ' + esc(valgt) + ' …</div></div><div class="tegn"><span><i style="background:var(--c40)"></i>40D-brudd</span><span><i style="background:var(--vcp)"></i>VCP-brudd</span><span><i style="background:var(--lv)"></i>Uten nok volum</span><span><i style="background:var(--opp)"></i>Solgt med gevinst</span><span><i style="background:var(--ned)"></i>Solgt med tap / stopp</span></div></div><div class="side" id="side"></div></div><div class="kort" style="margin-top:18px" id="handler"></div>';
   $("#forrige").onclick = () => bla(-1); $("#neste").onclick = () => bla(1);
   $("#chartkort").addEventListener("click", e => {
@@ -805,6 +878,7 @@ async function visChart() {
     else if (b.id === "slett-valgt" && valgtTegning && graf) { try { graf.removeAnnotation(valgtTegning); } catch (x) {} valgtTegning = null; lagreTegninger(); }
     else if (b.id === "slett-alle" && graf) { graf.annotations.slice().forEach(a => { try { graf.removeAnnotation(a); } catch (x) {} }); valgtTegning = null; lagreTegninger(); }
   });
+  koblStilpanel();
   $("#tidslinje").addEventListener("click", tidKlikk);
   $("#tidslinje").addEventListener("change", e => { if (!TID) return; if (e.target.matches("[data-tlfart]")) { TID.fart = +e.target.value; if (TID.timer) { stoppTid(); $("#tidslinje [data-tl=spill]").click(); } } else if (e.target.matches("[data-tlpos]")) { stoppTid(); tidTil(+e.target.value); } });
   $("#idepanel").addEventListener("click", e => { if (e.target.closest("[data-idelukk]")) { $("#idepanel").hidden = true; $("#idepanel").innerHTML = ""; } });
@@ -1064,7 +1138,7 @@ async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
   let utsnitt = utsnittValg || null; if (!utsnitt && beholdUtsnitt && graf && grafT === f.t) { try { const e = graf.xAxis[0].getExtremes(); utsnitt = [e.min, e.max]; } catch (e) {} }
   if (graf) { try { graf.destroy(); } catch (e) {} }
   grafT = f.t; valgtTegning = null;
-  const aFyll = Highcharts.color(aks).setOpacity(.12).get();
+  const tS = I.tegnStil || {}, tF = tS.farge || aks, tB = tS.bredde || 2, tD = tS.strek || "Solid", aFyll = Highcharts.color(tF).setOpacity(.12).get();
   // Siste kurs som merkelapp på prisaksen, i dagens farge.
   const kS = f.c[n - 1], sF = n > 1 && kS < f.c[n - 2] ? ned : opp;
   yAkser[0].plotLines = (yAkser[0].plotLines || []).concat([{value: kS, color: Highcharts.color(sF).setOpacity(.7).get(), dashStyle: "ShortDot", width: 1, zIndex: 2,
@@ -1077,12 +1151,12 @@ async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
     credits: {enabled: false}, legend: {enabled: false}, scrollbar: {enabled: false}, accessibility: {enabled: false},
     stockTools: {gui: {enabled: false}},
     navigation: {bindingsClassName: "verktoy",
-      annotationsOptions: {shapeOptions: {stroke: aks, strokeWidth: 2, fill: aFyll}, labelOptions: {style: {color: blekk, fontSize: "11px"}, backgroundColor: flate, borderColor: aks, borderRadius: 5}},
-      bindings: {fibonacci: {annotationsOptions: {typeOptions: {lineColor: aks, lineColors: [aks, aks, aks, aks, aks, aks, aks], backgroundColors: ["transparent", "transparent", "transparent", "transparent", "transparent", "transparent"], labels: {style: {color: dempet}}}}},
-        measureXY: {annotationsOptions: {typeOptions: {background: {fill: aFyll, stroke: aks, strokeWidth: 1}, crosshairX: {stroke: aks}, crosshairY: {stroke: aks}, label: {style: {color: blekk, fontSize: "11px"}}}}},
-        parallelChannel: {annotationsOptions: {typeOptions: {background: {fill: aFyll}, line: {stroke: aks, strokeWidth: 2}}}}},
+      annotationsOptions: {shapeOptions: {stroke: tF, strokeWidth: tB, dashStyle: tD, fill: aFyll}, labelOptions: {style: {color: blekk, fontSize: "11px"}, backgroundColor: flate, borderColor: tF, borderRadius: 5}},
+      bindings: {fibonacci: {annotationsOptions: {typeOptions: {lineColor: tF, lineColors: [tF, tF, tF, tF, tF, tF, tF], backgroundColors: ["transparent", "transparent", "transparent", "transparent", "transparent", "transparent"], labels: {style: {color: dempet}}}}},
+        measureXY: {annotationsOptions: {typeOptions: {background: {fill: aFyll, stroke: tF, strokeWidth: 1}, crosshairX: {stroke: tF}, crosshairY: {stroke: tF}, label: {style: {color: blekk, fontSize: "11px"}}}}},
+        parallelChannel: {annotationsOptions: {typeOptions: {background: {fill: aFyll}, line: {stroke: tF, strokeWidth: tB, dashStyle: tD}}}}},
       events: {selectButton(e) { e.button.classList.add("aktiv"); }, deselectButton(e) { e.button.classList.remove("aktiv"); setTimeout(lagreTegninger, 50); },
-        showPopup(e) { if (e.annotation) { valgtTegning = e.annotation; oppdaterTegnKnapper(); } }, closePopup() { valgtTegning = null; oppdaterTegnKnapper(); }}},
+        showPopup(e) { if (e.annotation) { valgtTegning = e.annotation; oppdaterTegnKnapper(); visStilpanel(); } }, closePopup() { if (STILFOKUS) return; valgtTegning = null; oppdaterTegnKnapper(); visStilpanel(); }}},
     annotations: TID && TID.ide ? JSON.parse(JSON.stringify(TID.ide.tegninger || [])) : hentTegninger(f.t),
     plotOptions: {series: {animation: false}, candlestick: {pointPadding: .16, groupPadding: 0}},
     rangeSelector: {enabled: false},
