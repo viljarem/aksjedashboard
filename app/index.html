@@ -2,285 +2,481 @@
 <html lang="nb">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aksjedashboard Oslo Børs</title>
 <meta name="claude:search" content="Aksjedashboard for Oslo Børs med dashbord, screener etter Minervini trend template og kursgraf med kjøpssignaler. Viser 40D-base- og VCP-brudd, pågående setups, brudd uten nok volum og modellhandler etter regelsett K2. Ligner en enkel TradingView med lyst, mørkt og sunrise-tema. Stock screener and breakout chart app.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
 <style>
-/* Layout: fast venstrestripe med fire visninger, arbeidsflate til høyre. Tall i tabeller, signalfarger fra Pine-scriptet. */
+/* Utseende i Apple-stil: systemfonten, grupperte lister, segmentkontroller, brytere og ark.
+   Lyst og mørkt tema følger iOS sine systemfarger. Signalfargene (40D, VCP, uten volum) er de samme
+   som før, bare justert til samme palett. Fanelinje nederst på mobil, sidestolpe på nettbrett og PC. */
 :root{
-  --bg:#EEF1F4; --flate:#FFFFFF; --flate2:#E4E9EE; --blekk:#13202C; --dempet:#5A6877; --linje:#D3DAE1;
-  --aksent:#1F4FD1; --aksent-blekk:#FFFFFF;
-  --opp:#11856F; --ned:#D22F41; --c40:#0092B3; --vcp:#7C3FF2; --lv:#A67C00; --setup:#C47200; --forl:#2F6FD6;
-  --skygge:0 1px 2px rgba(19,32,44,.06),0 6px 20px rgba(19,32,44,.05);
-  --font:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#F2F2F7; --flate:#FFFFFF; --flate2:#EFEFF4; --fyll:rgba(118,118,128,.12); --fyll2:rgba(118,118,128,.08);
+  --blekk:#1C1C1E; --dempet:#6C6C70; --linje:#E2E2E7; --linje2:#C9C9CE;
+  --aksent:#007AFF; --aksent-blekk:#FFFFFF;
+  --opp:#1F9D4F; --ned:#E5352B; --c40:#0A8FC7; --vcp:#A24BD8; --lv:#B98300; --setup:#F07C00; --forl:#007AFF;
+  --stolpe:rgba(246,246,248,.86); --bar:rgba(255,255,255,.78); --segvalgt:#FFFFFF;
+  --skygge:0 1px 2px rgba(0,0,0,.04),0 1px 1px rgba(0,0,0,.02);
+  --skygge-hoy:0 12px 40px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.06);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --r:14px; --sa-b:env(safe-area-inset-bottom,0px); --sa-t:env(safe-area-inset-top,0px);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]):not([data-tema="lyst"]):not([data-tema="sunrise"]){
-    --bg:#0C1118; --flate:#141B26; --flate2:#1C2533; --blekk:#E4E9F0; --dempet:#8793A3; --linje:#263142;
-    --aksent:#7EA4FF; --aksent-blekk:#0C1118;
-    --opp:#22AB94; --ned:#F23645; --c40:#00B8D9; --vcp:#A66CFF; --lv:#E2C044; --setup:#F5A623; --forl:#5B9CF6;
-    --skygge:0 1px 2px rgba(0,0,0,.4); color-scheme:dark;
+    --bg:#000000; --flate:#1C1C1E; --flate2:#2C2C2E; --fyll:rgba(118,118,128,.24); --fyll2:rgba(118,118,128,.16);
+    --blekk:#F5F5F7; --dempet:#98989F; --linje:#2E2E31; --linje2:#48484A;
+    --aksent:#0A84FF; --aksent-blekk:#FFFFFF;
+    --opp:#30D158; --ned:#FF453A; --c40:#64D2FF; --vcp:#BF5AF2; --lv:#FFD60A; --setup:#FF9F0A; --forl:#0A84FF;
+    --stolpe:rgba(22,22,24,.86); --bar:rgba(22,22,24,.78); --segvalgt:#636366;
+    --skygge:none; --skygge-hoy:0 12px 40px rgba(0,0,0,.6); color-scheme:dark;
   }
 }
 :root[data-theme="dark"]:not([data-tema="lyst"]):not([data-tema="sunrise"]), :root[data-tema="morkt"]{
-  --bg:#0C1118; --flate:#141B26; --flate2:#1C2533; --blekk:#E4E9F0; --dempet:#8793A3; --linje:#263142;
-  --aksent:#7EA4FF; --aksent-blekk:#0C1118;
-  --opp:#22AB94; --ned:#F23645; --c40:#00B8D9; --vcp:#A66CFF; --lv:#E2C044; --setup:#F5A623; --forl:#5B9CF6;
-  --skygge:0 1px 2px rgba(0,0,0,.4); color-scheme:dark;
+  --bg:#000000; --flate:#1C1C1E; --flate2:#2C2C2E; --fyll:rgba(118,118,128,.24); --fyll2:rgba(118,118,128,.16);
+  --blekk:#F5F5F7; --dempet:#98989F; --linje:#2E2E31; --linje2:#48484A;
+  --aksent:#0A84FF; --aksent-blekk:#FFFFFF;
+  --opp:#30D158; --ned:#FF453A; --c40:#64D2FF; --vcp:#BF5AF2; --lv:#FFD60A; --setup:#FF9F0A; --forl:#0A84FF;
+  --stolpe:rgba(22,22,24,.86); --bar:rgba(22,22,24,.78); --segvalgt:#636366;
+  --skygge:none; --skygge-hoy:0 12px 40px rgba(0,0,0,.6); color-scheme:dark;
 }
 :root[data-tema="sunrise"]{
-  --bg:#FBEBDD; --flate:#FFF8F1; --flate2:#F6DCC8; --blekk:#35203F; --dempet:#80647A; --linje:#EBCDB8;
-  --aksent:#C8421B; --aksent-blekk:#FFF8F1;
-  --opp:#0F7F6B; --ned:#C6283C; --c40:#00809E; --vcp:#7A3BE0; --lv:#9A6F00; --setup:#B86200; --forl:#3A62C4;
-  --skygge:0 1px 2px rgba(90,40,30,.08),0 8px 24px rgba(200,66,27,.07); color-scheme:light;
+  --bg:#FAF0E6; --flate:#FFFAF5; --flate2:#F6E6D8; --fyll:rgba(150,90,60,.12); --fyll2:rgba(150,90,60,.07);
+  --blekk:#35203F; --dempet:#7D6173; --linje:#EFDccd; --linje2:#E0C3AE;
+  --aksent:#D2491F; --aksent-blekk:#FFFFFF;
+  --opp:#14805F; --ned:#CC2B3E; --c40:#00809E; --vcp:#8A3FE0; --lv:#9A6F00; --setup:#C86A00; --forl:#3A62C4;
+  --stolpe:rgba(248,234,222,.88); --bar:rgba(255,248,240,.8); --segvalgt:#FFFAF5;
+  --skygge:0 1px 2px rgba(90,40,30,.06); --skygge-hoy:0 12px 40px rgba(90,40,30,.18); color-scheme:light;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--blekk);font-family:var(--font);font-size:14px;line-height:1.4;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--aksent);outline-offset:2px;border-radius:4px}
-a{color:var(--aksent)}
-.app{display:grid;grid-template-columns:188px 1fr;height:100%}
-.stripe{background:var(--flate);border-right:1px solid var(--linje);display:flex;flex-direction:column;gap:4px;padding:16px 10px}
-.merke{font-stretch:68%;font-weight:800;font-size:24px;letter-spacing:.01em;line-height:1;padding:4px 8px 2px;text-transform:uppercase}
-.merke small{display:block;font-stretch:100%;font-weight:500;font-size:11px;letter-spacing:.08em;color:var(--dempet);margin-top:4px}
-.nav{display:flex;flex-direction:column;gap:2px;margin-top:18px}
-.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--dempet);text-decoration:none;font-weight:600}
-.nav a svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav a:hover{background:var(--flate2);color:var(--blekk)}
-.nav a[aria-current="page"]{background:var(--blekk);color:var(--flate)}
-.stripe .fot{margin-top:auto;font-size:11.5px;color:var(--dempet);padding:8px;line-height:1.5}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--bg);color:var(--blekk);font-family:var(--font);font-size:14px;line-height:1.42;letter-spacing:-.006em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+:focus{outline:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--aksent) 55%,transparent);outline-offset:1px;border-radius:8px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--aksent) 30%,transparent)}
+.tilbake{display:none}
+a{color:var(--aksent);text-decoration:none}
+@media (hover:hover){a:hover{text-decoration:underline}}
+::selection{background:color-mix(in srgb,var(--aksent) 25%,transparent)}
+
+/* ---------- skall: sidestolpe og arbeidsflate ---------- */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);height:100%;height:100dvh}
+.stripe{background:var(--stolpe);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-right:.5px solid var(--linje2);display:flex;flex-direction:column;gap:4px;padding:18px 12px 12px;min-height:0;overflow:auto}
+.merke{font-weight:700;font-size:22px;letter-spacing:-.02em;line-height:1.1;padding:4px 10px 0;display:flex;align-items:center;gap:10px}
+.merke::before{content:"";width:30px;height:30px;border-radius:8px;flex:none;background:linear-gradient(145deg,#34C759,#0A84FF);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08);
+  -webkit-mask:none}
+.merke small{display:block;font-weight:500;font-size:11.5px;letter-spacing:0;color:var(--dempet);margin-top:2px}
+.nav{display:flex;flex-direction:column;gap:2px;margin-top:20px}
+.nav a{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:10px;color:var(--blekk);text-decoration:none;font-weight:500;font-size:14.5px}
+.nav a svg{width:20px;height:20px;flex:none;stroke:var(--aksent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){.nav a:hover{background:var(--fyll2);text-decoration:none}}
+.nav a[aria-current="page"]{background:var(--aksent);color:#fff}
+.nav a[aria-current="page"] svg{stroke:#fff}
+.nav a.kun-mobil{display:none}
+.stripe .fot{margin-top:auto;font-size:12px;color:var(--dempet);padding:10px;line-height:1.5}
 .fot b{color:var(--blekk);font-weight:600}
-.arbeid{display:flex;flex-direction:column;min-width:0;min-height:0}
-claude-header,.topp{display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--linje);background:var(--flate);min-height:54px;
+.arbeid{display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
+claude-header,.topp{display:flex;align-items:center;gap:12px;padding:12px 24px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--linje2);min-height:58px;position:relative;z-index:40;
   --claude-color:var(--blekk);--claude-background:var(--flate2);--claude-font-family:var(--font)}
-.topp h1{font-size:17px;font-weight:700;margin:0;font-stretch:88%;white-space:nowrap}
-.sok{margin-left:auto;position:relative;flex:0 1 260px;min-width:120px}
-.sok input{width:100%;padding:7px 10px 7px 30px;border:1px solid var(--linje);border-radius:8px;background:var(--bg)}
-.sok svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--dempet);fill:none;stroke-width:2}
-.treff{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--flate);border:1px solid var(--linje);border-radius:8px;box-shadow:var(--skygge);z-index:30;max-height:320px;overflow:auto;padding:4px}
-.treff button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:6px}
-.treff button:hover,.treff button.aktiv{background:var(--flate2)}
-.treff .tk{font-weight:700;font-stretch:80%;min-width:54px}
+.topp h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.022em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sok{margin-left:auto;position:relative;flex:0 1 300px;min-width:120px}
+.sok input{width:100%;height:36px;padding:0 12px 0 32px;border:0;border-radius:10px;background:var(--fyll);-webkit-appearance:none;appearance:none}
+.sok input::placeholder{color:var(--dempet)}
+.sok input::-webkit-search-cancel-button{-webkit-appearance:none}
+.sok input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--aksent) 30%,transparent)}
+.sok svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--dempet);fill:none;stroke-width:2.2;stroke-linecap:round;pointer-events:none}
+.treff{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--flate);border-radius:12px;box-shadow:var(--skygge-hoy);z-index:60;max-height:min(380px,60vh);overflow:auto;padding:6px;border:.5px solid var(--linje2)}
+.treff button{display:flex;gap:12px;width:100%;text-align:left;border:0;background:none;padding:10px;border-radius:8px;align-items:baseline}
+.treff button.aktiv{background:var(--fyll2)}
+@media (hover:hover){.treff button:hover{background:var(--fyll2)}}
+.treff .tk{min-width:60px}
 .treff .nv{color:var(--dempet);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-main{flex:1;overflow:auto;padding:20px;min-height:0}
-.visning{display:none}.visning.paa{display:block}
-h2{font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--dempet);margin:0 0 10px;font-stretch:90%}
-.kort{background:var(--flate);border:1px solid var(--linje);border-radius:12px;padding:16px;box-shadow:var(--skygge);min-width:0}
-.tk{font-weight:700;font-stretch:78%;letter-spacing:.01em}
+main{flex:1;overflow:auto;padding:24px;min-height:0;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-padding-top:12px}
+.visning{display:none}.visning.paa{display:block;animation:inn .22s ease-out}
+@keyframes inn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.visning.paa{animation:none}}
+h2{font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--blekk);margin:0 0 12px;line-height:1.3}
+.kort{background:var(--flate);border-radius:var(--r);padding:18px;box-shadow:var(--skygge);min-width:0}
+.tk{font-weight:700;letter-spacing:-.005em}
 .dempet{color:var(--dempet)} .opp{color:var(--opp)} .ned{color:var(--ned)}
 .h{text-align:right}
-/* Dashbord */
-.rutenett{display:grid;gap:16px;grid-template-columns:repeat(12,minmax(0,1fr))}
+
+/* ---------- felles kontroller ---------- */
+/* Segmentkontroll: grå skinne med hvit, løftet valgt knapp. */
+.seg{display:inline-flex;background:var(--fyll);border-radius:9px;padding:2px;gap:0;position:relative;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg > button,.seg > .valg{flex:1 0 auto;border:0;background:none;border-radius:7px;padding:5px 12px;font-size:13px;font-weight:500;line-height:1.25;color:var(--blekk);white-space:nowrap;position:relative;box-shadow:none;min-height:28px}
+.seg > button + button::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:1px;background:var(--linje2);opacity:.7;transition:opacity .15s}
+.seg > button[aria-pressed="true"]{background:var(--segvalgt);font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04),0 0 0 .5px rgba(0,0,0,.04)}
+.seg > button[aria-pressed="true"]::before,.seg > button[aria-pressed="true"] + button::before{opacity:0}
+.gruppe{display:flex;gap:8px;align-items:center;min-width:0}
+.gruppe > span{font-size:13px;font-weight:500;color:var(--dempet);white-space:nowrap}
+/* Knapper: grå fylt med aksentfarge, eller fylt aksent (prim). Av/på-knapp blir aksentfylt når den er på. */
+.valg{border:0;background:var(--fyll);color:var(--aksent);padding:7px 14px;border-radius:10px;font-weight:600;font-size:13.5px;line-height:1.3;min-height:34px;transition:background .15s,color .15s,transform .1s}
+.valg:active{transform:scale(.97)}
+@media (hover:hover){.valg:hover{background:color-mix(in srgb,var(--fyll) 100%,var(--blekk) 6%)}}
+.valg[aria-pressed="true"]{background:color-mix(in srgb,var(--aksent) 16%,transparent);color:var(--aksent)}
+.valg.prim{background:var(--aksent);color:var(--aksent-blekk)}
+@media (hover:hover){.valg.prim:hover{background:color-mix(in srgb,var(--aksent) 88%,#000)}}
+.valg.liten{padding:4px 12px;font-size:12.5px;min-height:28px;border-radius:8px}
+.valg:disabled{opacity:.45;cursor:default}
+.lenke{border:0;background:none;padding:0;color:var(--aksent);font-weight:500;font-size:13px}
+@media (hover:hover){.lenke:hover{text-decoration:underline}}
+.lenke.ned{color:var(--ned)}
+/* Bryter i iOS-stil */
+.sw{-webkit-appearance:none;appearance:none;width:51px;height:31px;border-radius:999px;background:var(--fyll);position:relative;flex:none;margin:0;cursor:pointer;transition:background .2s;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.04)}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .2s cubic-bezier(.3,.7,.4,1)}
+.sw:checked{background:#34C759}
+.sw:checked::after{transform:translateX(20px)}
+.sw:focus-visible{outline:3px solid color-mix(in srgb,var(--aksent) 55%,transparent);outline-offset:2px}
+/* Avkrysning: rund som i Påminnelser */
+.bryter{display:inline-flex;align-items:center;gap:8px;font-weight:500;margin-right:16px;min-height:32px;cursor:pointer}
+.bryter input{-webkit-appearance:none;appearance:none;width:20px;height:20px;margin:0;border-radius:50%;border:1.5px solid var(--linje2);background:var(--flate);flex:none;display:grid;place-items:center;cursor:pointer;transition:background .12s,border-color .12s}
+.bryter input:checked{background:var(--aksent);border-color:var(--aksent);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:100%}
+input:not([type=checkbox]):not([type=range]):not([type=radio]),select,textarea{border-radius:10px}
+
+/* Grupperte lister (Innstillinger, chartvalg, Mer) */
+.lgruppe{margin:0 0 26px}
+.lgruppe:last-child{margin-bottom:0}
+.lhode{font-size:13px;color:var(--dempet);padding:0 16px 7px;text-transform:uppercase;letter-spacing:.02em}
+.lkort{background:var(--flate);border-radius:12px;overflow:hidden;box-shadow:var(--skygge)}
+.lfot{font-size:12.5px;color:var(--dempet);padding:7px 16px 0;line-height:1.4}
+.lrad{display:flex;align-items:center;gap:12px;min-height:46px;padding:7px 16px;position:relative;background:none;border:0;width:100%;text-align:left;color:var(--blekk);font-size:15px;text-decoration:none!important}
+.lrad + .lrad::before{content:"";position:absolute;top:0;right:0;left:16px;height:.5px;background:var(--linje2)}
+.lrad.med-ikon + .lrad.med-ikon::before{left:58px}
+.lrad .lt{flex:1;min-width:0;display:flex;flex-direction:column}
+.lrad .lt small{color:var(--dempet);font-size:12.5px;line-height:1.3;margin-top:1px}
+.lrad .lv{color:var(--dempet);font-size:15px}
+.lrad .prikk{width:10px;height:10px;border-radius:50%;flex:none}
+.lrad.stablet{flex-wrap:wrap}
+.lrad.stablet .seg{margin-left:auto}
+a.lrad::after,button.lrad.pil::after{content:"";width:8px;height:8px;border-right:2px solid var(--linje2);border-top:2px solid var(--linje2);transform:rotate(45deg);margin-right:4px;flex:none}
+@media (hover:hover){a.lrad:hover,button.lrad:hover{background:var(--fyll2)}}
+a.lrad:active,button.lrad:active{background:var(--fyll)}
+.ikon{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;flex:none;color:#fff}
+.ikon svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lrad input.tall{width:96px;text-align:right;border:0;background:var(--fyll);padding:6px 10px;border-radius:8px}
+
+/* Ark (sheet) nederst på mobil, inspektørpanel til høyre på PC */
+.ark{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.ark-bak{position:absolute;inset:0;background:rgba(0,0,0,.32);animation:tone .2s ease-out}
+.ark-panel{position:relative;background:var(--bg);width:100%;max-width:560px;max-height:88dvh;border-radius:14px 14px 0 0;display:flex;flex-direction:column;box-shadow:var(--skygge-hoy);animation:opp .32s cubic-bezier(.2,.9,.3,1);padding-bottom:var(--sa-b)}
+.ark-hode{display:flex;align-items:center;justify-content:center;padding:14px 16px 10px;position:relative;flex:none}
+.ark-hode::before{content:"";position:absolute;top:6px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--linje2)}
+.ark-hode h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.02em}
+.ark-hode .ferdig{position:absolute;right:10px;top:8px;border:0;background:none;color:var(--aksent);font-weight:600;font-size:16px;padding:8px}
+.ark-innhold{overflow:auto;padding:8px 16px 24px;overscroll-behavior:contain}
+@keyframes opp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes tone{from{opacity:0}to{opacity:1}}
+@media (min-width:761px){
+  .ark{align-items:stretch;justify-content:flex-end;padding:12px}
+  .ark-bak{background:rgba(0,0,0,.12)}
+  .ark-panel{width:380px;max-height:none;border-radius:16px;animation:inn-h .26s cubic-bezier(.2,.9,.3,1)}
+  .ark-hode::before{display:none}
+  @keyframes inn-h{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+}
+@media (prefers-reduced-motion:reduce){.ark-panel,.ark-bak{animation:none}}
+/* Lite meny (popover) */
+.meny{position:absolute;z-index:70;min-width:230px;background:color-mix(in srgb,var(--flate) 92%,transparent);-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);border-radius:13px;box-shadow:var(--skygge-hoy);border:.5px solid var(--linje2);padding:5px;animation:skaler .16s ease-out;transform-origin:top right}
+.meny button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;border:0;background:none;padding:10px 12px;border-radius:8px;font-size:15px;text-align:left;color:var(--blekk)}
+.meny button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;color:var(--aksent)}
+@media (hover:hover){.meny button:hover{background:var(--fyll2)}}
+.meny button:active{background:var(--fyll)}
+.meny hr{border:0;height:.5px;background:var(--linje2);margin:4px 8px}
+@keyframes skaler{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+
+/* ---------- dashbord ---------- */
+.rutenett{display:grid;gap:18px;grid-template-columns:repeat(12,minmax(0,1fr))}
 .s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
-.marked{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:stretch}
-.indeks .tall{font-size:34px;font-weight:700;font-stretch:80%;line-height:1}
-.indeks .tall + span{font-weight:600;margin-left:8px}
-#indeksgraf{height:150px;margin-top:8px}
-.bredde{display:flex;flex-direction:column;gap:12px;justify-content:center}
-.maaler .rad{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px}
-.maaler .rad b{font-weight:700}
-.maaler .spor{height:8px;background:var(--flate2);border-radius:4px;overflow:hidden;display:flex}
-.maaler .spor i{display:block;height:100%;background:var(--opp)}
+.marked{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.indeks h2{color:var(--dempet);font-weight:500;font-size:13.5px;margin-bottom:4px}
+.indeks .tall{font-size:36px;font-weight:700;line-height:1.05;letter-spacing:-.03em}
+.indeks .tall + span{font-weight:600;margin-left:10px;font-size:15px}
+#indeksgraf{height:160px;margin-top:10px}
+.bredde{display:flex;flex-direction:column;gap:13px;justify-content:center}
+.maaler .rad{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.maaler .rad b{font-weight:600}
+.maaler .spor{height:6px;background:var(--fyll);border-radius:3px;overflow:hidden;display:flex}
+.maaler .spor i{display:block;height:100%;background:var(--opp);border-radius:3px}
 .maaler .spor i.to{background:var(--ned)}
 .tom{color:var(--dempet);padding:6px 0}
-table{border-collapse:collapse;width:100%}
-th{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--dempet);text-align:left;padding:6px 8px;border-bottom:1px solid var(--linje);white-space:nowrap;position:sticky;top:0;background:var(--flate);z-index:2}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th{font-size:12px;font-weight:600;color:var(--dempet);text-align:left;padding:8px 10px;border-bottom:.5px solid var(--linje2);white-space:nowrap;position:sticky;top:0;background:var(--flate);z-index:2}
 th.h{text-align:right}
 th button{all:unset;cursor:pointer;display:inline-flex;gap:3px;align-items:center}
-th button:hover{color:var(--blekk)}
-td{padding:7px 8px;border-bottom:1px solid var(--linje);white-space:nowrap}
+@media (hover:hover){th button:hover{color:var(--blekk)}}
+td{padding:9px 10px;border-bottom:.5px solid var(--linje);white-space:nowrap}
 tr:last-child td{border-bottom:0}
 tbody tr.klikk{cursor:pointer}
-tbody tr.klikk:hover{background:var(--flate2)}
-.rull{overflow:auto}
-.pille{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;font-stretch:88%;border:1px solid currentColor;line-height:1.5}
-.pille.t40{color:var(--c40)}.pille.tvcp{color:var(--vcp)}.pille.lv{color:var(--lv)}
-.st{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11.5px;font-weight:600;color:var(--aksent-blekk)}
-.st.s1{background:var(--setup)}.st.s2{background:var(--opp)}.st.s3{background:var(--lv)}.st.s4{background:var(--forl)}.st.s5{background:var(--ned)}.st.s0{background:none;color:var(--dempet);padding-left:0}
-.avst{display:inline-block;width:64px;height:6px;background:var(--flate2);border-radius:3px;vertical-align:middle;margin-right:6px;overflow:hidden}
+@media (hover:hover){tbody tr.klikk:hover td{background:var(--fyll2)}}
+tbody tr.klikk:active td{background:var(--fyll)}
+.rull{overflow:auto;margin:0 -18px;padding:0 8px;-webkit-overflow-scrolling:touch}
+.rull th:first-child,.rull td:first-child{position:sticky;left:0;z-index:1;background:var(--flate)}
+.rull th:first-child{z-index:3}
+.pille{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:700;line-height:1.5;border:0;--c:var(--dempet);color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.pille.t40{--c:var(--c40)}.pille.tvcp{--c:var(--vcp)}.pille.lv{--c:var(--lv)}
+.st{display:inline-block;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:600;--c:var(--dempet);color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.st.s1{--c:var(--setup)}.st.s2{--c:var(--opp)}.st.s3{--c:var(--lv)}.st.s4{--c:var(--forl)}.st.s5{--c:var(--ned)}.st.s0{background:none;color:var(--dempet);padding-left:0}
+.avst{display:inline-block;width:56px;height:5px;background:var(--fyll);border-radius:3px;vertical-align:middle;margin-right:8px;overflow:hidden}
 .avst i{display:block;height:100%;background:var(--setup);border-radius:3px}
 .tt{display:inline-flex;gap:2px;vertical-align:middle;margin-right:6px}
-.tt i{width:6px;height:12px;border-radius:1.5px;background:var(--flate2)}
+.tt i{width:5px;height:12px;border-radius:2px;background:var(--fyll)}
 .tt i.ja{background:var(--opp)}
-/* Screener */
-.filtre{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:14px}
-.gruppe{display:flex;gap:4px;align-items:center}
-.gruppe > span{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--dempet);margin-right:4px}
-.valg{border:1px solid var(--linje);background:var(--flate);padding:5px 10px;border-radius:7px;font-weight:600;font-size:12.5px}
-.valg:hover{border-color:var(--dempet)}
-.valg[aria-pressed="true"]{background:var(--blekk);color:var(--flate);border-color:var(--blekk)}
-.antall{margin-left:auto;color:var(--dempet);font-size:12.5px}
-#screenerkort{padding:0;overflow:hidden}
-#screenerkort .rull{max-height:calc(100vh - 210px)}
+.h2lenke{float:right;font-weight:500;font-size:13.5px}
+
+/* ---------- screener ---------- */
+.filtre{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:16px}
+.antall{margin-left:auto;color:var(--dempet);font-size:13px}
+.filtervalg{display:contents}
+.gruppe .seg{min-width:0}
+.filterknapp{display:none;align-items:center;gap:6px}
+.filterknapp svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.merke-tall{background:var(--aksent);color:#fff;border-radius:999px;min-width:19px;height:19px;padding:0 5px;font-size:12px;display:inline-grid;place-items:center}
+.merke-tall:empty{display:none}
+.filtre.i-ark{flex-direction:column;align-items:stretch;gap:18px;margin:4px 0 8px}
+.filtre.i-ark .gruppe{flex-direction:column;align-items:stretch;gap:7px}
+.filtre.i-ark .gruppe > span{font-size:13px;text-transform:uppercase;letter-spacing:.02em;padding-left:4px}
+.filtre.i-ark .seg{display:flex}
+.filtre.i-ark .valg{width:100%;min-height:42px}
+#screenerkort{padding:0 18px;overflow:hidden}
+#screenerkort .rull{max-height:calc(100dvh - 220px)}
 svg.spark{width:84px;height:24px;display:block}
-.minigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
-.mini{background:var(--flate);border:1px solid var(--linje);border-radius:12px;padding:12px 12px 10px;box-shadow:var(--skygge);cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:6px}
-.mini:hover{border-color:var(--dempet)}
+.minigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.mini{background:var(--flate);border-radius:var(--r);padding:14px 14px 12px;box-shadow:var(--skygge);cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:8px;transition:transform .12s}
+.mini:active{transform:scale(.985)}
 .mini .hode{display:flex;align-items:baseline;gap:8px;min-width:0}
 .mini .hode .tk{font-size:17px}
-.mini .hode .nv{color:var(--dempet);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
-.mini .hode .kurs{font-weight:700;white-space:nowrap}
+.mini .hode .nv{color:var(--dempet);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.mini .hode .kurs{font-weight:600;white-space:nowrap}
 .mini canvas{width:100%;height:170px;display:block}
-.mini .fot2{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12px;color:var(--dempet);min-height:22px}
-/* Chart */
-.chartoppsett{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
-.charthode{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:10px}
-.charthode .tk{font-size:28px;line-height:1}
-.charthode .navn{color:var(--dempet);font-weight:500}
-.charthode .kurs{font-size:20px;font-weight:700;margin-left:auto}
-.bla{display:flex;gap:4px}
-.bla button{border:1px solid var(--linje);background:var(--flate);border-radius:7px;width:30px;height:30px;display:grid;place-items:center}
-#graf{min-height:340px}
-.chartkort{position:relative}
-.chartkort:fullscreen{background:var(--bg);padding:16px;overflow:auto}
-.verktoy{display:flex;gap:3px;align-items:center;overflow-x:auto;padding:2px 0 8px;scrollbar-width:thin}
-.vk{flex:none;height:32px;min-width:32px;border:1px solid transparent;background:none;border-radius:7px;display:inline-grid;place-items:center;color:var(--dempet);padding:0}
-.vk svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.vk:hover:not(:disabled){background:var(--flate2);color:var(--blekk)}
-.vk.aktiv,.vk[aria-pressed="true"]{background:var(--blekk);color:var(--flate)}
-.vk.bred{display:inline-flex;gap:6px;padding:0 10px;font-weight:600;border-color:var(--linje);color:var(--blekk);align-items:center}
-.vk.tekst{padding:0 8px;font-weight:700;font-size:12px}
-.vk:disabled{opacity:.35;cursor:default}
-.skille{width:1px;height:20px;background:var(--linje);flex:none;margin:0 4px}
-.indpanel{position:absolute;left:16px;z-index:20;background:var(--flate);border:1px solid var(--linje);border-radius:10px;box-shadow:var(--skygge);padding:12px 14px;width:min(360px,calc(100% - 32px));max-height:60vh;overflow:auto}
-.indpanel h3{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dempet);margin:12px 0 6px}
-.indpanel h3:first-child{margin-top:0}
-.indpanel .bryter{margin:0 14px 6px 0}
-.prikk{width:12px;height:3px;border-radius:2px;display:inline-block}
-.aktive{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11.5px;color:var(--dempet);min-height:16px;margin-bottom:2px}
-.aktive i{width:10px;height:3px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:middle}
+.mini .fot2{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;font-size:12px;color:var(--dempet);min-height:22px}
+
+/* ---------- chart ---------- */
+.chartoppsett{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.chartkort{position:relative;padding:16px 16px 12px}
+.charthode{display:flex;align-items:center;gap:6px 16px;margin-bottom:12px;flex-wrap:wrap}
+.ch-navn{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.charthode .tk{font-size:28px;line-height:1.05;letter-spacing:-.03em}
+.charthode .navn{color:var(--dempet);font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.charthode .kurs{font-size:24px;font-weight:700;letter-spacing:-.025em;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.charthode .kurs > span{font-size:13.5px!important;font-weight:600;padding:3px 8px;border-radius:7px;letter-spacing:0;--c:var(--dempet);color:#fff;background:var(--c)}
+.charthode .kurs > span.opp{--c:var(--opp)}.charthode .kurs > span.ned{--c:var(--ned)}.charthode .kurs > span.dempet{color:var(--blekk);background:var(--fyll)}
+.bla{display:flex;gap:6px}
+.rund{border:0;background:var(--fyll);border-radius:999px;width:34px;height:34px;display:grid;place-items:center;color:var(--aksent);padding:0;flex:none;transition:background .15s,transform .1s}
+.rund:active{transform:scale(.92)}
+.rund svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rund[aria-pressed="true"],.rund[aria-expanded="true"]{background:var(--aksent);color:#fff}
+@media (hover:hover){.rund:hover:not([aria-pressed="true"]):not([aria-expanded="true"]){background:color-mix(in srgb,var(--fyll) 100%,var(--blekk) 8%)}}
+.chartkontroll{display:flex;align-items:center;gap:8px;margin-bottom:10px;position:relative}
+.chartkontroll .seg{flex:0 1 auto}
+.chartkontroll .seg > button{min-width:44px}
+.ck-hoyre{display:flex;gap:6px;margin-left:auto;align-items:center}
+.ck-hoyre .rund.med-tekst{width:auto;padding:0 13px 0 10px;gap:6px;display:inline-flex;align-items:center;font-weight:600;font-size:13.5px}
+.verktoy{display:flex;gap:2px;align-items:center;overflow-x:auto;padding:4px;margin:0 0 10px;background:var(--fyll2);border-radius:12px;scrollbar-width:none}
+.verktoy::-webkit-scrollbar{display:none}
+.vk{flex:none;height:36px;min-width:36px;border:0;background:none;border-radius:9px;display:inline-grid;place-items:center;color:var(--blekk);padding:0}
+.vk svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){.vk:hover:not(:disabled){background:var(--fyll)}}
+.vk.aktiv,.vk[aria-pressed="true"]{background:var(--aksent);color:#fff}
+.vk.bred{display:inline-flex;gap:6px;padding:0 12px;font-weight:600;align-items:center;font-size:13px}
+.vk.tekst{padding:0 10px;font-weight:600;font-size:13px;color:var(--ned)}
+.vk:disabled{opacity:.3;cursor:default}
+.vk-hjelp{font-size:12px;color:var(--dempet);padding:0 8px 0 4px;white-space:nowrap}
+.skille{width:1px;height:22px;background:var(--linje2);flex:none;margin:0 6px}
+.prikk{width:10px;height:10px;border-radius:50%;display:inline-block}
+.info{display:flex;flex-direction:column;gap:3px;font-size:12.5px;min-height:38px;margin:0 0 4px;color:var(--dempet);line-height:1.35}
+.info .ilinje{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.info b{color:var(--blekk);font-weight:600}
+.info .idato{color:var(--blekk);font-weight:600}
+.info .ind{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.info .ind i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .highcharts-popup{display:none!important}
-@media (pointer:coarse){.vk{height:38px;min-width:38px}}
-.side{display:flex;flex-direction:column;gap:16px}
-.status td{padding:6px 6px;font-size:12.5px;white-space:normal;vertical-align:top}
-.status td:first-child{color:var(--dempet);white-space:nowrap;width:74px}
-.status th{position:static;padding:6px}
+#graf{min-height:240px}
+.sistekurs{display:inline-block;color:#fff;font-size:11px;font-weight:600;padding:1px 5px;border-radius:4px;line-height:1.35;font-variant-numeric:tabular-nums}
+.chartkort.full{position:fixed;inset:0;z-index:90;border-radius:0;padding:calc(10px + var(--sa-t)) 12px calc(10px + var(--sa-b));overflow:auto}
+.chartkort:fullscreen{background:var(--flate);padding:16px;overflow:auto}
+.side{display:flex;flex-direction:column;gap:18px}
+.status td{padding:8px 6px;font-size:13px;white-space:normal;vertical-align:top}
+.status td:first-child{color:var(--dempet);white-space:nowrap;width:78px;padding-left:0}
+.status th{position:static;padding:6px;font-size:12px}
 .status th.t40{color:var(--c40)}.status th.tvcp{color:var(--vcp)}
-.krit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12.5px}
-.krit li{display:flex;gap:8px;align-items:center}
-.krit li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--flate2);flex:none;border:1px solid var(--linje)}
-.krit li.ja::before{background:var(--opp);border-color:var(--opp)}
+.krit{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.krit li{display:flex;gap:9px;align-items:center}
+.krit li::before{content:"";width:16px;height:16px;border-radius:50%;flex:none;background:var(--fyll)}
+.krit li.ja::before{background:var(--opp) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
 .krit li:not(.ja){color:var(--dempet)}
-.tegn{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--dempet);margin-top:10px}
-.tegn span{display:inline-flex;align-items:center;gap:5px}
-.tegn i{width:10px;height:10px;border-radius:2px;display:inline-block}
-/* Innstillinger */
-.innst{max-width:720px;display:flex;flex-direction:column;gap:16px}
-.felt{display:grid;grid-template-columns:200px 1fr;gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--linje)}
-.felt:last-child{border-bottom:0;padding-bottom:0}.felt:first-of-type{padding-top:0}
-.felt label,.felt .lbl{font-weight:600}
-.felt small{display:block;color:var(--dempet);font-weight:400;font-size:12px}
-.felt .gruppe{flex-wrap:wrap}
-.bryter{display:inline-flex;align-items:center;gap:8px;font-weight:500;margin-right:14px}
-.bryter input{width:16px;height:16px;accent-color:var(--aksent)}
-.tema{display:flex;gap:8px;flex-wrap:wrap}
-.tema button{border:2px solid var(--linje);border-radius:10px;padding:8px 12px 8px 8px;display:flex;gap:8px;align-items:center;background:var(--flate);font-weight:600}
-.tema button[aria-pressed="true"]{border-color:var(--aksent)}
-.tema i{width:28px;height:28px;border-radius:7px;border:1px solid rgba(0,0,0,.15)}
-.melding{padding:40px 0;color:var(--dempet);text-align:center}
-.h2lenke{float:right;text-transform:none;letter-spacing:0;font-weight:600;font-size:12.5px}
-.nskriv{display:flex;flex-direction:column;gap:8px}
-.nskriv textarea{width:100%;resize:vertical;min-height:54px;padding:9px 11px;border:1px solid var(--linje);border-radius:9px;background:var(--bg);line-height:1.45}
-.nrad{display:flex;flex-wrap:wrap;gap:8px}
-.nrad input,.nfilter input,.nfilter select{padding:6px 9px;border:1px solid var(--linje);border-radius:7px;background:var(--bg);min-width:0}
+.tegn{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--dempet);margin-top:10px}
+.tegn span{display:inline-flex;align-items:center;gap:6px}
+.tegn i{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+/* ---------- innstillinger og Mer ---------- */
+.innst{max-width:680px;margin:0 auto}
+.tema{display:flex;gap:14px;flex-wrap:wrap;padding:14px 16px;justify-content:space-around}
+.tema button{border:0;background:none;padding:0;display:flex;flex-direction:column;gap:8px;align-items:center;font-weight:500;font-size:13px;color:var(--blekk)}
+.tema i{width:64px;height:44px;border-radius:9px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.08);transition:box-shadow .15s}
+.tema button::after{content:"";width:20px;height:20px;border-radius:50%;border:1.5px solid var(--linje2);box-sizing:border-box}
+.tema button[aria-pressed="true"] i{box-shadow:0 0 0 3px var(--aksent)}
+.tema button[aria-pressed="true"]::after{background:var(--aksent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%;border-color:var(--aksent)}
+.melding{padding:48px 0;color:var(--dempet);text-align:center}
+#v-mer{max-width:680px;margin:0 auto}
+
+/* ---------- dagbok, handelslogg, ideer ---------- */
+.nskriv{display:flex;flex-direction:column;gap:10px}
+.nskriv textarea{width:100%;resize:vertical;min-height:64px;padding:11px 13px;border:0;background:var(--fyll2);line-height:1.45}
+.nrad{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nrad input,.nfilter input,.nfilter select{padding:8px 11px;border:0;background:var(--fyll2);min-width:0;min-height:36px}
 .nrad input[name=ticker]{width:140px}.nrad input[name=tagger]{flex:1 1 170px}
-.valg.prim{background:var(--aksent);color:var(--aksent-blekk);border-color:var(--aksent)}
-.nfeil{color:var(--ned);font-size:12.5px}
-.nfilter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--linje)}
+.nfeil{color:var(--ned);font-size:13px}
+.nfilter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;padding-top:14px;border-top:.5px solid var(--linje2)}
 .nfilter input[name=sok]{flex:1 1 160px}
-.ntagger{display:flex;flex-wrap:wrap;gap:5px;flex-basis:100%}.ntagger:empty{display:none}
-.tagg{border:1px solid var(--linje);background:none;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:600;color:var(--dempet)}
-.tagg:hover{color:var(--blekk);border-color:var(--dempet)}.tagg[aria-pressed="true"]{background:var(--blekk);color:var(--flate);border-color:var(--blekk)}
-.nliste{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column}
-.notat{padding:11px 0;border-top:1px solid var(--linje)}.nliste > .tom{padding:10px 0 0}
-.nhode{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:4px}
-.ndato{font-weight:700;font-stretch:88%;font-size:12.5px}
-.pille.tick{background:none;color:var(--aksent);font-stretch:80%}
-.nvalg{margin-left:auto;display:flex;gap:10px;font-size:12px;color:var(--dempet);align-items:center}
-.lenke{border:0;background:none;padding:0;color:var(--dempet);font-weight:600;font-size:12px;text-decoration:underline;text-underline-offset:2px}
-.lenke:hover{color:var(--blekk)}.lenke.ned{color:var(--ned)}.nmer{margin-top:10px;color:var(--aksent);font-size:12.5px}
+.ntagger{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}.ntagger:empty{display:none}
+.tagg{border:0;background:var(--fyll);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:500;color:var(--blekk)}
+.tagg[aria-pressed="true"]{background:var(--aksent);color:#fff}
+.nliste{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column}
+.notat{padding:13px 0;border-top:.5px solid var(--linje2)}.nliste > .tom{padding:10px 0 0}
+.nhode{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:5px}
+.ndato{font-weight:600;font-size:13px}
+.pille.tick{--c:var(--aksent)}
+.nvalg{margin-left:auto;display:flex;gap:14px;font-size:13px;color:var(--dempet);align-items:center}
+.nmer{margin-top:12px;color:var(--aksent);font-size:13px}
 .ntekst{white-space:pre-wrap;overflow-wrap:anywhere;max-width:78ch;line-height:1.5}
 .dagbokside{max-width:860px}
-#v-logg.paa{display:flex;flex-direction:column;gap:16px;max-width:1100px}
+#v-logg.paa{display:flex;flex-direction:column;gap:18px;max-width:1100px}
 .loggtopp{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;justify-content:space-between}
 .fliser{display:flex;flex-wrap:wrap;gap:12px;flex:1}
-.flis{background:var(--flate);border:1px solid var(--linje);border-radius:12px;padding:12px 16px;min-width:150px;flex:1 1 150px;display:flex;flex-direction:column;gap:2px}
-.flis span{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dempet)}
-.flis b{font-size:22px;font-stretch:85%;line-height:1.15}.flis small{color:var(--dempet);font-size:12px}
-.loggtopp > .valg{align-self:center;padding:9px 16px}
-.hskjema{display:flex;flex-direction:column;gap:12px}.hskjema.smal{margin-top:12px;padding-top:12px;border-top:1px dashed var(--linje)}
-.hskjema h3{margin:0;font-size:13px}
-.hgitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.hgitter.to{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
-.felt2{display:flex;flex-direction:column;gap:4px;min-width:0}.felt2 > span{font-size:11.5px;font-weight:600;color:var(--dempet)}
-.felt2 input,.felt2 select,.felt2 textarea{padding:7px 9px;border:1px solid var(--linje);border-radius:7px;background:var(--bg);width:100%;min-width:0}
+.flis{background:var(--flate);border-radius:var(--r);padding:14px 16px;min-width:150px;flex:1 1 150px;display:flex;flex-direction:column;gap:2px;box-shadow:var(--skygge)}
+.flis span{font-size:13px;font-weight:500;color:var(--dempet)}
+.flis b{font-size:24px;font-weight:700;letter-spacing:-.025em;line-height:1.2}.flis small{color:var(--dempet);font-size:12px}
+.loggtopp > .valg{align-self:center;padding:10px 18px}
+.hskjema{display:flex;flex-direction:column;gap:14px}.hskjema.smal{margin-top:14px;padding-top:14px;border-top:.5px solid var(--linje2)}
+.hskjema h3{margin:0;font-size:15px;font-weight:600}
+.hgitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.hgitter.to{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.felt2{display:flex;flex-direction:column;gap:5px;min-width:0}.felt2 > span{font-size:12.5px;font-weight:500;color:var(--dempet);padding-left:2px}
+.felt2 input,.felt2 select,.felt2 textarea{padding:9px 11px;border:0;background:var(--fyll2);width:100%;min-width:0;min-height:38px}
+.felt2 input:focus,.felt2 select:focus,.felt2 textarea:focus,.nrad input:focus,.nfilter input:focus,.nskriv textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--aksent) 28%,transparent)}
 .felt2 textarea{resize:vertical;line-height:1.45}
-.hkrit{border:1px solid var(--linje);border-radius:9px;padding:8px 12px 4px;margin:0;display:flex;flex-wrap:wrap}
-.hkrit legend{font-size:11.5px;font-weight:600;color:var(--dempet);padding:0 4px}.hkrit .bryter{margin-bottom:6px}
-.hforslag,.hsum{font-size:12.5px;line-height:1.45}.hforslag:empty,.hsum:empty{display:none}
-.hliste{list-style:none;margin:0;padding:0}.handel{padding:12px 0;border-top:1px solid var(--linje)}.hliste > :first-child{border-top:0;padding-top:0}
-.hhode{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
-.tickknapp{border:0;background:none;padding:0;font-size:18px;color:var(--blekk)}.tickknapp:hover{color:var(--aksent)}
-.valg.liten{padding:3px 10px;font-size:12px}
-.htall{display:flex;flex-wrap:wrap;gap:6px 28px;margin:8px 0 0}.htall dt{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dempet)}.htall dd{margin:0}
-.hdetalj{margin-top:10px;padding:12px 14px;background:var(--bg);border-radius:9px;font-size:13px}.hdetalj p{margin:0 0 8px}.hdetalj .ntekst{margin-bottom:8px}
+.hkrit{border:0;background:var(--fyll2);border-radius:12px;padding:10px 14px 6px;margin:0;display:flex;flex-wrap:wrap}
+.hkrit legend{font-size:12.5px;font-weight:500;color:var(--dempet);padding:0;float:left;width:100%;margin-bottom:6px}.hkrit .bryter{margin-bottom:4px}
+.hforslag,.hsum{font-size:13px;line-height:1.45}.hforslag:empty,.hsum:empty{display:none}
+.hliste{list-style:none;margin:0;padding:0}.handel{padding:14px 0;border-top:.5px solid var(--linje2)}.hliste > :first-child{border-top:0;padding-top:0}
+.hhode{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.tickknapp{border:0;background:none;padding:0;font-size:18px;color:var(--blekk)}
+@media (hover:hover){.tickknapp:hover{color:var(--aksent)}}
+.htall{display:flex;flex-wrap:wrap;gap:6px 28px;margin:10px 0 0}.htall dt{font-size:12px;font-weight:500;color:var(--dempet)}.htall dd{margin:0;font-weight:600}
+.hdetalj{margin-top:12px;padding:14px 16px;background:var(--fyll2);border-radius:12px;font-size:13.5px}.hdetalj p{margin:0 0 8px}.hdetalj .ntekst{margin-bottom:8px}
 .hsalg{margin:0 0 8px;padding-left:18px}
-.hstat{display:flex;flex-wrap:wrap;gap:8px 32px;margin:14px 0;padding:12px 14px;background:var(--bg);border-radius:9px}
-.hstat dt{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dempet)}.hstat dd{margin:0;font-size:17px;font-weight:600;font-stretch:88%}
-.htab tr.apen td{border-bottom-color:transparent;background:var(--flate2)}
-.htab tr.hutv > td{white-space:normal;padding:4px 8px 14px;background:var(--flate2)}.htab tr.hutv .hdetalj{background:var(--flate)}
-.tidslinje{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--linje);border-left:4px solid var(--aksent);border-radius:9px;padding:8px 12px;margin-bottom:8px}
-.tl-tekst{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:12.5px}.tl-tekst > b{font-size:14px}.tl-tekst span{color:var(--dempet)}
-.tl-knapper{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.tl-knapper select{padding:5px 6px;border:1px solid var(--linje);border-radius:7px;background:var(--flate)}
+.hstat{display:flex;flex-wrap:wrap;gap:10px 32px;margin:14px 0;padding:14px 16px;background:var(--fyll2);border-radius:12px}
+.hstat dt{font-size:12px;font-weight:500;color:var(--dempet)}.hstat dd{margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em}
+.htab tr.apen td{border-bottom-color:transparent;background:var(--fyll2)}
+.htab tr.hutv > td{white-space:normal;padding:4px 10px 14px;background:var(--fyll2);position:static}.htab tr.hutv .hdetalj{background:var(--flate)}
+.tidslinje{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--aksent) 9%,var(--flate));border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.tl-tekst{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13px}.tl-tekst > b{font-size:15px}.tl-tekst span{color:var(--dempet)}
+.tl-knapper{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.tl-knapper select{padding:6px 8px;border:0;background:var(--fyll);min-height:34px}
+.tl-knapper .vk{color:var(--aksent)}
+.tl-knapper .vk.bred{background:var(--aksent);color:#fff;border-radius:999px;padding:0 16px}
 .tl-knapper input[type=range]{width:150px;accent-color:var(--aksent)}
-.idepanel{border:1px solid var(--linje);border-radius:10px;padding:14px;margin-bottom:10px;background:var(--bg)}.idelagret{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.ideliste{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.idepanel{border-radius:12px;padding:16px;margin-bottom:12px;background:var(--fyll2)}.idelagret{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ideliste{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
 .ideliste.liten{margin-top:0;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
-.idekort{background:var(--flate);border:1px solid var(--linje);border-radius:12px;overflow:hidden;box-shadow:var(--skygge);display:flex;flex-direction:column;min-width:0}
-.idekort > form{padding:14px}.ideliste.liten .idekort{box-shadow:none}
-.idebilde{position:relative;border:0;border-bottom:1px solid var(--linje);padding:0;background:var(--bg);display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden}
+.idekort{background:var(--flate);border-radius:var(--r);overflow:hidden;box-shadow:var(--skygge);display:flex;flex-direction:column;min-width:0}
+.idekort > form{padding:16px}.ideliste.liten .idekort{box-shadow:none;background:var(--fyll2)}
+.idebilde{position:relative;border:0;padding:0;background:var(--fyll2);display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden}
 .idebilde img{width:100%;height:100%;object-fit:cover;object-position:right top;display:block}
-.spillmerke{position:absolute;left:10px;bottom:10px;background:var(--blekk);color:var(--flate);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;opacity:.92}
-.idebilde:hover .spillmerke{background:var(--aksent);color:var(--aksent-blekk)}
-.idekropp{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}.idekropp h3{margin:0;font-size:15px;font-stretch:92%;overflow-wrap:anywhere}
+.spillmerke{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600}
+@media (hover:hover){.idebilde:hover .spillmerke{background:var(--aksent)}}
+.idekropp{padding:12px 16px 16px;display:flex;flex-direction:column;gap:4px;min-width:0}.idekropp h3{margin:0;font-size:16px;font-weight:600;letter-spacing:-.015em;overflow-wrap:anywhere}
 #v-ideer{max-width:1200px}
-.hmini{list-style:none;margin:0;padding:0;font-size:12.5px}.hmini li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--linje)}.hmini li:first-child{border-top:0}
-@media (max-width:720px){.hgitter.to{grid-template-columns:1fr}.nav{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.nav a{padding:6px 7px;font-size:10px;flex:1 0 auto}.tl-knapper input[type=range]{width:110px}}
-@media (max-width:1100px){.chartoppsett{grid-template-columns:1fr}.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
-@media (max-width:720px){
-  .app{grid-template-columns:1fr;grid-template-rows:1fr auto}
-  .stripe{order:2;flex-direction:row;padding:6px;border-right:0;border-top:1px solid var(--linje)}
+.hmini{list-style:none;margin:0;padding:0;font-size:13px}.hmini li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:.5px solid var(--linje2)}.hmini li:first-child{border-top:0}
+
+/* ---------- tilpasning til skjermstørrelse ---------- */
+@media (max-width:1180px){.chartoppsett{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
+@media (max-width:1000px) and (min-width:761px){.app{grid-template-columns:200px minmax(0,1fr)}main{padding:18px}}
+@media (max-width:760px){
+  body{font-size:15px}
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  .stripe{position:fixed;left:0;right:0;bottom:0;z-index:50;flex-direction:row;padding:6px 4px calc(4px + var(--sa-b));border-right:0;border-top:.5px solid var(--linje2);background:var(--bar);overflow:visible}
   .merke,.stripe .fot{display:none}
-  .nav{flex-direction:row;margin:0;flex:1;justify-content:space-around}
-  .nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px}
-  main{padding:10px}.marked{grid-template-columns:1fr}.felt{grid-template-columns:1fr}
-  .chartkort{padding:12px 10px}.charthode .tk{font-size:22px}.charthode .kurs{font-size:17px}.charthode .navn{font-size:12px}
-  claude-header,.topp{padding:8px 14px}
+  .nav{flex-direction:row;margin:0;flex:1;justify-content:space-around;gap:0}
+  .nav a{flex:1 1 0;flex-direction:column;gap:3px;font-size:10.5px;font-weight:500;padding:3px 0 2px;color:var(--dempet);border-radius:0;letter-spacing:.01em;min-width:0}
+  .nav a svg{width:25px;height:25px;stroke:currentColor;stroke-width:1.7}
+  .nav a[aria-current="page"]{background:none;color:var(--aksent)}
+  .nav a[aria-current="page"] svg{stroke:currentColor;stroke-width:2.1}
+  .nav a.ikke-mobil{display:none}.nav a.kun-mobil{display:flex}
+  claude-header,.topp{padding:10px 16px;padding-top:calc(10px + var(--sa-t));min-height:54px;gap:10px}
+  .topp h1{font-size:24px;flex:none;max-width:45%}
+  .tilbake{display:inline-flex;align-items:center;margin-left:-8px;margin-right:-6px;color:var(--aksent);font-size:17px;text-decoration:none!important;flex:none}
+  .tilbake svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .tilbake:not([hidden]) + h1{font-size:19px}
+  .sok{flex:1 1 auto}
+  main{padding:14px 12px calc(88px + var(--sa-b))}
+  input,select,textarea,.sok input{font-size:16px!important}
+  h2{font-size:16px}
+  .kort{padding:16px;border-radius:13px}
+  .rull{margin:0 -16px;padding:0 6px}
+  .rutenett{gap:12px}
+  .marked{grid-template-columns:1fr;gap:20px}
+  .indeks .tall{font-size:32px}
+  #screenerkort{padding:0 16px}
+  .filtre{gap:10px}
+  .filtervalg{display:none}
+  .filtre > #f-vis{flex:1 1 auto;display:flex}
+  .filterknapp{display:inline-flex}
+  .filtre > .antall{flex-basis:100%;margin:0;text-align:center;font-size:12.5px}
+  #s-rader td:first-child .dempet{display:block;font-size:12px;max-width:128px;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+  .info{font-size:12px;gap:2px}.info .ilinje{gap:1px 10px}
+  .minigrid{grid-template-columns:1fr;gap:12px}
+  .chartkort{padding:14px 12px 10px;margin:0 -4px}
+  .charthode{margin-bottom:10px;flex-wrap:nowrap}
+  .charthode .tk{font-size:26px}.charthode .kurs{font-size:21px;flex-direction:column;align-items:flex-end;gap:3px}
+  .charthode .kurs > span{font-size:12.5px!important;padding:2px 7px}
+  .chartkontroll .seg{flex:1 1 auto}
+  .chartkontroll .seg > button{min-width:0;padding:6px 4px}
+  .ck-hoyre .rund.med-tekst span{display:none}
+  .ck-hoyre .rund.med-tekst{width:34px;padding:0;justify-content:center}
+  .side{display:flex}
+  .lrad{min-height:48px}
+  .hgitter.to{grid-template-columns:1fr}
+  .tl-knapper input[type=range]{width:110px}
+  .felt2 input,.felt2 select,.felt2 textarea{min-height:42px}
+  .valg{min-height:38px}
+  .ideliste{grid-template-columns:1fr}
+  .vk{height:40px;min-width:40px}
+  .tema i{width:56px;height:40px}
 }
-@media (prefers-reduced-motion:no-preference){.nav a,.valg{transition:background .12s,color .12s}}
+@media (max-width:760px) and (orientation:landscape) and (max-height:500px){
+  .stripe{padding-bottom:calc(2px + var(--sa-b))}.nav a{flex-direction:row;justify-content:center;gap:6px;font-size:12px}.nav a svg{width:21px;height:21px}
+  main{padding-bottom:calc(60px + var(--sa-b))}
+}
+@media (prefers-reduced-motion:no-preference){.nav a{transition:background .15s,color .15s}}
+@media print{.stripe,claude-header,.topp,.chartkontroll,.verktoy{display:none}body{overflow:visible}.app{display:block}main{overflow:visible}}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="stripe">
-    <div class="merke">Brudd<small>OSLO BØRS · K2</small></div>
+    <div class="merke"><span>Brudd<small>Oslo Børs · K2</small></span></div>
     <nav class="nav" aria-label="Visninger">
-      <a href="#dashbord" data-v="dashbord"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="10" rx="1.5"/><rect x="13" y="3" width="8" height="6" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="15" width="8" height="6" rx="1.5"/></svg>Dashbord</a>
-      <a href="#screener" data-v="screener"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>Screener</a>
-      <a href="#chart" data-v="chart"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 8h-2v7h4V8zM17 3v18M17 6h-2v9h4V6z"/></svg>Chart</a>
-      <a href="#dagbok" data-v="dagbok"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1zM9 8h6M9 12h6M5 17h14"/></svg>Dagbok</a>
-      <a href="#logg" data-v="logg"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M17 16l2 2 3-4"/></svg>Handler</a>
-      <a href="#ideer" data-v="ideer"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Ideer</a>
-      <a href="#innstillinger" data-v="innstillinger"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Innstillinger</a>
+      <a href="#dashbord" data-v="dashbord"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Dashbord</a>
+      <a href="#screener" data-v="screener"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M7 12h10M10 17.5h4"/></svg>Screener</a>
+      <a href="#chart" data-v="chart"><svg viewBox="0 0 24 24"><path d="M7.5 3.5v17M16.5 3.5v17"/><rect x="5" y="7" width="5" height="8" rx="1.2"/><rect x="14" y="6" width="5" height="10" rx="1.2"/></svg>Chart</a>
+      <a href="#logg" data-v="logg"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M7.5 9h9M7.5 13h5"/><path d="M14 15.5l1.6 1.6 3-3.4"/></svg>Handler</a>
+      <a href="#dagbok" data-v="dagbok" class="ikke-mobil"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H18a1 1 0 0 1 1 1v14H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3M9 7.5h6"/></svg>Dagbok</a>
+      <a href="#ideer" data-v="ideer" class="ikke-mobil"><svg viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.8 10.6c.8.7 1.3 1.6 1.3 2.6V16h5v-.8c0-1 .5-1.9 1.3-2.6A6 6 0 0 0 12 3z"/></svg>Ideer</a>
+      <a href="#innstillinger" data-v="innstillinger" class="ikke-mobil"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>Innstillinger</a>
+      <a href="#mer" data-v="mer" class="kun-mobil"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="7.8" cy="12" r=".6" fill="currentColor"/><circle cx="12" cy="12" r=".6" fill="currentColor"/><circle cx="16.2" cy="12" r=".6" fill="currentColor"/></svg>Mer</a>
     </nav>
     <div class="fot" id="fot"></div>
   </aside>
   <div class="arbeid">
     <claude-header class="topp">
+      <a class="tilbake" id="tilbake" href="#mer" hidden aria-label="Tilbake til Mer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Mer</a>
       <h1 id="tittel">Dashbord</h1>
       <div class="sok">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
@@ -296,6 +492,7 @@ svg.spark{width:84px;height:24px;display:block}
       <section class="visning" id="v-logg"></section>
       <section class="visning" id="v-ideer"></section>
       <section class="visning" id="v-innstillinger"></section>
+      <section class="visning" id="v-mer"></section>
     </main>
   </div>
 </div>
@@ -353,17 +550,19 @@ async function start() {
 }
 
 /* ---------- ruting ---------- */
-const TITLER = {dashbord: "Dashbord", screener: "Screener", chart: "Chart", dagbok: "Dagbok", logg: "Handelslogg", ideer: "Ideer", innstillinger: "Innstillinger"};
+const TITLER = {dashbord: "Dashbord", screener: "Screener", chart: "Chart", dagbok: "Dagbok", logg: "Handelslogg", ideer: "Ideer", innstillinger: "Innstillinger", mer: "Mer"};
+const UNDER_MER = ["dagbok", "ideer", "innstillinger", "mer"];   // på mobil ligger disse under fanen «Mer»
 function rute() {
   let h = (location.hash || "#dashbord").slice(1), v = h.split("-")[0];
   if (v === "chart" && h.length > 6) { const t = h.slice(6).toUpperCase(); if (PER.has(t)) valgt = t; }
   if (!TITLER[v]) v = "dashbord";
   document.querySelectorAll(".visning").forEach(e => e.classList.toggle("paa", e.id === "v-" + v));
-  document.querySelectorAll(".nav a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
-  $("#tittel").textContent = TITLER[v];
+  document.querySelectorAll(".nav a").forEach(a => a.dataset.v === v || (a.dataset.v === "mer" && UNDER_MER.includes(v)) ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $("#tittel").textContent = TITLER[v]; $("#tilbake").hidden = !UNDER_MER.includes(v) || v === "mer";
   if (!META) return;
   if (v !== "chart") stoppTid();
-  ({dashbord: visDashbord, screener: visScreener, chart: visChart, dagbok: visDagbok, logg: visLogg, ideer: visIdeer, innstillinger: visInnst})[v]();
+  ({dashbord: visDashbord, screener: visScreener, chart: visChart, dagbok: visDagbok, logg: visLogg, ideer: visIdeer, innstillinger: visInnst, mer: visMer})[v]();
+  if (rute.sist !== h) { $("#main").scrollTop = 0; lukkFlyt(); } rute.sist = h;
   lagre();
 }
 addEventListener("hashchange", rute);
@@ -416,13 +615,19 @@ function visDashbord() {
   tegnIndeks(); visNotater($("#dash-dagbok"), {maks: 4}); tegnDashLogg($("#dash-logg")); tegnDashIdeer($("#dash-ideer"));
 }
 const bevegelser = a => tabell([["Aksje"], ["Navn"], ["Close", "h"], ["Dag", "h"], ["Volum", "h"], ["TT"]], a.map(r => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + '</span></td><td class="dempet">' + esc(r.navn) + '</td><td class="h">' + kr(r.close) + '</td><td class="h ' + fortegn(r.endring) + '">' + pst(r.endring) + '</td><td class="h">' + gang(r.rvol) + "</td><td>" + ttPrikker(r) + "</td></tr>"), "");
+/* Datoer på tidsaksen: «mar», og årstallet der et nytt år begynner. */
+function datoEtikett() {
+  const u = this.tickPositionInfo && this.tickPositionInfo.unitName, d = new Date(this.value);
+  if (u === "year" || (u === "month" && d.getUTCMonth() === 0)) return String(d.getUTCFullYear());
+  return Highcharts.dateFormat(u === "month" ? "%b" : "%e. %b", this.value);
+}
 function tegnIndeks() {
   if (!window.Highcharts || !META.indeks) return;
   const a = META.indeks.serie.map(([d, y]) => [d * DAG, y]), f = css("--aksent");
   indeksChart = Highcharts.chart("indeksgraf", {chart: {backgroundColor: "transparent", spacing: [4, 0, 0, 0], style: {fontFamily: css("--font")}}, title: {text: null}, credits: {enabled: false}, legend: {enabled: false},
-    xAxis: {type: "datetime", lineColor: css("--linje"), tickColor: css("--linje"), labels: {style: {color: css("--dempet")}}},
-    yAxis: {title: {text: null}, gridLineColor: css("--linje"), opposite: true, labels: {style: {color: css("--dempet")}}},
-    tooltip: {xDateFormat: "%d.%m.%Y", valueDecimals: 2, backgroundColor: css("--flate"), borderColor: css("--linje"), style: {color: css("--blekk")}},
+    xAxis: {type: "datetime", lineWidth: 0, tickLength: 0, labels: {style: {color: css("--dempet"), fontSize: "11px"}, formatter: datoEtikett}, crosshair: {color: css("--linje2"), width: 1}},
+    yAxis: {title: {text: null}, gridLineColor: css("--linje"), opposite: true, labels: {style: {color: css("--dempet"), fontSize: "11px"}}},
+    tooltip: {xDateFormat: "%e. %b %Y", valueDecimals: 2, backgroundColor: css("--flate"), borderWidth: 0, borderRadius: 10, shadow: {color: "rgba(0,0,0,.18)", offsetX: 0, offsetY: 3, opacity: .5, width: 10}, padding: 10, style: {color: css("--blekk")}},
     series: [{type: "area", name: "OSEBX", data: a, color: f, lineWidth: 1.6, threshold: null, fillColor: {linearGradient: {x1: 0, y1: 0, x2: 0, y2: 1}, stops: [[0, Highcharts.color(f).setOpacity(.25).get()], [1, Highcharts.color(f).setOpacity(0).get()]]}, marker: {enabled: false}}]});
 }
 
@@ -440,30 +645,46 @@ function filtrer() {
   a.sort((x, y) => { const p = v(x), q2 = v(y); if (p == null) return 1; if (q2 == null) return -1; return (typeof p === "string" ? p.localeCompare(q2) : p - q2) * (F.ned ? -1 : 1); });
   return a;
 }
+/* Filtrene står i linje på nettbrett og PC. På mobil ligger de i et ark bak knappen «Filter». */
+function filterHtml(ark) {
+  const seg = (navn, a, k, kl) => '<div class="gruppe' + (kl ? " " + kl : "") + '"><span>' + navn + '</span><div class="seg" role="group" aria-label="' + navn + '">' + a.map(([v, t, l]) => '<button data-' + k + '="' + v + '"' + (l ? ' aria-label="' + l + '"' : "") + ">" + t + "</button>").join("") + "</div></div>";
+  return seg("Trend template", [[0, "Alle"], [5, "≥ 5", "Minst 5 av 7"], [6, "≥ 6", "Minst 6 av 7"], [7, "7/7"]], "tt") +
+    seg("Vis", [["alle", "Alle"], ["setup", "Setups"], ["brudd", "Brudd", "Ferske brudd"], ["lv", "Uten volum"], ["aapen", "Åpne", "Åpne handler"]], "st") +
+    (ark ? '<div class="lkort"><label class="lrad"><span class="lt">Bare likvide<small>Omsetning minst 0,5 mill kr per dag</small></span><input type="checkbox" class="sw" data-lik="1"></label></div>' : '<div class="gruppe"><button class="valg" data-lik="1" title="Bare aksjer med omsetning minst 0,5 mill kr per dag">Bare likvide</button></div>') +
+    seg("Periode", [[63, "3M"], [126, "6M"], [252, "1Å"]], "per", "f-per");
+}
+function filterKlikk(b) {
+  const d = b.dataset;
+  if (d.tt != null) F.tt = +d.tt; else if (d.st) F.status = d.st; else if (d.lik) F.likvid = !F.likvid; else if (d.vis) F.vis = d.vis; else if (d.per) F.per = +d.per; else return false;
+  return true;
+}
+function merkFiltre(rot) {
+  rot.querySelectorAll("[data-tt]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.tt === F.tt));
+  rot.querySelectorAll("[data-st]").forEach(b => b.setAttribute("aria-pressed", b.dataset.st === F.status));
+  rot.querySelectorAll("[data-lik]").forEach(b => b.type === "checkbox" ? b.checked = !!F.likvid : b.setAttribute("aria-pressed", !!F.likvid));
+  rot.querySelectorAll("[data-vis]").forEach(b => b.setAttribute("aria-pressed", b.dataset.vis === F.vis));
+  rot.querySelectorAll("[data-per]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.per === F.per));
+  rot.querySelectorAll(".f-per").forEach(e => e.hidden = F.vis !== "graf");
+}
 function visScreener() {
   const el = $("#v-screener");
   if (!el.dataset.bygd) {
     el.dataset.bygd = 1;
-    el.innerHTML = '<div class="filtre"><div class="gruppe" id="f-tt"><span>Trend template</span>' + [0, 5, 6, 7].map(n => '<button class="valg" data-tt="' + n + '">' + (n ? (n === 7 ? "7/7" : "minst " + n) : "Alle") + "</button>").join("") + "</div>" +
-      '<div class="gruppe" id="f-st"><span>Vis</span>' + [["alle", "Alle"], ["setup", "Setups"], ["brudd", "Ferske brudd"], ["lv", "Uten volum"], ["aapen", "Åpne handler"]].map(([k, n]) => '<button class="valg" data-st="' + k + '">' + n + "</button>").join("") + "</div>" +
-      '<div class="gruppe"><button class="valg" id="f-lik">Bare likvide</button></div>' +
-      '<div class="gruppe" id="f-vis"><span>Visning</span><button class="valg" data-vis="liste">Liste</button><button class="valg" data-vis="graf">Grafer</button></div>' +
-      '<div class="gruppe" id="f-per"><span>Periode</span>' + [[63, "3 mnd"], [126, "6 mnd"], [252, "1 år"]].map(([n, t]) => '<button class="valg" data-per="' + n + '">' + t + "</button>").join("") + "</div>" +
+    el.innerHTML = '<div class="filtre"><div class="filtervalg">' + filterHtml() + "</div>" + '<div class="seg" id="f-vis" role="group" aria-label="Visning"><button data-vis="liste">Liste</button><button data-vis="graf">Grafer</button></div>' +
+      '<button class="valg filterknapp" id="f-knapp" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M7 12h10M10 17.5h4"/></svg>Filter<span class="merke-tall" id="f-tall"></span></button>' +
       '<span class="antall" id="f-ant"></span></div><div class="minigrid" id="s-graf" hidden></div><div class="kort" id="screenerkort"><div class="rull"><table><thead><tr>' +
       KOL.map(([k, n, c]) => '<th class="' + (c || "") + '">' + (k ? '<button data-sort="' + k + '">' + n + "<span></span></button>" : n) + "</th>").join("") + '</tr></thead><tbody id="s-rader"></tbody></table></div></div>';
     el.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.tt != null) F.tt = +b.dataset.tt; else if (b.dataset.st) F.status = b.dataset.st; else if (b.id === "f-lik") F.likvid = !F.likvid; else if (b.dataset.vis) F.vis = b.dataset.vis; else if (b.dataset.per) F.per = +b.dataset.per;
-      else if (b.dataset.sort) { if (F.sort === b.dataset.sort) F.ned = !F.ned; else { F.sort = b.dataset.sort; F.ned = !["t", "pivot"].includes(F.sort); } } else return;
+      if (b.id === "f-knapp") { visArk("Filter", '<div class="filtre i-ark">' + filterHtml(true) + "</div>", {knapp: b, klikk: e2 => { const b2 = e2.target.closest("button"); if (b2 && filterKlikk(b2)) { lagre(); visScreener(); } },
+        endret: e2 => { if (e2.target.dataset.lik) { F.likvid = e2.target.checked; lagre(); visScreener(); } }}); merkFiltre(FLYT.el); return; }
+      if (filterKlikk(b)) {} else if (b.dataset.sort) { if (F.sort === b.dataset.sort) F.ned = !F.ned; else { F.sort = b.dataset.sort; F.ned = !["t", "pivot"].includes(F.sort); } } else return;
       lagre(); visScreener();
     });
   }
-  el.querySelectorAll("[data-tt]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.tt === F.tt));
-  el.querySelectorAll("[data-st]").forEach(b => b.setAttribute("aria-pressed", b.dataset.st === F.status));
-  $("#f-lik").setAttribute("aria-pressed", F.likvid);
-  el.querySelectorAll("[data-vis]").forEach(b => b.setAttribute("aria-pressed", b.dataset.vis === F.vis));
-  el.querySelectorAll("[data-per]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.per === F.per));
-  const graf = F.vis === "graf"; $("#f-per").hidden = !graf; $("#s-graf").hidden = !graf; $("#screenerkort").hidden = graf;
+  merkFiltre(el); if (FLYT && FLYT.el.querySelector(".i-ark")) merkFiltre(FLYT.el);
+  const nf2 = (F.tt > 0) + (F.status !== "alle") + !!F.likvid; $("#f-tall").textContent = nf2 || "";
+  const graf = F.vis === "graf"; $("#s-graf").hidden = !graf; $("#screenerkort").hidden = graf;
   el.querySelectorAll("[data-sort] span").forEach(s => s.textContent = s.parentNode.dataset.sort === F.sort ? (F.ned ? " ↓" : " ↑") : "");
   liste = filtrer();
   $("#f-ant").textContent = liste.length + " av " + RADER.length + " aksjer";
@@ -541,7 +762,7 @@ function ttSerie(f, s50, s150, s200) {
   return ut;
 }
 /* Indikatorer brukeren kan slå av og på. [nøkkel, navn, farge] */
-const SNITT = [["sma10", "SMA10", "#EC4899", 10, 0], ["sma20", "SMA20", "#F59E0B", 20, 0], ["sma50", "SMA50", "", 50, 0], ["sma150", "SMA150", "#3B82F6", 150, 0], ["sma200", "SMA200", "#EF6C00", 200, 0], ["ema10", "EMA10", "#14B8A6", 10, 1], ["ema21", "EMA21", "#8B5CF6", 21, 1]];
+const SNITT = [["sma10", "SMA10", "#FF2D55", 10, 0], ["sma20", "SMA20", "#F5A300", 20, 0], ["sma50", "SMA50", "", 50, 0], ["sma150", "SMA150", "#5856D6", 150, 0], ["sma200", "SMA200", "#E8710A", 200, 0], ["ema10", "EMA10", "#30B0C7", 10, 1], ["ema21", "EMA21", "#A2845E", 21, 1]];
 const PANELER = [["rsi", "RSI (14)"], ["obv", "OBV, volumbalanse"], ["macd", "MACD (12, 26, 9)"], ["rsl", "RS-linje mot OSEBX"], ["atr", "ATR % (14)"]];
 const TEGNEVERKTOY = [
   ["segment", "Trendlinje", '<path d="M4 19L20 5"/><circle cx="4" cy="19" r="2"/><circle cx="20" cy="5" r="2"/>'],
@@ -559,31 +780,30 @@ function oppdaterTegnKnapper() { const a = $("#slett-valgt"), b = $("#slett-alle
 async function visChart() {
   const el = $("#v-chart"), r = PER.get(valgt);
   if (!liste.length) liste = filtrer();
-  const ik = '<svg viewBox="0 0 24 24" aria-hidden="true">', br = (k, n, c) => '<label class="bryter"><input type="checkbox" data-ind="' + k + '"' + (I[k] ? " checked" : "") + ">" + (c ? '<i class="prikk" style="background:' + c + '"></i>' : "") + n + "</label>";
-  el.innerHTML = '<div class="chartoppsett"><div class="kort chartkort" id="chartkort"><div class="charthode"><span class="tk">' + esc(valgt) + '</span><span class="navn">' + esc(r ? r.navn : "") + '</span><div class="bla"><button id="forrige" title="Forrige i lista (pil opp)" aria-label="Forrige aksje">‹</button><button id="neste" title="Neste i lista (pil ned)" aria-label="Neste aksje">›</button></div>' +
-    (r ? '<span class="kurs">' + kr(r.close) + ' <span class="' + fortegn(r.endring) + '" style="font-size:14px">' + pst(r.endring) + "</span></span>" : "") + "</div>" +
-    '<div class="verktoy" id="verktoy" role="toolbar" aria-label="Chartverktøy"><div class="indwrap"><button class="vk bred" id="ind-knapp" aria-expanded="false" aria-controls="indpanel">' + ik + '<path d="M3 17l5-6 4 3 6-8"/><path d="M3 21h18"/></svg>Indikatorer</button>' +
-      '<div class="indpanel" id="indpanel" hidden><h3>Glidende snitt</h3><div>' + SNITT.map(([k, n, c]) => br(k, n, c || "var(--dempet)")).join("") + "</div><h3>På prisgrafen</h3><div>" + br("bb", "Bollinger-bånd (20, 2)") + br("visTT", "Trend template-stripe") + "</div><h3>Volum</h3><div>" + br("volum", "Volum") + br("volsma", "Volum-SMA50") + "</div><h3>Egne paneler</h3><div>" + PANELER.map(([k, n]) => br(k, n)).join("") + "</div></div></div>" +
-      '<span class="skille"></span>' + [["candlestick", "Candlestick", '<path d="M8 3v18M8 7H6v9h4V7zM16 2v20M16 6h-2v10h4V6z"/>'], ["line", "Linje", '<path d="M3 17l5-6 4 3 4-7 5 4"/>']].map(([v, n, p]) => '<button class="vk" data-type="' + v + '" title="' + n + '" aria-label="' + n + '" aria-pressed="' + ((I.type === "line") === (v === "line")) + '">' + ik + p + "</svg></button>").join("") +
-      '<button class="vk tekst" id="log-knapp" title="Logaritmisk prisakse" aria-pressed="' + !!I.log + '">log</button><span class="skille"></span>' +
+  PERAKTIV = +I.periode || 0; if (!PERIODER[PERAKTIV]) PERAKTIV = 2;
+  const ik = '<svg viewBox="0 0 24 24" aria-hidden="true">';
+  el.innerHTML = '<div class="chartoppsett"><div class="kort chartkort' + (FULL ? " full" : "") + '" id="chartkort"><div class="charthode"><div class="ch-navn"><span class="tk">' + esc(valgt) + '</span><span class="navn">' + esc(r ? r.navn : "") + "</span></div>" +
+    (r ? '<span class="kurs">' + kr(r.close) + ' <span class="' + fortegn(r.endring) + '">' + pst(r.endring) + "</span></span>" : "") +
+    '<div class="bla"><button class="rund" id="forrige" title="Forrige i lista (pil opp)" aria-label="Forrige aksje">' + ik + '<path d="M14.5 6l-6 6 6 6"/></svg></button><button class="rund" id="neste" title="Neste i lista (pil ned)" aria-label="Neste aksje">' + ik + '<path d="M9.5 6l6 6-6 6"/></svg></button></div></div>' +
+    '<div class="chartkontroll"><div class="seg" id="periode" role="group" aria-label="Periode">' + PERIODER.map(([t, , lang], i) => '<button data-per="' + i + '" aria-label="' + lang + '" aria-pressed="' + (PERAKTIV === i) + '">' + t + "</button>").join("") + "</div>" +
+      '<div class="ck-hoyre"><button class="rund med-tekst" id="tegn-knapp" title="Tegneverktøy" aria-pressed="' + TEGNAAPEN + '">' + ik + '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M14 7l3 3"/></svg><span>Tegn</span></button>' +
+      '<button class="rund med-tekst" id="ind-knapp" title="Indikatorer og visning" aria-haspopup="dialog" aria-expanded="false">' + ik + '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Indikatorer</span></button>' +
+      '<button class="rund" id="mer-knapp" title="Flere valg" aria-label="Flere valg" aria-haspopup="menu" aria-expanded="false">' + ik + '<circle cx="5.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></button></div></div>' +
+    '<div class="verktoy" id="verktoy" role="toolbar" aria-label="Tegneverktøy"' + (TEGNAAPEN ? "" : " hidden") + ">" +
       TEGNEVERKTOY.map(([k, n, p]) => '<button class="vk highcharts-' + k + '" title="' + n + '" aria-label="' + n + '">' + ik + p + "</svg></button>").join("") +
-      '<button class="vk" id="slett-valgt" title="Slett valgt tegning" aria-label="Slett valgt tegning" disabled>' + ik + '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button><button class="vk tekst" id="slett-alle" title="Slett alle tegninger i denne aksjen" disabled>Tøm</button>' +
-      '<span class="skille"></span><button class="vk bred" id="ide-knapp" title="Lagre chartet som en idé">' + ik + '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Lagre idé</button><button class="vk bred" id="dato-knapp" title="Vis chartet slik det var en tidligere dato">' + ik + '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Vis per dato</button>' +
-      '<span class="skille"></span><button class="vk" id="fullskjerm" title="Fullskjerm" aria-label="Fullskjerm">' + ik + '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>' +
-    '<div class="tidslinje" id="tidslinje" hidden></div><div class="idepanel" id="idepanel" hidden></div><div class="aktive" id="aktive"></div><div id="graf"><div class="melding">Laster ' + esc(valgt) + ' …</div></div><div class="tegn"><span><i style="background:var(--c40)"></i>40D-brudd</span><span><i style="background:var(--vcp)"></i>VCP-brudd</span><span><i style="background:var(--lv)"></i>Brudd uten nok volum</span><span><i style="background:var(--opp)"></i>Solgt med gevinst</span><span><i style="background:var(--ned)"></i>Solgt med tap / stopp</span></div></div><div class="side" id="side"></div></div><div class="kort" style="margin-top:16px" id="handler"></div>';
+      '<span class="skille"></span><button class="vk" id="slett-valgt" title="Slett valgt tegning (Delete)" aria-label="Slett valgt tegning" disabled>' + ik + '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button><button class="vk tekst" id="slett-alle" title="Slett alle tegninger i denne aksjen" disabled>Slett alle</button></div>' +
+    '<div class="tidslinje" id="tidslinje" hidden></div><div class="idepanel" id="idepanel" hidden></div><div class="info" id="info" aria-live="off"></div><div id="graf"><div class="melding">Laster ' + esc(valgt) + ' …</div></div><div class="tegn"><span><i style="background:var(--c40)"></i>40D-brudd</span><span><i style="background:var(--vcp)"></i>VCP-brudd</span><span><i style="background:var(--lv)"></i>Uten nok volum</span><span><i style="background:var(--opp)"></i>Solgt med gevinst</span><span><i style="background:var(--ned)"></i>Solgt med tap / stopp</span></div></div><div class="side" id="side"></div></div><div class="kort" style="margin-top:18px" id="handler"></div>';
   $("#forrige").onclick = () => bla(-1); $("#neste").onclick = () => bla(1);
-  const tegnPaaNytt = () => { if (grafFil) tegnGraf(grafFil, true); };
-  $("#ind-knapp").onclick = e => { const p = $("#indpanel"), v = $("#verktoy"); p.style.top = (v.offsetTop + v.offsetHeight) + "px"; p.hidden = !p.hidden; e.currentTarget.setAttribute("aria-expanded", !p.hidden); };
-  $("#indpanel").onchange = e => { const k = e.target.dataset.ind; if (!k) return; I[k] = e.target.checked; lagre(); tegnPaaNytt(); };
-  $("#verktoy").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.type) { I.type = b.dataset.type; lagre(); el.querySelectorAll("[data-type]").forEach(x => x.setAttribute("aria-pressed", x.dataset.type === I.type)); tegnPaaNytt(); }
-    else if (b.id === "log-knapp") { I.log = !I.log; lagre(); b.setAttribute("aria-pressed", I.log); tegnPaaNytt(); }
+  $("#chartkort").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || b.closest(".tidslinje")) return;
+    if (b.dataset.per != null) settPeriode(+b.dataset.per, true);
+    else if (b.id === "tegn-knapp") { TEGNAAPEN = !TEGNAAPEN; b.setAttribute("aria-pressed", TEGNAAPEN); if (!TEGNAAPEN) { const a = $("#verktoy .aktiv"); if (a) a.click(); } $("#verktoy").hidden = !TEGNAAPEN; }
+    else if (b.id === "ind-knapp") visChartArk(b);
+    else if (b.id === "mer-knapp") visMeny(b, [["ide", "Lagre som idé", ik + '<path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.8 10.6c.8.7 1.3 1.6 1.3 2.6V16h5v-.8c0-1 .5-1.9 1.3-2.6A6 6 0 0 0 12 3z"/></svg>', !grafFil],
+      ["dato", "Vis per dato …", ik + '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg>', !fullFil], "-",
+      ["full", erFull() ? "Avslutt fullskjerm" : "Fullskjerm", ik + (erFull() ? '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>' : '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>') + "</svg>"]], chartMenyValg);
     else if (b.id === "slett-valgt" && valgtTegning && graf) { try { graf.removeAnnotation(valgtTegning); } catch (x) {} valgtTegning = null; lagreTegninger(); }
     else if (b.id === "slett-alle" && graf) { graf.annotations.slice().forEach(a => { try { graf.removeAnnotation(a); } catch (x) {} }); valgtTegning = null; lagreTegninger(); }
-    else if (b.id === "ide-knapp" && grafFil) { const p = $("#idepanel"); if (TID && TID.ide) { p.hidden = false; p.innerHTML = '<div class="idelagret">Avslutt avspillingen før du lagrer en ny idé. <button class="lenke" data-idelukk>Lukk</button></div>'; } else { p.hidden = false; p.innerHTML = ideSkjemaHtml(null); p.querySelector("[name=tittel]").focus(); } }
-    else if (b.id === "dato-knapp" && fullFil) { const p = $("#idepanel"), f0 = fullFil; p.hidden = false; p.innerHTML = '<form class="hskjema" data-perdato><h2>Vis chartet per dato</h2><div class="nrad"><input name="dato" type="date" aria-label="Dato" required min="' + dagTilDato(f0.d[Math.min(30, f0.d.length - 1)]) + '" max="' + dagTilDato(f0.d[f0.d.length - 1]) + '" value="' + dagTilDato(TID ? TID.dag : f0.d[Math.max(0, f0.d.length - 64)]) + '"><button class="valg prim" type="submit">Vis</button><button class="valg" type="button" data-idelukk>Avbryt</button></div><p class="dempet" style="margin:0;font-size:12.5px">Chartet kuttes ved datoen, så du ser det som den dagen. Bruk dette for å lage en tilbakedatert idé.</p></form>'; }
-    else if (b.id === "fullskjerm") { const k = $("#chartkort"); try { (document.fullscreenElement ? document.exitFullscreen() : k.requestFullscreen()).catch(() => {}); } catch (x) {} }
   });
   $("#tidslinje").addEventListener("click", tidKlikk);
   $("#tidslinje").addEventListener("change", e => { if (!TID) return; if (e.target.matches("[data-tlfart]")) { TID.fart = +e.target.value; if (TID.timer) { stoppTid(); $("#tidslinje [data-tl=spill]").click(); } } else if (e.target.matches("[data-tlpos]")) { stoppTid(); tidTil(+e.target.value); } });
@@ -606,36 +826,150 @@ async function visChart() {
   const hk = document.createElement("div"); hk.className = "kort"; hk.id = "chart-logg"; hk.dataset.ticker = valgt; $("#side").insertBefore(hk, nk); tegnChartLogg(hk);
 }
 function bla(d) { if (!liste.length) return; const i = liste.findIndex(r => r.t === valgt); aapne(liste[(i + d + liste.length) % liste.length].t); }
-addEventListener("keydown", e => { if (!$("#v-chart").classList.contains("paa") || e.target.matches("input,select,textarea")) return; if (e.key === "ArrowDown") { e.preventDefault(); bla(1); } if (e.key === "ArrowUp") { e.preventDefault(); bla(-1); } if ((e.key === "Delete" || e.key === "Backspace") && valgtTegning && graf) { try { graf.removeAnnotation(valgtTegning); } catch (x) {} valgtTegning = null; lagreTegninger(); } });
-document.addEventListener("click", e => { const p = $("#indpanel"); if (p && !p.hidden && !e.target.closest(".indwrap")) { p.hidden = true; $("#ind-knapp").setAttribute("aria-expanded", "false"); } });
-addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { if (grafFil && $("#v-chart").classList.contains("paa") && !document.fullscreenElement) tegnGraf(grafFil, true); }, 250); });
+addEventListener("keydown", e => {
+  if (e.key === "Escape" && !FLYT && $("#chartkort.full")) { e.preventDefault(); veksleFull(); return; }
+  if (!$("#v-chart").classList.contains("paa") || FLYT || e.target.matches("input,select,textarea")) return;
+  if (e.key === "ArrowDown") { e.preventDefault(); bla(1); } if (e.key === "ArrowUp") { e.preventDefault(); bla(-1); }
+  if ((e.key === "Delete" || e.key === "Backspace") && valgtTegning && graf) { try { graf.removeAnnotation(valgtTegning); } catch (x) {} valgtTegning = null; lagreTegninger(); }
+});
+// Tegn på nytt bare når størrelsen faktisk endres. iOS sender resize når adresselinjen vises og skjules.
+let sistStr = innerWidth + "x" + innerHeight;
+addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => {
+  const s = innerWidth + "x" + innerHeight, [w0, h0] = sistStr.split("x").map(Number); if (w0 === innerWidth && Math.abs(h0 - innerHeight) < 120) return; sistStr = s;
+  lukkMeny(); if (grafFil && $("#v-chart").classList.contains("paa") && !document.fullscreenElement) tegnGraf(grafFil, true); }, 250); });
 document.addEventListener("fullscreenchange", () => { if (grafFil && $("#v-chart").classList.contains("paa")) tegnGraf(grafFil, true); });
+const tegnPaaNytt = () => { if (grafFil) tegnGraf(grafFil, true); };
 
+/* Periodevelgeren over chartet. Valget huskes og synkroniseres som I.periode. Zoomer eller drar brukeren, blir ingen periode markert. */
+const PERIODER = [["3M", 3, "3 måneder"], ["6M", 6, "6 måneder"], ["1Å", 12, "1 år"], ["3Å", 36, "3 år"], ["Alt", 0, "Alt"]];
+let PERAKTIV = null, TEGNAAPEN = false, FULL = false;
+function periodeUtsnitt(i, xs) {
+  const max = xs[xs.length - 1] + 12 * DAG, mnd = (PERIODER[i] || PERIODER[2])[1];
+  if (!mnd) return [xs[0], max];
+  const d = new Date(xs[xs.length - 1]); d.setUTCMonth(d.getUTCMonth() - mnd); return [Math.max(xs[0], d.getTime()), max];
+}
+function merkPeriode() { document.querySelectorAll("#periode [data-per]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.per === PERAKTIV)); }
+function settPeriode(i, husk) {
+  PERAKTIV = i; merkPeriode(); if (husk) { I.periode = i; lagre(); }
+  if (!graf || !grafFil) return; const u = periodeUtsnitt(i, grafFil.d.map(d => d * DAG));
+  graf.xAxis[0].setExtremes(u[0], u[1], true, false, {trigger: "periode"});
+}
+
+/* Fullskjerm: ekte fullskjerm der nettleseren tillater det, ellers fyller chartet vinduet (iPhone og inne i Claude-appen). */
+const erFull = () => !!document.fullscreenElement || FULL;
+function veksleFull() {
+  const k = $("#chartkort"); if (!k) return;
+  if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); return; }
+  const pseudo = paa => { FULL = paa; k.classList.toggle("full", paa); tegnPaaNytt(); };
+  if (FULL) { pseudo(false); return; }
+  if (k.requestFullscreen && !/iPhone|iPod/.test(navigator.userAgent)) k.requestFullscreen().catch(() => pseudo(true)); else pseudo(true);
+}
+function chartMenyValg(v) {
+  const p = $("#idepanel");
+  if (v === "full") veksleFull();
+  else if (v === "ide" && grafFil) { if (TID && TID.ide) { p.hidden = false; p.innerHTML = '<div class="idelagret">Avslutt avspillingen før du lagrer en ny idé. <button class="lenke" data-idelukk>Lukk</button></div>'; } else { p.hidden = false; p.innerHTML = ideSkjemaHtml(null); p.querySelector("[name=tittel]").focus(); } }
+  else if (v === "dato" && fullFil) { const f0 = fullFil; p.hidden = false; p.innerHTML = '<form class="hskjema" data-perdato><h3>Vis chartet per dato</h3><div class="nrad"><input name="dato" type="date" aria-label="Dato" required min="' + dagTilDato(f0.d[Math.min(30, f0.d.length - 1)]) + '" max="' + dagTilDato(f0.d[f0.d.length - 1]) + '" value="' + dagTilDato(TID ? TID.dag : f0.d[Math.max(0, f0.d.length - 64)]) + '"><button class="valg prim" type="submit">Vis</button><button class="valg" type="button" data-idelukk>Avbryt</button></div><p class="dempet" style="margin:0;font-size:12.5px">Chartet kuttes ved datoen, så du ser det som den dagen. Bruk dette for å lage en tilbakedatert idé.</p></form>'; }
+  if (v !== "full" && !p.hidden) p.scrollIntoView({block: "nearest", behavior: "smooth"});
+}
+
+/* Arket «Indikatorer»: alt som styrer hva chartet viser, samlet på ett sted. Endringer vises med en gang. */
+const PFARGE = {rsi: "#007AFF", obv: "#00B5AD", macd: "#007AFF", rsl: "#FF2D55", atr: "#5856D6"};
+const lGruppe = (h, rader, fot) => '<div class="lgruppe">' + (h ? '<div class="lhode">' + h + "</div>" : "") + '<div class="lkort">' + rader + "</div>" + (fot ? '<div class="lfot">' + fot + "</div>" : "") + "</div>";
+const erPaa = k => k === "visNotat" ? I[k] !== false : !!I[k];
+const lBryter = (attr, k, n, o = {}) => '<label class="lrad">' + (o.c ? '<i class="prikk" style="background:' + o.c + '"></i>' : "") + '<span class="lt">' + n + (o.s ? "<small>" + o.s + "</small>" : "") + '</span><input type="checkbox" class="sw" ' + attr + '="' + k + '"' + (erPaa(k) ? " checked" : "") + "></label>";
+const lSeg = (attr, k, n, a) => '<div class="lrad stablet"><span class="lt">' + n + '</span><div class="seg" role="group" aria-label="' + n + '">' + a.map(([v, t]) => "<button " + attr + '="' + k + '" data-v="' + v + '" aria-pressed="' + (String(I[k]) === String(v)) + '">' + t + "</button>").join("") + "</div></div>";
+function visChartArk(knapp) {
+  const sw = (k, n, o) => lBryter("data-ind", k, n, o);
+  visArk("Indikatorer og visning",
+    lGruppe("Visning", lSeg("data-ind", "type", "Graftype", [["candlestick", "Candlestick"], ["line", "Linje"]]) + sw("log", "Logaritmisk prisakse", {s: "Like prosentvise endringer får lik høyde"})) +
+    lGruppe("Glidende snitt", SNITT.map(([k, n, c, , e]) => sw(k, n, {c: c || "var(--dempet)", s: k === "sma50" ? "Salgslinjen i K2" : e ? "Eksponentielt, stiplet linje" : ""})).join("")) +
+    lGruppe("På prisgrafen", sw("bb", "Bollinger-bånd", {c: "var(--aksent)", s: "20 dager, 2 standardavvik"}) + sw("visTT", "Trend template-stripe", {c: "var(--opp)", s: "Mørk grønn er 7/7, lys grønn er 6/7"})) +
+    lGruppe("Volum", sw("volum", "Volum") + sw("volsma", "Volum-SMA50", {c: "var(--setup)"})) +
+    lGruppe("Paneler under grafen", PANELER.map(([k, n]) => sw(k, n, {c: PFARGE[k]})).join("")) +
+    lGruppe("Signaler", sw("vis40", "40D-base", {c: "var(--c40)"}) + sw("visVcp", "VCP", {c: "var(--vcp)"}) + sw("visHandler", "Modellhandler med resultat") + sw("visLv", "Brudd uten nok volum", {c: "var(--lv)"}) + sw("visSetup", "Setups som venter på brudd") + sw("visNotat", "Notater fra dagboka"), "Tersklene er låst til regelsett K2. Valgene huskes og følger deg mellom mobil og PC."),
+    {knapp, endret: e => { const k = e.target.dataset.ind; if (!k || e.target.type !== "checkbox") return; I[k] = e.target.checked; lagre(); tegnPaaNytt(); },
+      klikk: e => { const b = e.target.closest("button[data-ind]"); if (!b) return; I[b.dataset.ind] = b.dataset.v; b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); lagre(); tegnPaaNytt(); }});
+}
+
+/* ---------- ark og menyer ---------- */
+let FLYT = null;   // åpent ark eller meny
+const flytRot = () => document.fullscreenElement || document.body;
+function lukkFlyt() {
+  if (!FLYT) return; const f = FLYT; FLYT = null; f.el.remove();
+  if (f.knapp) { f.knapp.setAttribute("aria-expanded", "false"); if (f.knapp.isConnected && f.fokus) try { f.knapp.focus({preventScroll: true}); } catch (e) {} }
+}
+const lukkMeny = () => { if (FLYT && FLYT.meny) lukkFlyt(); };
+function visArk(tittel, html, o = {}) {
+  lukkFlyt();
+  const el = document.createElement("div"); el.className = "ark";
+  el.innerHTML = '<div class="ark-bak" data-lukk></div><div class="ark-panel" role="dialog" aria-modal="true" aria-label="' + esc(tittel) + '"><div class="ark-hode"><h3>' + esc(tittel) + '</h3><button class="ferdig" data-lukk>Ferdig</button></div><div class="ark-innhold">' + html + "</div></div>";
+  flytRot().appendChild(el); FLYT = {el, knapp: o.knapp, fokus: true};
+  if (o.knapp) o.knapp.setAttribute("aria-expanded", "true");
+  el.addEventListener("click", e => { if (e.target.closest("[data-lukk]")) lukkFlyt(); });
+  if (o.endret) el.addEventListener("change", o.endret); if (o.klikk) el.addEventListener("click", o.klikk);
+  // Dra arket ned for å lukke det, som på iPhone.
+  const hode = el.querySelector(".ark-hode"), panel = el.querySelector(".ark-panel"); let y0 = null;
+  hode.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; panel.style.transition = "none"; }, {passive: true});
+  hode.addEventListener("touchmove", e => { if (y0 == null) return; const dy = Math.max(0, e.touches[0].clientY - y0); panel.style.transform = "translateY(" + dy + "px)"; }, {passive: true});
+  hode.addEventListener("touchend", e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; panel.style.transition = "transform .2s"; if (dy > 90) lukkFlyt(); else panel.style.transform = ""; });
+  try { el.querySelector(".ferdig").focus({preventScroll: true}); } catch (e) {}
+  return el;
+}
+function visMeny(knapp, valg, velg) {
+  if (FLYT && FLYT.knapp === knapp) { lukkFlyt(); return; }
+  lukkFlyt();
+  const el = document.createElement("div"); el.className = "meny"; el.setAttribute("role", "menu");
+  el.innerHTML = valg.map(v => v === "-" ? "<hr>" : '<button role="menuitem" data-valg="' + v[0] + '"' + (v[3] ? " disabled" : "") + "><span>" + esc(v[1]) + "</span>" + (v[2] || "") + "</button>").join("");
+  const r = knapp.getBoundingClientRect(); el.style.position = "fixed"; el.style.top = Math.round(r.bottom + 6) + "px"; el.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
+  flytRot().appendChild(el); FLYT = {el, knapp, meny: true}; knapp.setAttribute("aria-expanded", "true");
+  el.addEventListener("click", e => { const b = e.target.closest("[data-valg]"); if (!b || b.disabled) return; lukkFlyt(); velg(b.dataset.valg); });
+}
+document.addEventListener("pointerdown", e => { if (FLYT && FLYT.meny && !FLYT.el.contains(e.target) && !(FLYT.knapp && FLYT.knapp.contains(e.target))) lukkFlyt(); }, true);
+addEventListener("keydown", e => { if (e.key === "Escape" && FLYT) { e.preventDefault(); lukkFlyt(); } });
+$("#main").addEventListener("scroll", lukkMeny, {passive: true});
+
+/* Infolinjen over grafen viser dagen under fingeren eller musepekeren, ellers siste dag. */
+let INFO = null;
+function settInfo(i) {
+  const el = $("#info"); if (!el || !INFO) return; const {f, aktive} = INFO, n = f.c.length;
+  if (i == null || i < 0 || i >= n) i = n - 1;
+  const endr = i ? f.c[i] / f.c[i - 1] - 1 : null, harV = f.v && f.v[i] != null;
+  const vs = harV ? f.v.slice(Math.max(0, i - 50), i) : [], snitt = vs.length >= 10 ? vs.reduce((a, b) => a + b, 0) / vs.length : null;
+  el.innerHTML = '<div class="ilinje"><span class="idato">' + esc(new Date(f.d[i] * DAG).toLocaleDateString("nb-NO", {weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC"})) + "</span>" +
+    "<span>Å <b>" + kr(f.o[i]) + "</b></span><span>H <b>" + kr(f.h[i]) + "</b></span><span>L <b>" + kr(f.l[i]) + "</b></span><span>C <b>" + kr(f.c[i]) + "</b>" + (endr != null ? ' <b class="' + fortegn(endr) + '">' + pst(endr) + "</b>" : "") + "</span>" +
+    (harV ? "<span>Vol <b>" + mill(f.v[i]) + "</b>" + (snitt ? " · " + gang(f.v[i] / snitt) : "") + "</span>" : "") + "</div>" +
+    (aktive.length ? '<div class="ilinje">' + aktive.map(a => '<span class="ind"><i style="background:' + a.c + '"></i>' + esc(a.n) + (a.a && a.a[i] != null ? " <b>" + a.fmt(a.a[i]) + "</b>" : "") + "</span>").join("") + "</div>" : "");
+}
 async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
   if (!window.Highcharts) { $("#graf").innerHTML = '<div class="melding">Kunne ikke laste grafbiblioteket.</div>'; return; }
   if (I.rsl && !f.osebx) { try { osebxP = osebxP || hentFil("OSEBX"); f.osebx = await osebxP; } catch (e) {} if (f !== grafFil) return; }
   const K = n => css("--" + n), x = f.d.map(d => d * DAG), n = x.length, sist = x[n - 1], hoyre = sist + 12 * DAG;
   const opp = K("opp"), ned = K("ned"), c40 = K("c40"), cV = K("vcp"), cLv = K("lv"), blekk = K("blekk"), dempet = K("dempet"), linje = K("linje"), flate = K("flate"), aks = K("aksent");
-  const mobil = innerWidth < 720, touch = matchMedia("(pointer: coarse)").matches, full = !!document.fullscreenElement;
+  const mobil = innerWidth <= 760, touch = matchMedia("(pointer: coarse)").matches, full = !!document.fullscreenElement;
   const farge = t => t === "40D" ? c40 : cV, visT = t => t === "40D" ? I.vis40 : I.visVcp;
   const ohlc = x.map((t, i) => [t, f.o[i], f.h[i], f.l[i], f.c[i]]);
   const s50 = sma(f.c, 50), s150 = sma(f.c, 150), s200 = sma(f.c, 200);
   const lin = a => x.map((t, i) => [t, a[i]]).filter(p => p[1] != null);
   const stille = {enableMouseTracking: false, marker: {enabled: false}, states: {inactive: {opacity: 1}}, dataGrouping: {enabled: false}, showInNavigator: false};
   const type = I.type === "line" ? "line" : "candlestick", aktive = [];
-  const serier = [{type, id: "kurs", name: f.t, data: type === "line" ? x.map((t, i) => [t, f.c[i]]) : ohlc, color: type === "line" ? blekk : ned, lineColor: type === "line" ? undefined : ned, upColor: opp, upLineColor: opp, lineWidth: type === "line" ? 1.6 : 1, dataGrouping: {enabled: false}, zIndex: 3}];
-  const verdier = {};   // indikatorverdier til infolinjen
+  const serier = [type === "line"
+    ? {type: "area", id: "kurs", name: f.t, data: x.map((t, i) => [t, f.c[i]]), color: aks, lineWidth: 1.8, threshold: null, marker: {enabled: false}, states: {hover: {lineWidthPlus: 0}},
+      fillColor: {linearGradient: {x1: 0, y1: 0, x2: 0, y2: 1}, stops: [[0, Highcharts.color(aks).setOpacity(.2).get()], [1, Highcharts.color(aks).setOpacity(0).get()]]}, dataGrouping: {enabled: false}, zIndex: 3}
+    : {type, id: "kurs", name: f.t, data: ohlc, color: ned, lineColor: ned, upColor: opp, upLineColor: opp, lineWidth: 1, dataGrouping: {enabled: false}, zIndex: 3}];
+  // Infolinjen over grafen: navn, farge og verdier for hver aktiv indikator.
+  const knr = v => kr(v), en = v => nf(1).format(v), to = v => nf(2).format(v);
   for (const [k, navn, c0, per, erEma] of SNITT) {
     if (!I[k]) continue; const c = c0 || dempet, a = k === "sma50" ? s50 : k === "sma150" ? s150 : k === "sma200" ? s200 : erEma ? ema(f.c, per) : sma(f.c, per);
-    serier.push({type: "line", name: navn, data: lin(a), color: c, lineWidth: k === "sma50" ? 1.7 : 1.2, dashStyle: erEma ? "ShortDash" : "Solid", ...stille, zIndex: 2}); aktive.push([navn, c]); verdier[navn] = a;
+    serier.push({type: "line", name: navn, data: lin(a), color: c, lineWidth: k === "sma50" ? 1.8 : 1.4, dashStyle: erEma ? "ShortDash" : "Solid", ...stille, zIndex: 2}); aktive.push({n: navn, c, a, fmt: knr});
   }
-  if (I.bb) { const b = bollinger(f.c, 20, 2); serier.push({type: "arearange", name: "Bollinger", data: b.map(([i, a, c]) => [x[i], a, c]), color: aks, fillOpacity: .07, lineWidth: 1, ...stille, zIndex: 1}); aktive.push(["Bollinger (20, 2)", aks]); }
+  if (I.bb) { const b = bollinger(f.c, 20, 2); serier.push({type: "arearange", name: "Bollinger", data: b.map(([i, a, c]) => [x[i], a, c]), color: aks, fillOpacity: .07, lineWidth: 1, ...stille, zIndex: 1}); aktive.push({n: "Bollinger (20, 2)", c: aks}); }
   const harVol = I.volum && f.v && f.v.some(v => v > 0);
   // Paneler under prisgrafen: volum først, så valgte indikatorer.
   const paneler = []; if (harVol) paneler.push("volum");
+  const pf = k => PFARGE[k] || aks;
   for (const [k] of PANELER) if (I[k] && (k !== "rsl" || f.osebx) && f.handler) paneler.push(k);
   const visTT = I.visTT && f.handler, ttH = visTT ? 2.5 : 0, pH = mobil ? 15 : 14, sumP = paneler.length * (pH + 1.5), prisH = 100 - sumP - ttH - 1;
-  const yAkser = [], akse = {gridLineColor: linje, lineColor: linje, tickColor: linje, labels: {style: {color: dempet}}};
+  const yAkser = [], akse = {gridLineColor: linje, lineColor: linje, tickColor: linje, labels: {style: {color: dempet, fontSize: "11px"}}};
   yAkser.push({...akse, type: I.log ? "logarithmic" : "linear", height: prisH + "%", crosshair: {color: dempet, dashStyle: "Dot"}, labels: {align: "left", x: 6, style: {color: dempet}}, startOnTick: false, endOnTick: false, resize: {enabled: false}});
   if (TID && TID.ide) yAkser[0].plotLines = [[TID.ide.maal, opp, "Mål "], [TID.ide.stopp, ned, "Stopp "]].filter(z => z[0] > 0).map(z => ({value: z[0], color: z[1], dashStyle: "Dash", width: 1.5, zIndex: 5, label: {text: z[2] + kr(z[0]), align: "right", x: -6, style: {color: z[1], fontWeight: "700"}}}));
   const yI = {}; let topp = prisH + 1.5;
@@ -650,22 +984,22 @@ async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
   const ttAkse = yAkser.length; yAkser.push({top: (100 - ttH) + "%", height: Math.max(ttH, .1) + "%", min: 0, max: 1, visible: false});
   const etikettP = (tekst) => ({enabled: true, align: "left", verticalAlign: "top", x: 4, y: 2, crop: false, overflow: "allow", style: {color: dempet, textOutline: "none", fontWeight: "600", fontSize: "10px"}, formatter() { return this.point.index === 0 ? tekst : null; }});
   if (harVol) {
-    serier.push({type: "column", id: "volum", name: "Volum", yAxis: yI.volum, data: x.map((t, i) => ({x: t, y: f.v[i], color: Highcharts.color(i && f.c[i] < f.c[i - 1] ? ned : opp).setOpacity(.55).get()})), turboThreshold: 0, dataGrouping: {enabled: false}, borderWidth: 0, showInNavigator: false, enableMouseTracking: false});
-    if (I.volsma) { const a = sma(f.v, 50); serier.push({type: "line", name: "Volum-SMA50", yAxis: yI.volum, data: lin(a), color: K("setup"), lineWidth: 1.3, ...stille}); aktive.push(["Volum-SMA50", K("setup")]); }
+    serier.push({type: "column", id: "volum", name: "Volum", yAxis: yI.volum, data: x.map((t, i) => ({x: t, y: f.v[i], color: Highcharts.color(i && f.c[i] < f.c[i - 1] ? ned : opp).setOpacity(.42).get()})), turboThreshold: 0, dataGrouping: {enabled: false}, borderWidth: 0, borderRadius: 0, pointPadding: .08, groupPadding: 0, showInNavigator: false, enableMouseTracking: false});
+    if (I.volsma) { const a = sma(f.v, 50); serier.push({type: "line", name: "Volum-SMA50", yAxis: yI.volum, data: lin(a), color: K("setup"), lineWidth: 1.3, ...stille}); aktive.push({n: "Volum-SMA50", c: K("setup"), a, fmt: mill}); }
   }
-  if (yI.rsi != null) { const a = rsi(f.c, 14); verdier.RSI = a; serier.push({type: "line", name: "RSI", yAxis: yI.rsi, data: lin(a), color: aks, lineWidth: 1.3, ...stille}); aktive.push(["RSI (14)", aks]); }
-  if (yI.obv != null) { const a = obv(f); serier.push({type: "line", name: "OBV", yAxis: yI.obv, data: lin(a), color: "#14B8A6", lineWidth: 1.3, ...stille}); aktive.push(["OBV", "#14B8A6"]); }
+  if (yI.rsi != null) { const a = rsi(f.c, 14); serier.push({type: "line", name: "RSI", yAxis: yI.rsi, data: lin(a), color: pf("rsi"), lineWidth: 1.4, ...stille}); aktive.push({n: "RSI", c: pf("rsi"), a, fmt: en}); }
+  if (yI.obv != null) { const a = obv(f); serier.push({type: "line", name: "OBV", yAxis: yI.obv, data: lin(a), color: pf("obv"), lineWidth: 1.4, ...stille}); aktive.push({n: "OBV", c: pf("obv"), a, fmt: v => (v < 0 ? "−" : "") + mill(Math.abs(v))}); }
   if (yI.macd != null) {
     const e12 = ema(f.c, 12), e26 = ema(f.c, 26), m = f.c.map((_, i) => e12[i] != null && e26[i] != null ? e12[i] - e26[i] : null), sig = ema(m, 9);
     serier.push({type: "column", name: "MACD-histogram", yAxis: yI.macd, data: x.map((t, i) => m[i] != null && sig[i] != null ? {x: t, y: m[i] - sig[i], color: Highcharts.color(m[i] >= sig[i] ? opp : ned).setOpacity(.5).get()} : null).filter(Boolean), turboThreshold: 0, borderWidth: 0, ...stille});
-    serier.push({type: "line", name: "MACD", yAxis: yI.macd, data: lin(m), color: aks, lineWidth: 1.3, ...stille}, {type: "line", name: "Signal", yAxis: yI.macd, data: lin(sig), color: K("setup"), lineWidth: 1.1, ...stille}); aktive.push(["MACD", aks]);
+    serier.push({type: "line", name: "MACD", yAxis: yI.macd, data: lin(m), color: pf("macd"), lineWidth: 1.4, ...stille}, {type: "line", name: "Signal", yAxis: yI.macd, data: lin(sig), color: K("setup"), lineWidth: 1.2, ...stille}); aktive.push({n: "MACD", c: pf("macd"), a: m, fmt: to}, {n: "Signal", c: K("setup"), a: sig, fmt: to});
   }
-  if (yI.rsl != null && f.osebx) { const m = new Map(f.osebx.d.map((d, i) => [d, f.osebx.c[i]])); let basis = null; const a = f.d.map((d, i) => { const o = m.get(d); if (!o) return null; const v = f.c[i] / o; if (basis == null) basis = v; return v / basis * 100; }); serier.push({type: "line", name: "RS-linje", yAxis: yI.rsl, data: lin(a), color: "#EC4899", lineWidth: 1.4, ...stille}); aktive.push(["RS-linje mot OSEBX", "#EC4899"]); }
-  if (yI.atr != null) { const a = atrPst(f, 14); verdier.ATR = a; serier.push({type: "line", name: "ATR %", yAxis: yI.atr, data: lin(a), color: "#8B5CF6", lineWidth: 1.3, ...stille}); aktive.push(["ATR % (14)", "#8B5CF6"]); }
+  if (yI.rsl != null && f.osebx) { const m = new Map(f.osebx.d.map((d, i) => [d, f.osebx.c[i]])); let basis = null; const a = f.d.map((d, i) => { const o = m.get(d); if (!o) return null; const v = f.c[i] / o; if (basis == null) basis = v; return v / basis * 100; }); serier.push({type: "line", name: "RS-linje", yAxis: yI.rsl, data: lin(a), color: pf("rsl"), lineWidth: 1.4, ...stille}); aktive.push({n: "RS-linje", c: pf("rsl"), a, fmt: en}); }
+  if (yI.atr != null) { const a = atrPst(f, 14); serier.push({type: "line", name: "ATR %", yAxis: yI.atr, data: lin(a), color: pf("atr"), lineWidth: 1.4, ...stille}); aktive.push({n: "ATR", c: pf("atr"), a, fmt: v => nf(1).format(v) + " %"}); }
   if (visTT) {
     const tt = ttSerie(f, s50, s150, s200), c6 = Highcharts.color(opp).setOpacity(.35).get();
     serier.push({type: "column", name: "TT", yAxis: ttAkse, data: x.map((t, i) => tt[i] >= 6 ? {x: t, y: 1, color: tt[i] === 7 ? opp : c6} : null).filter(Boolean), turboThreshold: 0, pointPadding: 0, groupPadding: 0, borderWidth: 0, ...stille});
-    aktive.push(["Trend template minst 6/7", opp]);
+    aktive.push({n: "Trend template", c: opp, a: tt, fmt: v => v + "/7"});
   }
   const kjop = [], salg = [], lvFlagg = [];
   for (const h of f.handler || []) {
@@ -679,8 +1013,8 @@ async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
     }
     if (!I.visHandler) continue;
     if (aapen) {
-      serier.push({type: "line", data: [[xi, h.inn], [hoyre, h.inn]], color: c, lineWidth: 2, ...stille, zIndex: 4, dataLabels: {enabled: true, align: "right", verticalAlign: "bottom", y: -2, style: {color: c, textOutline: "none", fontWeight: "600"}, formatter() { return this.point.index === 1 ? h.type + " kjøpt " + kr(h.inn) + " · " + pst(f.c[n - 1] / h.inn - 1) : null; }}});
-      serier.push({type: "line", data: [[xi, h.stopp], [hoyre, h.stopp]], color: ned, dashStyle: "Dash", lineWidth: 1, ...stille, zIndex: 4, dataLabels: {enabled: true, align: "right", verticalAlign: "top", y: 2, style: {color: ned, textOutline: "none", fontWeight: "600"}, formatter() { return this.point.index === 1 ? "stopp " + kr(h.stopp) : null; }}});
+      serier.push({type: "line", data: [[xi, h.inn], [hoyre, h.inn]], color: c, lineWidth: 2, ...stille, zIndex: 4, dataLabels: {enabled: !mobil, align: "right", verticalAlign: "bottom", y: -2, style: {color: c, textOutline: "none", fontWeight: "600", fontSize: "11px"}, formatter() { return this.point.index === 1 ? h.type + " kjøpt " + kr(h.inn) + " · " + pst(f.c[n - 1] / h.inn - 1) : null; }}});
+      serier.push({type: "line", data: [[xi, h.stopp], [hoyre, h.stopp]], color: ned, dashStyle: "Dash", lineWidth: 1, ...stille, zIndex: 4, dataLabels: {enabled: !mobil, align: "right", verticalAlign: "top", y: 2, style: {color: ned, textOutline: "none", fontWeight: "600", fontSize: "11px"}, formatter() { return this.point.index === 1 ? "stopp " + kr(h.stopp) : null; }}});
     } else {
       const vinn = h.ut >= h.inn, cc = vinn ? opp : ned;
       serier.push({type: "line", data: [[xi, h.inn], [h.ut_d * DAG, h.ut]], color: cc, dashStyle: "ShortDot", lineWidth: 2, ...stille, zIndex: 4});
@@ -689,10 +1023,10 @@ async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
   }
   if (I.visLv) for (const v of f.lavvol || []) {
     if (!visT(v.type)) continue;
-    lvFlagg.push({x: v.d * DAG, title: v.type + " ⚠", text: "<b>" + v.type + "-brudd uten nok volum</b> (ikke kjøpssignal)<br>Volum " + gang(v.vr0) + " = " + pst0(v.vr0 / v.krav, 0) + " av kravet " + gang(v.krav) + "<br>Pivot " + kr(v.pivot) + " · stopp " + kr(v.stopp)});
-    if (v.vol_d != null) lvFlagg.push({x: v.vol_d * DAG, title: "✓ volum", text: "<b>" + v.type + ": volumet kom</b> " + Math.round(v.vol_d - v.d) + " dager etter bruddet<br>Volum " + gang(v.vol_vr) + " (krav " + gang(v.krav) + ")<br>Manuell kjøpskandidat, ikke K2-signal"});
+    lvFlagg.push({x: v.d * DAG, title: mobil ? "!" : v.type + " ⚠", text: "<b>" + v.type + "-brudd uten nok volum</b> (ikke kjøpssignal)<br>Volum " + gang(v.vr0) + " = " + pst0(v.vr0 / v.krav, 0) + " av kravet " + gang(v.krav) + "<br>Pivot " + kr(v.pivot) + " · stopp " + kr(v.stopp)});
+    if (v.vol_d != null) lvFlagg.push({x: v.vol_d * DAG, title: mobil ? "✓" : "✓ volum", text: "<b>" + v.type + ": volumet kom</b> " + Math.round(v.vol_d - v.d) + " dager etter bruddet<br>Volum " + gang(v.vol_vr) + " (krav " + gang(v.krav) + ")<br>Manuell kjøpskandidat, ikke K2-signal"});
   }
-  const flagg = {type: "flags", onSeries: "kurs", shape: "squarepin", lineWidth: 1, style: {color: "#fff", fontSize: mobil ? "9px" : "10px", fontWeight: "700"}, states: {inactive: {opacity: 1}}, showInNavigator: false, zIndex: 6, allowOverlapX: true};
+  const flagg = {type: "flags", onSeries: "kurs", shape: "squarepin", borderRadius: 4, lineWidth: 1, style: {color: "#fff", fontSize: mobil ? "9.5px" : "10.5px", fontWeight: "600"}, states: {inactive: {opacity: 1}}, showInNavigator: false, zIndex: 6, allowOverlapX: true};
   const nf2 = noterFor(f.t); DB.sistGraf = JSON.stringify(nf2);
   if (I.visNotat !== false && nf2.length) { const dm = new Set(f.d), nd = nf2.map(n => { let d = Math.round(new Date(n.dato + "T00:00:00Z").getTime() / DAG); if (f.kuttet && d > f.d[f.d.length - 1]) return null; for (let k = 0; k < 7 && !dm.has(d); k++) d--; return dm.has(d) ? {x: d * DAG, title: "✎", text: "<b>Notat " + esc(datoTekst(n.dato)) + "</b><br>" + esc(n.tekst.length > 220 ? n.tekst.slice(0, 220) + " …" : n.tekst).replace(/\n/g, "<br>")} : null; }).filter(Boolean).sort((a, b) => a.x - b.x);
     if (nd.length) serier.push({...flagg, name: "Notater", data: nd, shape: "circlepin", onKey: "high", y: -52, color: aks, fillColor: flate, style: {color: aks, fontSize: "11px", fontWeight: "700"}}); }
@@ -707,55 +1041,69 @@ async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
   if (kjop.length) serier.push({...flagg, name: "Kjøp", data: kjop.sort((a, b) => a.x - b.x), onKey: "low", y: 22});
   if (salg.length) serier.push({...flagg, name: "Salg", data: salg.sort((a, b) => a.x - b.x), onKey: "high", y: -34});
   if (lvFlagg.length) serier.push({...flagg, name: "Uten volum", data: lvFlagg.sort((a, b) => a.x - b.x), onKey: "high", y: -34, color: cLv, fillColor: flate, style: {color: cLv, fontSize: "10px", fontWeight: "700"}});
-  const nu = f.naa || {}, etikett = (tekst, c, opp_) => ({enabled: true, align: "right", verticalAlign: opp_ ? "bottom" : "top", y: opp_ ? -2 : 2, style: {color: c, textOutline: "none", fontWeight: "600"}, formatter() { return this.point.index === this.series.data.length - 1 ? tekst : null; }});
+  if (type === "line") serier.forEach(se => { if (se.type === "flags" && se.onSeries === "kurs") se.onKey = "y"; });   // arealgrafen har ikke high og low
+  const nu = f.naa || {}, etikett = (tekst, c, opp_, kort) => ({enabled: !mobil || kort !== "", align: "right", verticalAlign: opp_ ? "bottom" : "top", y: opp_ ? -2 : 2, style: {color: c, textOutline: "none", fontWeight: "600", fontSize: mobil ? "10px" : "11px"}, formatter() { return this.point.index === this.series.data.length - 1 ? (mobil ? kort : tekst) : null; }});
   if (I.visSetup) {
     if (nu.vcp && nu.vcp.setup && I.visVcp) {
       serier.push({type: "line", data: nu.vcp.punkter.map(p => [p[0] * DAG, p[1]]), color: cV, lineWidth: 2, ...stille, zIndex: 4});
-      serier.push({type: "line", data: [[nu.vcp.pivot_d * DAG, nu.vcp.pivot], [hoyre, nu.vcp.pivot]], color: cV, dashStyle: "Dash", lineWidth: 2, ...stille, zIndex: 4, dataLabels: etikett("VCP pivot " + kr(nu.vcp.pivot), cV, true)});
-      serier.push({type: "line", data: [[nu.vcp.pivot_d * DAG, nu.vcp.stopp], [hoyre, nu.vcp.stopp]], color: ned, dashStyle: "Dot", lineWidth: 1, ...stille, zIndex: 4, dataLabels: etikett("VCP stopp " + kr(nu.vcp.stopp), ned, false)});
+      serier.push({type: "line", data: [[nu.vcp.pivot_d * DAG, nu.vcp.pivot], [hoyre, nu.vcp.pivot]], color: cV, dashStyle: "Dash", lineWidth: 2, ...stille, zIndex: 4, dataLabels: etikett("VCP pivot " + kr(nu.vcp.pivot), cV, true, "VCP " + kr(nu.vcp.pivot))});
+      serier.push({type: "line", data: [[nu.vcp.pivot_d * DAG, nu.vcp.stopp], [hoyre, nu.vcp.stopp]], color: ned, dashStyle: "Dot", lineWidth: 1, ...stille, zIndex: 4, dataLabels: etikett("VCP stopp " + kr(nu.vcp.stopp), ned, false, "")});
     }
     if (nu.d40 && nu.d40.setup && I.vis40) {
-      serier.push({type: "line", data: [[nu.d40.fra_d * DAG, nu.d40.pivot], [hoyre, nu.d40.pivot]], color: c40, dashStyle: "Dash", lineWidth: 2, ...stille, zIndex: 4, dataLabels: etikett("40D motstand " + kr(nu.d40.pivot), c40, true)});
-      serier.push({type: "line", data: [[nu.d40.fra_d * DAG, nu.d40.stopp], [hoyre, nu.d40.stopp]], color: ned, dashStyle: "Dot", lineWidth: 1, ...stille, zIndex: 4, dataLabels: etikett("40D stopp " + kr(nu.d40.stopp), ned, false)});
+      serier.push({type: "line", data: [[nu.d40.fra_d * DAG, nu.d40.pivot], [hoyre, nu.d40.pivot]], color: c40, dashStyle: "Dash", lineWidth: 2, ...stille, zIndex: 4, dataLabels: etikett("40D motstand " + kr(nu.d40.pivot), c40, true, "40D " + kr(nu.d40.pivot))});
+      serier.push({type: "line", data: [[nu.d40.fra_d * DAG, nu.d40.stopp], [hoyre, nu.d40.stopp]], color: ned, dashStyle: "Dot", lineWidth: 1, ...stille, zIndex: 4, dataLabels: etikett("40D stopp " + kr(nu.d40.stopp), ned, false, "")});
     }
-    for (const v of nu.lv || []) if (visT(v.type) && I.visLv) serier.push({type: "line", data: [[v.d * DAG, v.pivot], [hoyre, v.pivot]], color: cLv, dashStyle: "Dash", lineWidth: 2, ...stille, zIndex: 4, dataLabels: etikett(v.type + " uten volum, dag " + v.dag + "/5 · pivot " + kr(v.pivot), cLv, true)});
+    for (const v of nu.lv || []) if (visT(v.type) && I.visLv) serier.push({type: "line", data: [[v.d * DAG, v.pivot], [hoyre, v.pivot]], color: cLv, dashStyle: "Dash", lineWidth: 2, ...stille, zIndex: 4, dataLabels: etikett(v.type + " uten volum, dag " + v.dag + "/5 · pivot " + kr(v.pivot), cLv, true, v.type + " " + v.dag + "/5")});
   }
   // Høyde: prisgrafen skal ikke krympe når det legges til paneler.
   const boks = $("#graf"), ekstra = paneler.filter(p => p !== "volum").length;
-  boks.style.height = full ? "calc(100vh - 150px)" : Math.round((mobil ? Math.max(340, Math.min(innerHeight - 250, 520)) : Math.max(440, Math.min(innerHeight * .68, 680))) + ekstra * (mobil ? 80 : 105)) + "px";
-  $("#aktive").innerHTML = aktive.map(([n2, c]) => '<span><i style="background:' + c + '"></i>' + esc(n2) + "</span>").join("");
+  const lavt = innerHeight < 500 && innerWidth > innerHeight, full2 = full || FULL;
+  boks.style.height = full2 ? Math.max(240, Math.round(innerHeight - boks.getBoundingClientRect().top - 46)) + "px"
+    : Math.round((lavt ? Math.max(240, innerHeight - 70) : mobil ? Math.max(320, Math.min(innerHeight * .56, 540)) : Math.max(440, Math.min(innerHeight * .66, 680))) + ekstra * (mobil ? 78 : 100)) + "px";
+  INFO = {f, aktive}; settInfo();
   let utsnitt = utsnittValg || null; if (!utsnitt && beholdUtsnitt && graf && grafT === f.t) { try { const e = graf.xAxis[0].getExtremes(); utsnitt = [e.min, e.max]; } catch (e) {} }
   if (graf) { try { graf.destroy(); } catch (e) {} }
   grafT = f.t; valgtTegning = null;
   const aFyll = Highcharts.color(aks).setOpacity(.12).get();
+  // Siste kurs som merkelapp på prisaksen, i dagens farge.
+  const kS = f.c[n - 1], sF = n > 1 && kS < f.c[n - 2] ? ned : opp;
+  yAkser[0].plotLines = (yAkser[0].plotLines || []).concat([{value: kS, color: Highcharts.color(sF).setOpacity(.7).get(), dashStyle: "ShortDot", width: 1, zIndex: 2,
+    label: {useHTML: true, text: '<span class="sistekurs" style="background:' + sF + '">' + kr(kS) + "</span>", align: "right", textAlign: "left", verticalAlign: "middle", x: 3, y: 0}}]);
+  const kryssEtikett = fmt => ({enabled: true, backgroundColor: blekk, borderRadius: 5, padding: 4, style: {color: flate, fontSize: "11px", fontWeight: "600"}, formatter: fmt});
+  yAkser[0].crosshair = {snap: false, color: Highcharts.color(dempet).setOpacity(.6).get(), dashStyle: "Dash", width: 1, label: kryssEtikett(v => kr(v))};
+  if (!utsnitt) { if (PERAKTIV == null) { PERAKTIV = +I.periode || 0; if (!PERIODER[PERAKTIV]) PERAKTIV = 2; } utsnitt = periodeUtsnitt(PERAKTIV, x); merkPeriode(); }
   graf = Highcharts.stockChart("graf", {
-    chart: {backgroundColor: "transparent", animation: false, spacing: [6, 2, 6, 2], style: {fontFamily: K("font")}, panning: {enabled: true, type: "x"}, zooming: {mouseWheel: {enabled: true}, pinchType: "x"}},
+    chart: {backgroundColor: "transparent", animation: false, spacing: [6, 0, 4, 0], marginRight: mobil ? 46 : 56, style: {fontFamily: K("font")}, panning: {enabled: true, type: "x"}, zooming: {mouseWheel: {enabled: true}, pinchType: "x"}},
     credits: {enabled: false}, legend: {enabled: false}, scrollbar: {enabled: false}, accessibility: {enabled: false},
     stockTools: {gui: {enabled: false}},
     navigation: {bindingsClassName: "verktoy",
-      annotationsOptions: {shapeOptions: {stroke: aks, strokeWidth: 2, fill: aFyll}, labelOptions: {style: {color: blekk, fontSize: "11px"}, backgroundColor: flate, borderColor: aks}},
+      annotationsOptions: {shapeOptions: {stroke: aks, strokeWidth: 2, fill: aFyll}, labelOptions: {style: {color: blekk, fontSize: "11px"}, backgroundColor: flate, borderColor: aks, borderRadius: 5}},
       bindings: {fibonacci: {annotationsOptions: {typeOptions: {lineColor: aks, lineColors: [aks, aks, aks, aks, aks, aks, aks], backgroundColors: ["transparent", "transparent", "transparent", "transparent", "transparent", "transparent"], labels: {style: {color: dempet}}}}},
         measureXY: {annotationsOptions: {typeOptions: {background: {fill: aFyll, stroke: aks, strokeWidth: 1}, crosshairX: {stroke: aks}, crosshairY: {stroke: aks}, label: {style: {color: blekk, fontSize: "11px"}}}}},
         parallelChannel: {annotationsOptions: {typeOptions: {background: {fill: aFyll}, line: {stroke: aks, strokeWidth: 2}}}}},
       events: {selectButton(e) { e.button.classList.add("aktiv"); }, deselectButton(e) { e.button.classList.remove("aktiv"); setTimeout(lagreTegninger, 50); },
         showPopup(e) { if (e.annotation) { valgtTegning = e.annotation; oppdaterTegnKnapper(); } }, closePopup() { valgtTegning = null; oppdaterTegnKnapper(); }}},
     annotations: TID && TID.ide ? JSON.parse(JSON.stringify(TID.ide.tegninger || [])) : hentTegninger(f.t),
-    plotOptions: {series: {animation: false}, candlestick: {pointPadding: .12, groupPadding: 0}},
-    rangeSelector: {selected: utsnitt ? undefined : I.periode, inputEnabled: false, dropdown: "never", buttons: [{type: "month", count: 3, text: "3 m"}, {type: "month", count: 6, text: "6 m"}, {type: "year", count: 1, text: "1 år"}, {type: "year", count: 3, text: "3 år"}, {type: "all", text: "Alt"}],
-      buttonTheme: {fill: "none", stroke: "none", r: 6, width: mobil ? 32 : 38, style: {color: dempet, fontWeight: "600"}, states: {hover: {fill: K("flate2"), style: {color: blekk}}, select: {fill: blekk, style: {color: flate}}}}},
-    navigator: {enabled: !mobil, height: 34, maskFill: aFyll, outlineColor: linje, handles: {backgroundColor: flate, borderColor: dempet}, series: {color: dempet, lineWidth: 1, fillOpacity: .08}, xAxis: {gridLineColor: linje, labels: {style: {color: dempet}}}},
-    xAxis: {...akse, ordinal: true, overscroll: 12 * DAG, plotLines: TID && TID.ide ? [{value: dagNr(TID.ide.dato) * DAG, color: aks, dashStyle: "Dash", width: 1.5, zIndex: 5, label: {text: "Idé", style: {color: aks, fontWeight: "700"}}}] : undefined, crosshair: {color: dempet, dashStyle: "Dot"}, min: utsnitt ? utsnitt[0] : undefined, max: utsnitt ? utsnitt[1] : undefined},
+    plotOptions: {series: {animation: false}, candlestick: {pointPadding: .16, groupPadding: 0}},
+    rangeSelector: {enabled: false},
+    navigator: {enabled: !mobil && !lavt, height: 32, margin: 14, maskFill: Highcharts.color(aks).setOpacity(.1).get(), outlineWidth: 0,
+      handles: {backgroundColor: flate, borderColor: K("linje2"), width: 9, height: 20, borderRadius: 4},
+      series: {type: "areaspline", color: dempet, lineWidth: 1, fillOpacity: .06}, xAxis: {gridLineWidth: 0, labels: {style: {color: dempet, fontSize: "10px", opacity: .8}}}},
+    xAxis: {...akse, lineWidth: 0, tickLength: 0, ordinal: true, overscroll: 12 * DAG,
+      plotLines: TID && TID.ide ? [{value: dagNr(TID.ide.dato) * DAG, color: aks, dashStyle: "Dash", width: 1.5, zIndex: 5, label: {text: "Idé", style: {color: aks, fontWeight: "700"}}}] : undefined,
+      crosshair: {color: Highcharts.color(dempet).setOpacity(.6).get(), dashStyle: "Dash", width: 1, label: kryssEtikett(v => Highcharts.dateFormat("%e. %b %Y", v))},
+      labels: {style: {color: dempet, fontSize: "11px"}, formatter: datoEtikett},
+      events: {afterSetExtremes(e) { if (PERAKTIV == null || grafT !== f.t) return; const u = periodeUtsnitt(PERAKTIV, x); if (Math.abs(e.min - u[0]) > 4 * DAG || Math.abs(e.max - u[1]) > 4 * DAG) { PERAKTIV = null; merkPeriode(); } }},
+      min: utsnitt[0], max: utsnitt[1]},
     yAxis: yAkser,
-    tooltip: {split: false, shared: true, useHTML: false, backgroundColor: Highcharts.color(flate).setOpacity(.88).get(), borderColor: linje, borderRadius: 8, borderWidth: 0, shadow: false, padding: 6, followTouchMove: false, style: {color: blekk, fontSize: mobil ? "11px" : "12px"},
-      positioner(w, h, p) { const hp = this.chart.hoverPoint; if (hp && hp.series && hp.series.type === "flags") return this.getPosition(w, h, p); return {x: this.chart.plotLeft + 2, y: this.chart.plotTop + 2}; },
+    tooltip: {split: false, shared: true, useHTML: false, backgroundColor: flate, borderColor: linje, borderRadius: 10, borderWidth: 0, padding: 10, followTouchMove: false,
+      shadow: {color: "rgba(0,0,0,.18)", offsetX: 0, offsetY: 3, opacity: .5, width: 10}, style: {color: blekk, fontSize: mobil ? "12px" : "12.5px"},
       formatter() {
         if (!this.points) return this.point.text;
-        const i = x.indexOf(this.x); if (i < 0) return false;
-        const vs = f.v.slice(Math.max(0, i - 50), i), snitt = vs.length >= 10 ? vs.reduce((a, b) => a + b, 0) / vs.length : null;
-        const ind = Object.entries(verdier).filter(([, a]) => a[i] != null).map(([k, a]) => k + " " + (k === "RSI" || k === "ATR" ? nf(1).format(a[i]) : kr(a[i]))).join("  ");
-        return "<b>" + Highcharts.dateFormat(mobil ? "%e. %b %Y" : "%a %e. %b %Y", this.x) + "</b>  Å " + kr(f.o[i]) + "  H " + kr(f.h[i]) + "  L " + kr(f.l[i]) + "  C <b>" + kr(f.c[i]) + "</b>" + (i ? '  <span style="color:' + (f.c[i] >= f.c[i - 1] ? opp : ned) + '">' + pst(f.c[i] / f.c[i - 1] - 1) + "</span>" : "") + "<br>Vol " + mill(f.v[i]) + (snitt ? " (" + gang(f.v[i] / snitt) + ")" : "") + (ind ? "  " + ind : "");
+        settInfo(x.indexOf(this.x)); return false;   // verdiene vises i infolinjen over grafen
       }},
     series: serier});
+  graf.container.addEventListener("mouseleave", () => settInfo());
   // Lagre tegninger etter at noe er tegnet eller flyttet.
   const etter = () => setTimeout(lagreTegninger, 350);
   graf.container.addEventListener("pointerup", etter); graf.container.addEventListener("touchend", etter);
@@ -785,21 +1133,30 @@ function tegnHandler(f) {
 
 /* ---------- innstillinger ---------- */
 function visInnst() {
-  const el = $("#v-innstillinger"), br = (k, n) => '<label class="bryter"><input type="checkbox" id="i-' + k + '" data-k="' + k + '"' + (I[k] ? " checked" : "") + ">" + n + "</label>";
-  const valg = (k, a) => '<div class="gruppe">' + a.map(([v, n]) => '<button class="valg" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (String(I[k]) === String(v)) + '">' + n + "</button>").join("") + "</div>";
-  el.innerHTML = '<div class="innst"><div class="kort"><h2>Utseende</h2><div class="felt"><div class="lbl">Tema<small>Automatisk følger Claude-appen</small></div><div class="tema">' +
-    [["auto", "Automatisk", "linear-gradient(135deg,#fff 50%,#141B26 50%)"], ["lyst", "Lyst", "#EEF1F4"], ["morkt", "Mørkt", "#141B26"], ["sunrise", "Sunrise", "linear-gradient(160deg,#FBEBDD,#F0A27A)"]].map(([v, n, bg]) => '<button data-k="tema" data-v="' + v + '" aria-pressed="' + (I.tema === v) + '"><i style="background:' + bg + '"></i>' + n + "</button>").join("") + "</div></div></div>" +
-    '<div class="kort"><h2>Chart</h2><div class="felt"><div class="lbl">Type</div>' + valg("type", [["candlestick", "Candlestick"], ["line", "Linje"]]) + "</div>" +
-    '<div class="felt"><div class="lbl">Periode ved åpning</div>' + valg("periode", [[0, "3 m"], [1, "6 m"], [2, "1 år"], [3, "3 år"], [4, "Alt"]]) + "</div>" +
-    '<div class="felt"><div class="lbl">Glidende snitt<small>SMA50 er salgslinjen i K2. Flere indikatorer velges i Chart.</small></div><div>' + br("sma50", "SMA50") + br("sma150", "SMA150") + br("sma200", "SMA200") + "</div></div>" +
-    '<div class="felt"><div class="lbl">Paneler og akse</div><div>' + br("volum", "Volum") + br("visTT", "Trend template-stripe") + br("log", "Logaritmisk prisakse") + "</div></div></div>" +
-    '<div class="kort"><h2>Signaler i chart</h2><div class="felt"><div class="lbl">Bruddtyper</div><div>' + br("vis40", "40D-base") + br("visVcp", "VCP") + "</div></div>" +
-    '<div class="felt"><div class="lbl">Vis<small>Tersklene er låst til regelsett K2</small></div><div>' + br("visHandler", "Handler med resultat") + br("visLv", "Brudd uten nok volum") + br("visSetup", "Setups som venter på brudd") + "</div></div></div>" +
-    '<div class="kort"><h2>Handelslogg</h2><div class="felt"><label class="lbl" for="i-kurtasje">Kurtasje per handel<small>Forhåndsutfylt når du loggfører kjøp og salg</small></label><div><input id="i-kurtasje" data-k="kurtasje" inputmode="decimal" autocomplete="off" style="width:90px;padding:6px 9px;border:1px solid var(--linje);border-radius:7px;background:var(--bg)" value="' + String(I.kurtasje == null ? 29 : I.kurtasje).replace(".", ",") + '"> kr</div></div></div>' +
-    '<div class="kort"><h2>Data</h2><p style="margin:0" class="dempet">Sluttkurser per ' + esc(dato(META.dato, true)) + ", hentet " + esc(META.kjort || "") + ". " + META.antall + " aksjer på Oslo Børs, Euronext Expand og Euronext Growth, " + META.handler_totalt + " K2-handler siden 2017. Kursene er splittjustert, ikke utbyttejustert, som i TradingView.</p><p style='margin:8px 0 0' class='dempet' id='synkstatus'></p></div></div>";
+  const el = $("#v-innstillinger"), sw = (k, n, s2) => lBryter("data-k", k, n, {s: s2}), seg = (k, n, a) => lSeg("data-k", k, n, a);
+  const temaer = [["auto", "Automatisk", "linear-gradient(135deg,#F2F2F7 50%,#1C1C1E 50%)"], ["lyst", "Lyst", "linear-gradient(#F2F2F7 0 34%,#fff 34%)"], ["morkt", "Mørkt", "linear-gradient(#000 0 34%,#1C1C1E 34%)"], ["sunrise", "Sunrise", "linear-gradient(160deg,#FAF0E6,#F0A27A)"]];
+  el.innerHTML = '<div class="innst">' +
+    lGruppe("Utseende", '<div class="tema">' + temaer.map(([v, n, bg]) => '<button data-k="tema" data-v="' + v + '" aria-pressed="' + (I.tema === v) + '"><i style="background:' + bg + '"></i>' + n + "</button>").join("") + "</div>", "Automatisk følger lyst eller mørkt utseende på enheten.") +
+    lGruppe("Chart", seg("type", "Graftype", [["candlestick", "Candlestick"], ["line", "Linje"]]) + seg("periode", "Periode", [[0, "3M"], [1, "6M"], [2, "1Å"], [3, "3Å"], [4, "Alt"]]) +
+      sw("sma50", "SMA50", "Salgslinjen i K2") + sw("sma150", "SMA150") + sw("sma200", "SMA200") + sw("volum", "Volum") + sw("visTT", "Trend template-stripe") + sw("log", "Logaritmisk prisakse"),
+      "Flere indikatorer og paneler slår du av og på med «Indikatorer» over chartet.") +
+    lGruppe("Signaler i chart", sw("vis40", "40D-base") + sw("visVcp", "VCP") + sw("visHandler", "Modellhandler med resultat") + sw("visLv", "Brudd uten nok volum") + sw("visSetup", "Setups som venter på brudd") + sw("visNotat", "Notater fra dagboka"), "Tersklene er låst til regelsett K2.") +
+    lGruppe("Handelslogg", '<label class="lrad" for="i-kurtasje"><span class="lt">Kurtasje per handel<small>Forhåndsutfylt når du loggfører kjøp og salg</small></span><input id="i-kurtasje" class="tall" data-k="kurtasje" inputmode="decimal" autocomplete="off" value="' + String(I.kurtasje == null ? 29 : I.kurtasje).replace(".", ",") + '"><span class="lv">kr</span></label>') +
+    lGruppe("Data", '<div class="lrad"><span class="lt">Sluttkurser</span><span class="lv">' + esc(dato(META.dato, true)) + "</span></div>" + (META.kjort ? '<div class="lrad"><span class="lt">Hentet</span><span class="lv">' + esc(META.kjort) + "</span></div>" : "") +
+      '<div class="lrad"><span class="lt">Aksjer</span><span class="lv">' + META.antall + '</span></div><div class="lrad"><span class="lt">K2-handler siden 2017</span><span class="lv">' + META.handler_totalt + "</span></div>",
+      'Oslo Børs, Euronext Expand og Euronext Growth. Kursene er splittjustert, ikke utbyttejustert, som i TradingView.<br><span id="synkstatus"></span>') + "</div>";
   visSynk();
   el.onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k; I[k] = k === "periode" ? +b.dataset.v : b.dataset.v; lagre(); settTema(); visInnst(); };
   el.onchange = e => { const k = e.target.dataset.k; if (!k) return; if (e.target.type === "checkbox") I[k] = e.target.checked; else { const v = tall(e.target.value); I[k] = v == null || v < 0 ? 29 : v; e.target.value = String(I[k]).replace(".", ","); } lagre(); };
+}
+/* «Mer» er siste fane på mobil, med det som ikke får plass i fanelinjen. */
+function visMer() {
+  const ikon = (bg, p) => '<span class="ikon" style="background:' + bg + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + p + "</svg></span>";
+  const nn = noter().length, ni = mineIdeer().length;
+  $("#v-mer").innerHTML = lGruppe("", '<a class="lrad med-ikon" href="#dagbok">' + ikon("#FF9500", '<path d="M6 4.5A1.5 1.5 0 0 1 7.5 3H18v15H7.5A1.5 1.5 0 0 0 6 19.5zM6 19.5A1.5 1.5 0 0 0 7.5 21H18v-3"/>') + '<span class="lt">Dagbok<small>' + (nn ? nn + (nn === 1 ? " notat" : " notater") : "Ingen notater ennå") + "</small></span></a>" +
+    '<a class="lrad med-ikon" href="#ideer">' + ikon("#F2B600", '<path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.8 10.6c.8.7 1.3 1.6 1.3 2.6V16h5v-.8c0-1 .5-1.9 1.3-2.6A6 6 0 0 0 12 3z"/>') + '<span class="lt">Ideer<small>' + (ni ? ni + (ni === 1 ? " idé" : " ideer") : "Ingen ideer ennå") + "</small></span></a>" +
+    '<a class="lrad med-ikon" href="#innstillinger">' + ikon("#8E8E93", '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>') + '<span class="lt">Innstillinger<small>Tema, chart og signaler</small></span></a>') +
+    lGruppe("Data", '<div class="lrad"><span class="lt">Sluttkurser</span><span class="lv">' + esc(dato(META.dato, true)) + '</span></div><div class="lrad"><span class="lt">Aksjer</span><span class="lv">' + META.antall + " · dekning " + Math.round(META.dekning * 100) + ' %</span></div><div class="lrad"><span class="lt">Regelsett</span><span class="lv">' + esc(META.regelsett) + "</span></div>");
 }
 
 /* ---------- synkronisering mellom enheter ----------
