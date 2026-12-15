@@ -139,12 +139,9 @@ def test_status_hver_dag_er_lik(kjoringer, seed):
         assert [(x["type"], x["i"], x["voldag"]) for x in naa["lv"]] == pb["lv"], f"dag {i}"
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "Kjent avvik: Pine krever 252 dager for 52-ukers høy/lav (ta.highest/lowest) og 50 dager "
-    "for volumsnittet, mens motoren bruker min_periods=200 og 10. Nylig børsnoterte aksjer kan "
-    "derfor få trend template 6/7 og signaler i motoren 200–251 dager etter notering, før Pine "
-    "gir dem. Fjern xfail når motor/indikatorer.py er rettet."))
 def test_oppvarming_er_lik_for_nye_aksjer():
+    """Nylig noterte aksjer: Pine krever 252 dager for 52-ukers høy/lav og 50 dager for
+    volumsnittet, så ingen signaler før det. Motoren må vente like lenge."""
     avvik = []
     for seed in range(40):
         d = lag_kurser(seed, n=420, nedtrend_forst=False)
