@@ -233,8 +233,23 @@ svg.spark{width:84px;height:24px;display:block}
 .hstat dt{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dempet)}.hstat dd{margin:0;font-size:17px;font-weight:600;font-stretch:88%}
 .htab tr.apen td{border-bottom-color:transparent;background:var(--flate2)}
 .htab tr.hutv > td{white-space:normal;padding:4px 8px 14px;background:var(--flate2)}.htab tr.hutv .hdetalj{background:var(--flate)}
+.tidslinje{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--linje);border-left:4px solid var(--aksent);border-radius:9px;padding:8px 12px;margin-bottom:8px}
+.tl-tekst{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:12.5px}.tl-tekst > b{font-size:14px}.tl-tekst span{color:var(--dempet)}
+.tl-knapper{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.tl-knapper select{padding:5px 6px;border:1px solid var(--linje);border-radius:7px;background:var(--flate)}
+.tl-knapper input[type=range]{width:150px;accent-color:var(--aksent)}
+.idepanel{border:1px solid var(--linje);border-radius:10px;padding:14px;margin-bottom:10px;background:var(--bg)}.idelagret{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ideliste{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.ideliste.liten{margin-top:0;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.idekort{background:var(--flate);border:1px solid var(--linje);border-radius:12px;overflow:hidden;box-shadow:var(--skygge);display:flex;flex-direction:column;min-width:0}
+.idekort > form{padding:14px}.ideliste.liten .idekort{box-shadow:none}
+.idebilde{position:relative;border:0;border-bottom:1px solid var(--linje);padding:0;background:var(--bg);display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden}
+.idebilde img{width:100%;height:100%;object-fit:cover;object-position:right top;display:block}
+.spillmerke{position:absolute;left:10px;bottom:10px;background:var(--blekk);color:var(--flate);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;opacity:.92}
+.idebilde:hover .spillmerke{background:var(--aksent);color:var(--aksent-blekk)}
+.idekropp{padding:12px 14px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}.idekropp h3{margin:0;font-size:15px;font-stretch:92%;overflow-wrap:anywhere}
+#v-ideer{max-width:1200px}
 .hmini{list-style:none;margin:0;padding:0;font-size:12.5px}.hmini li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--linje)}.hmini li:first-child{border-top:0}
-@media (max-width:720px){.hgitter.to{grid-template-columns:1fr}.nav a{padding:6px 3px;font-size:10px}}
+@media (max-width:720px){.hgitter.to{grid-template-columns:1fr}.nav{justify-content:flex-start;overflow-x:auto;scrollbar-width:none}.nav a{padding:6px 7px;font-size:10px;flex:1 0 auto}.tl-knapper input[type=range]{width:110px}}
 @media (max-width:1100px){.chartoppsett{grid-template-columns:1fr}.s4,.s5,.s6,.s7,.s8{grid-column:span 12}}
 @media (max-width:720px){
   .app{grid-template-columns:1fr;grid-template-rows:1fr auto}
@@ -259,6 +274,7 @@ svg.spark{width:84px;height:24px;display:block}
       <a href="#chart" data-v="chart"><svg viewBox="0 0 24 24"><path d="M7 4v16M7 8h-2v7h4V8zM17 3v18M17 6h-2v9h4V6z"/></svg>Chart</a>
       <a href="#dagbok" data-v="dagbok"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4a1 1 0 0 1 1-1zM9 8h6M9 12h6M5 17h14"/></svg>Dagbok</a>
       <a href="#logg" data-v="logg"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M17 16l2 2 3-4"/></svg>Handler</a>
+      <a href="#ideer" data-v="ideer"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Ideer</a>
       <a href="#innstillinger" data-v="innstillinger"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Innstillinger</a>
     </nav>
     <div class="fot" id="fot"></div>
@@ -278,6 +294,7 @@ svg.spark{width:84px;height:24px;display:block}
       <section class="visning" id="v-chart"></section>
       <section class="visning" id="v-dagbok"></section>
       <section class="visning" id="v-logg"></section>
+      <section class="visning" id="v-ideer"></section>
       <section class="visning" id="v-innstillinger"></section>
     </main>
   </div>
@@ -336,7 +353,7 @@ async function start() {
 }
 
 /* ---------- ruting ---------- */
-const TITLER = {dashbord: "Dashbord", screener: "Screener", chart: "Chart", dagbok: "Dagbok", logg: "Handelslogg", innstillinger: "Innstillinger"};
+const TITLER = {dashbord: "Dashbord", screener: "Screener", chart: "Chart", dagbok: "Dagbok", logg: "Handelslogg", ideer: "Ideer", innstillinger: "Innstillinger"};
 function rute() {
   let h = (location.hash || "#dashbord").slice(1), v = h.split("-")[0];
   if (v === "chart" && h.length > 6) { const t = h.slice(6).toUpperCase(); if (PER.has(t)) valgt = t; }
@@ -345,11 +362,12 @@ function rute() {
   document.querySelectorAll(".nav a").forEach(a => a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   $("#tittel").textContent = TITLER[v];
   if (!META) return;
-  ({dashbord: visDashbord, screener: visScreener, chart: visChart, dagbok: visDagbok, logg: visLogg, innstillinger: visInnst})[v]();
+  if (v !== "chart") stoppTid();
+  ({dashbord: visDashbord, screener: visScreener, chart: visChart, dagbok: visDagbok, logg: visLogg, ideer: visIdeer, innstillinger: visInnst})[v]();
   lagre();
 }
 addEventListener("hashchange", rute);
-const aapne = t => { valgt = t; location.hash = "chart-" + t; };
+const aapne = t => { stoppTid(); TID = null; valgt = t; location.hash = "chart-" + t; };
 document.addEventListener("click", e => { const tr = e.target.closest("[data-t]"); if (tr) aapne(tr.dataset.t); });
 
 /* ---------- små byggeklosser ---------- */
@@ -383,7 +401,7 @@ function visDashbord() {
   $("#v-dashbord").innerHTML = '<div class="rutenett">' +
     '<div class="kort s12"><div class="marked"><div class="indeks"><h2>Oslo Børs hovedindeks</h2>' + (ix ? '<span class="tall">' + nf(2).format(ix.close) + '</span><span class="' + fortegn(ix.endring) + '">' + pst(ix.endring, 2) + '</span> <span class="dempet">' + (ix.over_sma50 ? "over" : "under") + " SMA50 · " + (ix.over_sma200 ? "over" : "under") + ' SMA200</span><div id="indeksgraf"></div>' : '<span class="dempet">Indeksen mangler i dagens kursdata.</span>') + '</div>' +
       '<div class="bredde"><h2 style="margin:0">Markedsbredde, ' + m.likvide + " likvide aksjer</h2>" + maaler("Trend template 7/7", m.tt7, m.likvide) + maaler("Trend template minst 6/7", m.tt6, m.likvide) + maaler("Over SMA50", m.over_sma50, m.likvide) + maaler("Over SMA200", m.over_sma200, m.likvide) + maaler("Opp / ned siste dag", m.opp, m.likvide, m.ned) + "</div></div></div>" +
-    '<div class="kort s12" id="dash-logg"></div><div class="kort s12" id="dash-dagbok"></div>' +
+    '<div class="kort s12" id="dash-logg"></div><div class="kort s12" id="dash-dagbok"></div><div class="kort s12" id="dash-ideer" hidden></div>' +
     '<div class="kort s7"><h2>Ferske brudd, kjøpssignal</h2>' + tabell([["Aksje"], ["Type"], ["Bruddag"], ["Pivot", "h"], ["Kjøp maks", "h"], ["Stopp", "h"], ["Close", "h"]],
       ferske.map(({r, typ, w}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(typ) + "</td><td>" + dato(w.brudd_d) + '</td><td class="h">' + kr(w.pivot) + '</td><td class="h">' + kr(w.pivot * 1.03) + '</td><td class="h">' + kr(Math.max(w.stopp, r.close * .93)) + '</td><td class="h">' + kr(r.close) + "</td></tr>"), "Ingen ferske brudd siste fem handelsdager.") + "</div>" +
     '<div class="kort s5"><h2>Brudd uten nok volum, følges 5 dager</h2>' + tabell([["Aksje"], ["Type"], ["Dag"], ["Pivot", "h"], ["Volum", "h"]],
@@ -395,7 +413,7 @@ function visDashbord() {
       (solgt.length ? '<h2 style="margin-top:16px">Solgt siste handelsdag</h2>' + tabell([["Aksje"], ["Type"], ["Årsak"], ["Resultat", "h"], ["R", "h"]],
         solgt.map(({r, x}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(x.type) + "</td><td>" + esc(x.grunn) + '</td><td class="h ' + fortegn(x.pct) + '">' + pst(x.pct) + '</td><td class="h">' + nf(2).format(x.R) + "</td></tr>"), "") : "") + "</div>" +
     '<div class="kort s6"><h2>Sterkest siste dag</h2>' + bevegelser(lik.slice(0, 6)) + '</div><div class="kort s6"><h2>Svakest siste dag</h2>' + bevegelser(lik.slice(-6).reverse()) + "</div></div>";
-  tegnIndeks(); visNotater($("#dash-dagbok"), {maks: 4}); tegnDashLogg($("#dash-logg"));
+  tegnIndeks(); visNotater($("#dash-dagbok"), {maks: 4}); tegnDashLogg($("#dash-logg")); tegnDashIdeer($("#dash-ideer"));
 }
 const bevegelser = a => tabell([["Aksje"], ["Navn"], ["Close", "h"], ["Dag", "h"], ["Volum", "h"], ["TT"]], a.map(r => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + '</span></td><td class="dempet">' + esc(r.navn) + '</td><td class="h">' + kr(r.close) + '</td><td class="h ' + fortegn(r.endring) + '">' + pst(r.endring) + '</td><td class="h">' + gang(r.rvol) + "</td><td>" + ttPrikker(r) + "</td></tr>"), "");
 function tegnIndeks() {
@@ -534,7 +552,7 @@ const TEGNEVERKTOY = [
   ["fibonacci", "Fibonacci-nivåer", '<path d="M3 5h18M3 10h18M3 14h18M3 19h18"/>'],
   ["measure-xy", "Mål avstand og endring", '<path d="M4 20V4M4 20h16M8 20v-3M12 20v-5M16 20v-3M4 16h3M4 12h5M4 8h3"/>']];
 const tegnNokkel = t => "brudd.tegn." + t;
-function lagreTegninger() { if (!graf || !grafT) return; try { const a = (graf.options.annotations && graf.options.annotations.length === graf.annotations.length ? graf.options.annotations : graf.annotations.map(x => x.userOptions)); const s = JSON.stringify(a), k = tegnNokkel(grafT); if (s !== (localStorage.getItem(k) || "[]")) { localStorage.setItem(k, s); endret("tegn." + grafT); } } catch (e) {} oppdaterTegnKnapper(); }
+function lagreTegninger() { if (!graf || !grafT) return; if (TID && TID.ide) { oppdaterTegnKnapper(); return; } try { const a = (graf.options.annotations && graf.options.annotations.length === graf.annotations.length ? graf.options.annotations : graf.annotations.map(x => x.userOptions)); const s = JSON.stringify(a), k = tegnNokkel(grafT); if (s !== (localStorage.getItem(k) || "[]")) { localStorage.setItem(k, s); endret("tegn." + grafT); } } catch (e) {} oppdaterTegnKnapper(); }
 function hentTegninger(t) { try { const a = JSON.parse(localStorage.getItem(tegnNokkel(t)) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function oppdaterTegnKnapper() { const a = $("#slett-valgt"), b = $("#slett-alle"); if (a) a.disabled = !valgtTegning; if (b) b.disabled = !graf || !graf.annotations.length; }
 
@@ -550,8 +568,9 @@ async function visChart() {
       '<button class="vk tekst" id="log-knapp" title="Logaritmisk prisakse" aria-pressed="' + !!I.log + '">log</button><span class="skille"></span>' +
       TEGNEVERKTOY.map(([k, n, p]) => '<button class="vk highcharts-' + k + '" title="' + n + '" aria-label="' + n + '">' + ik + p + "</svg></button>").join("") +
       '<button class="vk" id="slett-valgt" title="Slett valgt tegning" aria-label="Slett valgt tegning" disabled>' + ik + '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button><button class="vk tekst" id="slett-alle" title="Slett alle tegninger i denne aksjen" disabled>Tøm</button>' +
+      '<span class="skille"></span><button class="vk bred" id="ide-knapp" title="Lagre chartet som en idé">' + ik + '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Lagre idé</button><button class="vk bred" id="dato-knapp" title="Vis chartet slik det var en tidligere dato">' + ik + '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Vis per dato</button>' +
       '<span class="skille"></span><button class="vk" id="fullskjerm" title="Fullskjerm" aria-label="Fullskjerm">' + ik + '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>' +
-    '<div class="aktive" id="aktive"></div><div id="graf"><div class="melding">Laster ' + esc(valgt) + ' …</div></div><div class="tegn"><span><i style="background:var(--c40)"></i>40D-brudd</span><span><i style="background:var(--vcp)"></i>VCP-brudd</span><span><i style="background:var(--lv)"></i>Brudd uten nok volum</span><span><i style="background:var(--opp)"></i>Solgt med gevinst</span><span><i style="background:var(--ned)"></i>Solgt med tap / stopp</span></div></div><div class="side" id="side"></div></div><div class="kort" style="margin-top:16px" id="handler"></div>';
+    '<div class="tidslinje" id="tidslinje" hidden></div><div class="idepanel" id="idepanel" hidden></div><div class="aktive" id="aktive"></div><div id="graf"><div class="melding">Laster ' + esc(valgt) + ' …</div></div><div class="tegn"><span><i style="background:var(--c40)"></i>40D-brudd</span><span><i style="background:var(--vcp)"></i>VCP-brudd</span><span><i style="background:var(--lv)"></i>Brudd uten nok volum</span><span><i style="background:var(--opp)"></i>Solgt med gevinst</span><span><i style="background:var(--ned)"></i>Solgt med tap / stopp</span></div></div><div class="side" id="side"></div></div><div class="kort" style="margin-top:16px" id="handler"></div>';
   $("#forrige").onclick = () => bla(-1); $("#neste").onclick = () => bla(1);
   const tegnPaaNytt = () => { if (grafFil) tegnGraf(grafFil, true); };
   $("#ind-knapp").onclick = e => { const p = $("#indpanel"), v = $("#verktoy"); p.style.top = (v.offsetTop + v.offsetHeight) + "px"; p.hidden = !p.hidden; e.currentTarget.setAttribute("aria-expanded", !p.hidden); };
@@ -562,11 +581,26 @@ async function visChart() {
     else if (b.id === "log-knapp") { I.log = !I.log; lagre(); b.setAttribute("aria-pressed", I.log); tegnPaaNytt(); }
     else if (b.id === "slett-valgt" && valgtTegning && graf) { try { graf.removeAnnotation(valgtTegning); } catch (x) {} valgtTegning = null; lagreTegninger(); }
     else if (b.id === "slett-alle" && graf) { graf.annotations.slice().forEach(a => { try { graf.removeAnnotation(a); } catch (x) {} }); valgtTegning = null; lagreTegninger(); }
+    else if (b.id === "ide-knapp" && grafFil) { const p = $("#idepanel"); if (TID && TID.ide) { p.hidden = false; p.innerHTML = '<div class="idelagret">Avslutt avspillingen før du lagrer en ny idé. <button class="lenke" data-idelukk>Lukk</button></div>'; } else { p.hidden = false; p.innerHTML = ideSkjemaHtml(null); p.querySelector("[name=tittel]").focus(); } }
+    else if (b.id === "dato-knapp" && fullFil) { const p = $("#idepanel"), f0 = fullFil; p.hidden = false; p.innerHTML = '<form class="hskjema" data-perdato><h2>Vis chartet per dato</h2><div class="nrad"><input name="dato" type="date" aria-label="Dato" required min="' + dagTilDato(f0.d[Math.min(30, f0.d.length - 1)]) + '" max="' + dagTilDato(f0.d[f0.d.length - 1]) + '" value="' + dagTilDato(TID ? TID.dag : f0.d[Math.max(0, f0.d.length - 64)]) + '"><button class="valg prim" type="submit">Vis</button><button class="valg" type="button" data-idelukk>Avbryt</button></div><p class="dempet" style="margin:0;font-size:12.5px">Chartet kuttes ved datoen, så du ser det som den dagen. Bruk dette for å lage en tilbakedatert idé.</p></form>'; }
     else if (b.id === "fullskjerm") { const k = $("#chartkort"); try { (document.fullscreenElement ? document.exitFullscreen() : k.requestFullscreen()).catch(() => {}); } catch (x) {} }
   });
+  $("#tidslinje").addEventListener("click", tidKlikk);
+  $("#tidslinje").addEventListener("change", e => { if (!TID) return; if (e.target.matches("[data-tlfart]")) { TID.fart = +e.target.value; if (TID.timer) { stoppTid(); $("#tidslinje [data-tl=spill]").click(); } } else if (e.target.matches("[data-tlpos]")) { stoppTid(); tidTil(+e.target.value); } });
+  $("#idepanel").addEventListener("click", e => { if (e.target.closest("[data-idelukk]")) { $("#idepanel").hidden = true; $("#idepanel").innerHTML = ""; } });
+  $("#idepanel").addEventListener("submit", e => { e.preventDefault(); const f2 = e.target; if (f2.hasAttribute("data-perdato")) { const d = String(new FormData(f2).get("dato")); if (erDato(d)) { stoppTid(); TID = {dag: dagNr(d), fart: 350, timer: null, k0: 0}; visChart(); } } else if (f2.hasAttribute("data-ide")) lagreIdeFraChart(f2); });
   let f; try { f = await hentFil(valgt); } catch (e) { $("#graf").innerHTML = '<div class="melding">' + esc(e.message) + "</div>"; return; }
   if (f.t !== valgt) return;
   if (I.rsl && !f.osebx) { try { osebxP = osebxP || hentFil("OSEBX"); f.osebx = await osebxP; } catch (e) {} }
+  fullFil = f; if (TID && TID.ide && TID.ide.ticker !== f.t) TID = null;
+  if (TID) {
+    // Avspilling eller «vis per dato»: chartet kuttes, og sidepanelet viser ideen i stedet for dagens status.
+    let k = f.d.length - 1; while (k > 0 && f.d[k] > TID.dag) k--; if (TID.ide) TID.k0 = k;
+    const x = TID.ide; $("#handler").hidden = true;
+    $("#side").innerHTML = x ? '<div class="kort"><h2>Idé ' + esc(kortDato(x.dato)) + "</h2><h3 style=\"margin:0 0 8px;font-size:16px\">" + esc(x.tittel) + "</h3>" + (x.tekst ? '<div class="ntekst">' + esc(x.tekst) + "</div>" : "") + '<table class="status" style="margin-top:12px"><tbody><tr><td>Kurs da</td><td>' + kr(x.kurs) + "</td></tr>" + (x.maal ? "<tr><td>Mål</td><td>" + kr(x.maal) + " (" + pst(x.maal / x.kurs - 1) + ")</td></tr>" : "") + (x.stopp ? "<tr><td>Stopp</td><td>" + kr(x.stopp) + " (" + pst(x.stopp / x.kurs - 1) + ")</td></tr>" : "") + "</tbody></table>" + (x.tagger.length ? '<div class="nhode" style="margin-top:10px">' + x.tagger.map(t => '<span class="tagg">#' + esc(t) + "</span>").join("") + "</div>" : "") + "</div>"
+      : '<div class="kort"><div class="tom">Status, notater og handler vises bare for i dag. Trykk «Tilbake til i dag» over chartet for å se dem.</div></div>';
+    tidTil(k, false); return;
+  }
   grafFil = f; tegnGraf(f); tegnSide(f, r); tegnHandler(f);
   const nk = document.createElement("div"); nk.className = "kort"; $("#side").appendChild(nk); visNotater(nk, {ticker: valgt, maks: 5});
   const hk = document.createElement("div"); hk.className = "kort"; hk.id = "chart-logg"; hk.dataset.ticker = valgt; $("#side").insertBefore(hk, nk); tegnChartLogg(hk);
@@ -577,7 +611,7 @@ document.addEventListener("click", e => { const p = $("#indpanel"); if (p && !p.
 addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setTimeout(() => { if (grafFil && $("#v-chart").classList.contains("paa") && !document.fullscreenElement) tegnGraf(grafFil, true); }, 250); });
 document.addEventListener("fullscreenchange", () => { if (grafFil && $("#v-chart").classList.contains("paa")) tegnGraf(grafFil, true); });
 
-async function tegnGraf(f, beholdUtsnitt) {
+async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
   if (!window.Highcharts) { $("#graf").innerHTML = '<div class="melding">Kunne ikke laste grafbiblioteket.</div>'; return; }
   if (I.rsl && !f.osebx) { try { osebxP = osebxP || hentFil("OSEBX"); f.osebx = await osebxP; } catch (e) {} if (f !== grafFil) return; }
   const K = n => css("--" + n), x = f.d.map(d => d * DAG), n = x.length, sist = x[n - 1], hoyre = sist + 12 * DAG;
@@ -603,6 +637,7 @@ async function tegnGraf(f, beholdUtsnitt) {
   const visTT = I.visTT && f.handler, ttH = visTT ? 2.5 : 0, pH = mobil ? 15 : 14, sumP = paneler.length * (pH + 1.5), prisH = 100 - sumP - ttH - 1;
   const yAkser = [], akse = {gridLineColor: linje, lineColor: linje, tickColor: linje, labels: {style: {color: dempet}}};
   yAkser.push({...akse, type: I.log ? "logarithmic" : "linear", height: prisH + "%", crosshair: {color: dempet, dashStyle: "Dot"}, labels: {align: "left", x: 6, style: {color: dempet}}, startOnTick: false, endOnTick: false, resize: {enabled: false}});
+  if (TID && TID.ide) yAkser[0].plotLines = [[TID.ide.maal, opp, "Mål "], [TID.ide.stopp, ned, "Stopp "]].filter(z => z[0] > 0).map(z => ({value: z[0], color: z[1], dashStyle: "Dash", width: 1.5, zIndex: 5, label: {text: z[2] + kr(z[0]), align: "right", x: -6, style: {color: z[1], fontWeight: "700"}}}));
   const yI = {}; let topp = prisH + 1.5;
   for (const p of paneler) {
     yI[p] = yAkser.length;
@@ -659,13 +694,13 @@ async function tegnGraf(f, beholdUtsnitt) {
   }
   const flagg = {type: "flags", onSeries: "kurs", shape: "squarepin", lineWidth: 1, style: {color: "#fff", fontSize: mobil ? "9px" : "10px", fontWeight: "700"}, states: {inactive: {opacity: 1}}, showInNavigator: false, zIndex: 6, allowOverlapX: true};
   const nf2 = noterFor(f.t); DB.sistGraf = JSON.stringify(nf2);
-  if (I.visNotat !== false && nf2.length) { const dm = new Set(f.d), nd = nf2.map(n => { let d = Math.round(new Date(n.dato + "T00:00:00Z").getTime() / DAG); for (let k = 0; k < 7 && !dm.has(d); k++) d--; return dm.has(d) ? {x: d * DAG, title: "✎", text: "<b>Notat " + esc(datoTekst(n.dato)) + "</b><br>" + esc(n.tekst.length > 220 ? n.tekst.slice(0, 220) + " …" : n.tekst).replace(/\n/g, "<br>")} : null; }).filter(Boolean).sort((a, b) => a.x - b.x);
+  if (I.visNotat !== false && nf2.length) { const dm = new Set(f.d), nd = nf2.map(n => { let d = Math.round(new Date(n.dato + "T00:00:00Z").getTime() / DAG); if (f.kuttet && d > f.d[f.d.length - 1]) return null; for (let k = 0; k < 7 && !dm.has(d); k++) d--; return dm.has(d) ? {x: d * DAG, title: "✎", text: "<b>Notat " + esc(datoTekst(n.dato)) + "</b><br>" + esc(n.tekst.length > 220 ? n.tekst.slice(0, 220) + " …" : n.tekst).replace(/\n/g, "<br>")} : null; }).filter(Boolean).sort((a, b) => a.x - b.x);
     if (nd.length) serier.push({...flagg, name: "Notater", data: nd, shape: "circlepin", onKey: "high", y: -52, color: aks, fillColor: flate, style: {color: aks, fontSize: "11px", fontWeight: "700"}}); }
   const mh = mineHandler().filter(h => h.ticker === f.t); LG.sistGraf = JSON.stringify(mh);
-  if (mh.length) { const dm = new Set(f.d), tilDag = d => { let x = Math.round(new Date(d + "T00:00:00Z").getTime() / DAG); for (let k = 0; k < 7 && !dm.has(x); k++) x--; return dm.has(x) ? x * DAG : null; }, mk = [], ms = [];
+  if (mh.length) { const dm = new Set(f.d), tilDag = d => { let x = Math.round(new Date(d + "T00:00:00Z").getTime() / DAG); if (f.kuttet && x > f.d[f.d.length - 1]) return null; for (let k = 0; k < 7 && !dm.has(x); k++) x--; return dm.has(x) ? x * DAG : null; }, mk = [], ms = [];
     mh.forEach(h => { const b = beregn(h), xk = tilDag(h.dato); if (xk) mk.push({x: xk, title: "Kjøp", text: "<b>Mitt kjøp " + esc(kortDato(h.dato)) + "</b><br>" + nf(0).format(h.antall) + " à " + kr(h.kurs) + " (" + esc(h.setup) + ")" + (h.stopp ? "<br>Stopp " + kr(h.stopp) : "") + "<br>Resultat " + kroner(b.resultat, true) + " · " + pst(b.pct) + " · " + rTekst(b.R)});
       h.salg.forEach(sl => { const xs = tilDag(sl.dato); if (xs) ms.push({x: xs, title: "Salg", text: "<b>Mitt salg " + esc(kortDato(sl.dato)) + "</b><br>" + nf(0).format(sl.antall) + " à " + kr(sl.kurs) + " (" + pst(sl.kurs / h.kurs - 1) + " fra kjøp)"}); });
-      if (!b.lukket && I.visHandler) { serier.push({type: "line", data: [[xk || sist, h.kurs], [hoyre, h.kurs]], color: blekk, lineWidth: 1.5, ...stille, zIndex: 4}); if (h.stopp) serier.push({type: "line", data: [[xk || sist, h.stopp], [hoyre, h.stopp]], color: ned, dashStyle: "ShortDash", lineWidth: 1.5, ...stille, zIndex: 4}); } });
+      if (!b.lukket && I.visHandler && (xk || !f.kuttet)) { serier.push({type: "line", data: [[xk || sist, h.kurs], [hoyre, h.kurs]], color: blekk, lineWidth: 1.5, ...stille, zIndex: 4}); if (h.stopp) serier.push({type: "line", data: [[xk || sist, h.stopp], [hoyre, h.stopp]], color: ned, dashStyle: "ShortDash", lineWidth: 1.5, ...stille, zIndex: 4}); } });
     const mf = {...flagg, shape: "flag", color: blekk, fillColor: blekk, style: {color: flate, fontSize: "10px", fontWeight: "700"}};
     if (mk.length) serier.push({...mf, name: "Mine kjøp", data: mk.sort((a, b) => a.x - b.x), onKey: "low", y: 44});
     if (ms.length) serier.push({...mf, name: "Mine salg", data: ms.sort((a, b) => a.x - b.x), onKey: "high", y: -70}); }
@@ -689,7 +724,7 @@ async function tegnGraf(f, beholdUtsnitt) {
   const boks = $("#graf"), ekstra = paneler.filter(p => p !== "volum").length;
   boks.style.height = full ? "calc(100vh - 150px)" : Math.round((mobil ? Math.max(340, Math.min(innerHeight - 250, 520)) : Math.max(440, Math.min(innerHeight * .68, 680))) + ekstra * (mobil ? 80 : 105)) + "px";
   $("#aktive").innerHTML = aktive.map(([n2, c]) => '<span><i style="background:' + c + '"></i>' + esc(n2) + "</span>").join("");
-  let utsnitt = null; if (beholdUtsnitt && graf && grafT === f.t) { try { const e = graf.xAxis[0].getExtremes(); utsnitt = [e.min, e.max]; } catch (e) {} }
+  let utsnitt = utsnittValg || null; if (!utsnitt && beholdUtsnitt && graf && grafT === f.t) { try { const e = graf.xAxis[0].getExtremes(); utsnitt = [e.min, e.max]; } catch (e) {} }
   if (graf) { try { graf.destroy(); } catch (e) {} }
   grafT = f.t; valgtTegning = null;
   const aFyll = Highcharts.color(aks).setOpacity(.12).get();
@@ -704,12 +739,12 @@ async function tegnGraf(f, beholdUtsnitt) {
         parallelChannel: {annotationsOptions: {typeOptions: {background: {fill: aFyll}, line: {stroke: aks, strokeWidth: 2}}}}},
       events: {selectButton(e) { e.button.classList.add("aktiv"); }, deselectButton(e) { e.button.classList.remove("aktiv"); setTimeout(lagreTegninger, 50); },
         showPopup(e) { if (e.annotation) { valgtTegning = e.annotation; oppdaterTegnKnapper(); } }, closePopup() { valgtTegning = null; oppdaterTegnKnapper(); }}},
-    annotations: hentTegninger(f.t),
+    annotations: TID && TID.ide ? JSON.parse(JSON.stringify(TID.ide.tegninger || [])) : hentTegninger(f.t),
     plotOptions: {series: {animation: false}, candlestick: {pointPadding: .12, groupPadding: 0}},
     rangeSelector: {selected: utsnitt ? undefined : I.periode, inputEnabled: false, dropdown: "never", buttons: [{type: "month", count: 3, text: "3 m"}, {type: "month", count: 6, text: "6 m"}, {type: "year", count: 1, text: "1 år"}, {type: "year", count: 3, text: "3 år"}, {type: "all", text: "Alt"}],
       buttonTheme: {fill: "none", stroke: "none", r: 6, width: mobil ? 32 : 38, style: {color: dempet, fontWeight: "600"}, states: {hover: {fill: K("flate2"), style: {color: blekk}}, select: {fill: blekk, style: {color: flate}}}}},
     navigator: {enabled: !mobil, height: 34, maskFill: aFyll, outlineColor: linje, handles: {backgroundColor: flate, borderColor: dempet}, series: {color: dempet, lineWidth: 1, fillOpacity: .08}, xAxis: {gridLineColor: linje, labels: {style: {color: dempet}}}},
-    xAxis: {...akse, ordinal: true, overscroll: 12 * DAG, crosshair: {color: dempet, dashStyle: "Dot"}, min: utsnitt ? utsnitt[0] : undefined, max: utsnitt ? utsnitt[1] : undefined},
+    xAxis: {...akse, ordinal: true, overscroll: 12 * DAG, plotLines: TID && TID.ide ? [{value: dagNr(TID.ide.dato) * DAG, color: aks, dashStyle: "Dash", width: 1.5, zIndex: 5, label: {text: "Idé", style: {color: aks, fontWeight: "700"}}}] : undefined, crosshair: {color: dempet, dashStyle: "Dot"}, min: utsnitt ? utsnitt[0] : undefined, max: utsnitt ? utsnitt[1] : undefined},
     yAxis: yAkser,
     tooltip: {split: false, shared: true, useHTML: false, backgroundColor: Highcharts.color(flate).setOpacity(.88).get(), borderColor: linje, borderRadius: 8, borderWidth: 0, shadow: false, padding: 6, followTouchMove: false, style: {color: blekk, fontSize: mobil ? "11px" : "12px"},
       positioner(w, h, p) { const hp = this.chart.hoverPoint; if (hp && hp.series && hp.series.type === "flags") return this.getPosition(w, h, p); return {x: this.chart.plotLeft + 2, y: this.chart.plotTop + 2}; },
@@ -842,7 +877,7 @@ async function synk() {
   try {
     const [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
     const id = db && user ? await user.id() : null; if (!id) return;
-    SY.kol = db.collection("data/users/" + id); visSynk("kobler"); dagbokKoble(db, id); HL.koble(db, id);
+    SY.kol = db.collection("data/users/" + id); visSynk("kobler"); dagbokKoble(db, id); HL.koble(db, id); IL.koble(db, id);
     SY.vakt = setTimeout(() => { if (!SY.klar) visSynk("treg"); }, 10000);
     SY.kol.onSnapshot(motta, () => { clearTimeout(SY.vakt); visSynk("feil"); });
   } catch (e) { visSynk("lokal"); }
@@ -1131,6 +1166,122 @@ function tegnChartLogg(el) {
   el.innerHTML = "<h2>Mine handler i " + esc(t) + '</h2><ul class="hmini">' + (a.map(h => { const b = beregn(h); return "<li><span>" + kortDato(h.dato) + " · " + nf(0).format(h.antall) + " à " + kr(h.kurs) + (b.lukket ? " → " + kr(b.snittSalg) : " · åpen") + '</span><b class="' + fortegn(b.resultat) + '">' + pst(b.pct) + " · " + rTekst(b.R) + "</b></li>"; }).join("") || '<li class="tom">Ingen egne handler i denne aksjen.</li>') + '</ul><button class="valg" data-chartkjop style="margin-top:10px">Loggfør kjøp i ' + esc(t) + "</button>";
   el.onclick = e => { if (e.target.closest("[data-chartkjop]")) { LG.skjema = "ny"; LG.forhand = {ticker: t}; LG.fokus = true; location.hash = "logg"; } };
 }
+
+/* ---------- ideer og avspilling ----------
+   En idé lagrer chartet slik det så ut på idédatoen: aksje, dato, utsnitt, tegninger, tekst og et lite bilde.
+   Avspilling viser chartet avkortet til idédatoen og legger på én dag om gangen. Samme lagring som
+   dagbok og handelslogg: data/users/<id>/ideer/liste, ett dokument per idé, med kopi i nettleseren.
+   TID styrer chartet når det ikke viser i dag: {dag} alene er «vis per dato», med {ide} er det avspilling. */
+let TID = null, fullFil = null;
+function rensIde(x) {
+  const t = v => { const n = tall(v); return n == null ? 0 : n; }, u = Array.isArray(x.utsnitt) && x.utsnitt.length === 2 ? [+x.utsnitt[0] || 0, +x.utsnitt[1] || 0] : null;
+  return {id: x.id, tittel: String(x.tittel || "").slice(0, 200), tekst: String(x.tekst || "").slice(0, 20000), ticker: String(x.ticker || "").toUpperCase().slice(0, 12), dato: erDato(x.dato) ? x.dato : iDag(), kurs: t(x.kurs), maal: t(x.maal), stopp: t(x.stopp),
+    tagger: (Array.isArray(x.tagger) ? x.tagger : []).map(y => String(y).slice(0, 40)).slice(0, 12), tegninger: Array.isArray(x.tegninger) ? x.tegninger.slice(0, 60) : [], utsnitt: u,
+    bilde: typeof x.bilde === "string" && x.bilde.startsWith("data:image/") && x.bilde.length < 180000 ? x.bilde : "", opprettet: +x.opprettet || Date.now(), endret: +x.endret || Date.now()};
+}
+const IDE = {f: {sok: "", ticker: "", tagg: ""}, rediger: null, slett: null, venter: false};
+const IL = samling("brudd.ideer", ["ideer", "liste"], rensIde, egen => oppdaterIdeer(egen));
+const mineIdeer = () => IL.alle().sort((a, b) => a.dato === b.dato ? b.opprettet - a.opprettet : (a.dato < b.dato ? 1 : -1));
+const dagNr = d => Math.round(new Date(d + "T00:00:00Z").getTime() / DAG), dagTilDato = n => new Date(n * DAG).toISOString().slice(0, 10);
+/* Kursfilen slik den så ut ved close en gitt dag: kurser, K2-handler og brudd uten volum fram til da. */
+function kuttFil(f, dag) {
+  let k = f.d.length - 1; while (k > 0 && f.d[k] > dag) k--;
+  if (k === f.d.length - 1) return f;
+  const s = a => a.slice(0, k + 1), siste = f.d[k];
+  return {...f, d: s(f.d), o: s(f.o), h: s(f.h), l: s(f.l), c: s(f.c), v: s(f.v), kuttet: true, naa: {},
+    handler: (f.handler || []).filter(h => h.inn_d <= siste).map(h => h.ut_d != null && h.ut_d > siste ? {...h, ut_d: null, ut: null, grunn: null, pct: null, R: null} : h),
+    lavvol: (f.lavvol || []).filter(v => v.d <= siste).map(v => v.vol_d != null && v.vol_d > siste ? {...v, vol_d: null, vol_vr: null} : v)};
+}
+/* Lite bilde av chartet slik det står nå. Gir tom streng hvis nettleseren ikke tillater det. */
+async function grafBilde() {
+  try {
+    const svg = graf.container.querySelector("svg"), w = svg.width.baseVal.value, h = svg.height.baseVal.value, img = new Image();
+    await new Promise((ok, feil) => { img.onload = ok; img.onerror = feil; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
+    const bw = 560, c = document.createElement("canvas"); c.width = bw; c.height = Math.round(bw * Math.min(h / w, .62)); const g = c.getContext("2d");
+    g.fillStyle = css("--flate") || "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, w, w * c.height / c.width, 0, 0, c.width, c.height);
+    const u = c.toDataURL("image/jpeg", .72); return u.length < 180000 ? u : c.toDataURL("image/jpeg", .5);
+  } catch (e) { return ""; }
+}
+const sidenIde = x => { const r = PER.get(x.ticker); return r && x.kurs ? r.close / x.kurs - 1 : null; };
+function ideSkjemaHtml(x) {
+  const n = v => v ? String(v).replace(".", ",") : "";
+  return '<form class="hskjema" data-ide="' + esc(x ? x.id : "") + '"><h2>' + (x ? "Rediger idé" : "Lagre idé for " + esc(valgt) + " per " + esc(datoTekst(dagTilDato(grafFil.d[grafFil.d.length - 1])))) + '</h2><label class="felt2"><span>Tittel</span><input name="tittel" autocomplete="off" maxlength="200" value="' + esc(x ? x.tittel : "") + '" required></label><label class="felt2"><span>Hva ser du, og hva er planen?</span><textarea name="tekst" rows="3">' + esc(x ? x.tekst : "") + '</textarea></label><div class="hgitter"><label class="felt2"><span>Mål (valgfritt)</span><input name="maal" inputmode="decimal" autocomplete="off" value="' + n(x && x.maal) + '"></label><label class="felt2"><span>Stopp (valgfritt)</span><input name="stopp" inputmode="decimal" autocomplete="off" value="' + n(x && x.stopp) + '"></label><label class="felt2"><span>Tagger, skilt med komma</span><input name="tagger" autocomplete="off" value="' + esc(x ? x.tagger.join(", ") : "") + '"></label></div>' +
+    (x ? "" : '<p class="dempet" style="margin:0;font-size:12.5px">Ideen lagrer utsnittet, tegningene og et bilde av chartet slik det står nå. Vil du tilbakedatere, velg «Vis per dato» først.</p>') + '<div class="nfeil" role="alert" hidden></div><div class="nrad"><button class="valg prim" type="submit">' + (x ? "Lagre endringene" : "Lagre ideen") + '</button><button class="valg" type="button" data-idelukk>Avbryt</button></div></form>';
+}
+async function lagreIdeFraChart(f2) {
+  const d = new FormData(f2), tittel = String(d.get("tittel") || "").trim(), feil = f2.querySelector(".nfeil"); if (!tittel) { feil.textContent = "Gi ideen en tittel."; feil.hidden = false; return; }
+  const knapp = f2.querySelector("button[type=submit]"); knapp.disabled = true; knapp.textContent = "Lagrer …";
+  let tegn = []; try { tegn = JSON.parse(JSON.stringify(graf.options.annotations && graf.options.annotations.length === graf.annotations.length ? graf.options.annotations : graf.annotations.map(a => a.userOptions))); } catch (e) {}
+  let utsnitt = null; try { const e = graf.xAxis[0].getExtremes(); utsnitt = [e.min, e.max]; } catch (e) {}
+  const n = grafFil.d.length - 1, bilde = await grafBilde();
+  IL.sett({id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), tittel, tekst: String(d.get("tekst") || "").trim(), ticker: grafFil.t, dato: dagTilDato(grafFil.d[n]), kurs: grafFil.c[n], maal: tall(d.get("maal")) || 0, stopp: tall(d.get("stopp")) || 0, tagger: lesTagger(d.get("tagger")), tegninger: tegn, utsnitt, bilde, opprettet: Date.now()});
+  const p = $("#idepanel"); if (p) { p.hidden = false; p.innerHTML = '<div class="idelagret">Ideen er lagret. <a href="#ideer">Se ideene dine</a> <button class="lenke" data-idelukk>Lukk</button></div>'; }
+}
+/* Linjen over chartet når det ikke viser i dag: avspilling av en idé, eller «vis per dato». */
+function tegnTidslinje() {
+  const el = $("#tidslinje"); if (!el) return; if (!TID || !fullFil) { el.hidden = true; el.innerHTML = ""; return; }
+  const f = fullFil, n = f.d.length - 1; let k = n; while (k > 0 && f.d[k] > TID.dag) k--;
+  el.hidden = false;
+  const hk = document.querySelector(".charthode .kurs"); if (hk) hk.innerHTML = kr(f.c[k]) + (k ? ' <span class="' + fortegn(f.c[k] - f.c[k - 1]) + '" style="font-size:14px">' + pst(f.c[k] / f.c[k - 1] - 1) + "</span>" : "");
+  if (TID.ide) {
+    const x = TID.ide, k0 = TID.k0, endr = x.kurs ? f.c[k] / x.kurs - 1 : null, ik = '<svg viewBox="0 0 24 24" aria-hidden="true">';
+    el.innerHTML = '<div class="tl-tekst"><b>' + esc(x.tittel) + '</b><span>Idé ' + esc(kortDato(x.dato)) + " · viser " + esc(kortDato(dagTilDato(f.d[k]))) + " · dag " + (k - k0) + " av " + (n - k0) + ' · <b class="' + fortegn(endr) + '">' + pst(endr) + " siden ideen</b>" + (x.maal && f.h.slice(k0, k + 1).some(v => v >= x.maal) ? ' · <span class="opp">målet er nådd</span>' : "") + (x.stopp && f.l.slice(k0 + 1, k + 1).some(v => v <= x.stopp) ? ' · <span class="ned">stoppen er truffet</span>' : "") + "</span></div>" +
+      '<div class="tl-knapper"><button class="vk" data-tl="start" title="Tilbake til idédatoen" aria-label="Tilbake til idédatoen">' + ik + '<path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button><button class="vk" data-tl="bak" title="Én dag tilbake" aria-label="Én dag tilbake">' + ik + '<path d="M15 5l-8 7 8 7z"/></svg></button><button class="vk bred" data-tl="spill">' + (TID.timer ? "Pause" : k >= n ? "Spill på nytt" : "Spill av") + '</button><button class="vk" data-tl="fram" title="Én dag fram" aria-label="Én dag fram">' + ik + '<path d="M9 5l8 7-8 7z"/></svg></button><button class="vk" data-tl="slutt" title="Til i dag" aria-label="Til i dag">' + ik + '<path d="M18 5v14M5 5l9 7-9 7z"/></svg></button>' +
+      '<select data-tlfart aria-label="Hastighet">' + [[700, "Sakte"], [350, "Normal"], [150, "Rask"]].map(([ms, t]) => '<option value="' + ms + '"' + (TID.fart === ms ? " selected" : "") + ">" + t + "</option>").join("") + '</select><input type="range" data-tlpos min="' + k0 + '" max="' + n + '" value="' + k + '" aria-label="Posisjon i avspillingen"><button class="valg liten" data-tl="lukk">Avslutt</button></div>';
+  } else {
+    el.innerHTML = '<div class="tl-tekst"><b>Chartet vises per ' + esc(datoTekst(dagTilDato(f.d[k]))) + '</b><span>Kurser, signaler og indikatorer er kuttet ved denne datoen. Lagrer du en idé nå, får den denne datoen.</span></div><div class="tl-knapper"><button class="vk" data-tl="bak" title="Én dag tilbake" aria-label="Én dag tilbake"><svg viewBox="0 0 24 24"><path d="M15 5l-8 7 8 7z"/></svg></button><button class="vk" data-tl="fram" title="Én dag fram" aria-label="Én dag fram"><svg viewBox="0 0 24 24"><path d="M9 5l8 7-8 7z"/></svg></button><button class="valg liten" data-tl="lukk">Tilbake til i dag</button></div>';
+  }
+}
+function tidTil(k, behold) {
+  if (!TID || !fullFil) return; const f = fullFil, n = f.d.length - 1; k = Math.max(TID.ide ? TID.k0 : 30, Math.min(n, k)); TID.dag = f.d[k];
+  const fv = kuttFil(f, TID.dag); grafFil = fv;
+  let ov = null; if (TID.ide && TID.ide.utsnitt) { const u = TID.ide.utsnitt, bredde = u[1] - u[0]; ov = [u[0], Math.max(u[1], f.d[k] * DAG + 12 * DAG)]; if (ov[1] - ov[0] > bredde * 2.2) ov[0] = ov[1] - bredde * 2.2; }
+  tegnGraf(fv, behold !== false, ov); tegnTidslinje();
+  if (TID.timer && k >= n) { clearInterval(TID.timer); TID.timer = null; tegnTidslinje(); }
+}
+const tidK = () => { let k = fullFil.d.length - 1; while (k > 0 && fullFil.d[k] > TID.dag) k--; return k; };
+function stoppTid() { if (TID && TID.timer) { clearInterval(TID.timer); TID.timer = null; } }
+function tidKlikk(e) {
+  const b = e.target.closest("[data-tl]"); if (!b || !TID || !fullFil) return; const hva = b.dataset.tl, n = fullFil.d.length - 1;
+  if (hva === "lukk") { stoppTid(); TID = null; visChart(); return; }
+  if (hva === "spill") { if (TID.timer) { stoppTid(); tegnTidslinje(); return; } if (tidK() >= n) tidTil(TID.k0); TID.timer = setInterval(() => { if (!TID || !$("#v-chart").classList.contains("paa")) { stoppTid(); return; } tidTil(tidK() + 1); }, TID.fart); tegnTidslinje(); return; }
+  stoppTid(); tidTil(hva === "start" ? TID.k0 : hva === "slutt" ? n : tidK() + (hva === "fram" ? 1 : -1));
+}
+function spillIde(id) { const x = IL.m.get(id); if (!x || !PAKKER.hasOwnProperty(x.ticker)) return; stoppTid(); TID = {ide: x, dag: dagNr(x.dato), fart: 350, timer: null, k0: 0}; valgt = x.ticker; if (location.hash === "#chart-" + x.ticker) visChart(); else location.hash = "chart-" + x.ticker; }
+function ideKort(x, liten) {
+  const s = sidenIde(x), id = esc(x.id);
+  if (!liten && IDE.rediger === x.id) return '<li class="idekort">' + ideSkjemaHtml(x) + "</li>";
+  return '<li class="idekort"><button class="idebilde" data-spill="' + id + '" title="Spill av ideen" aria-label="Spill av ' + esc(x.tittel) + '">' + (x.bilde ? '<img src="' + esc(x.bilde) + '" alt="" loading="lazy">' : '<span class="dempet">Ingen forhåndsvisning</span>') + '<span class="spillmerke">▶ Spill av</span></button><div class="idekropp"><div class="nhode"><span class="tk">' + esc(x.ticker) + '</span><span class="ndato">' + esc(kortDato(x.dato)) + "</span>" + (s != null ? '<span class="' + fortegn(s) + '"><b>' + pst(s) + "</b> siden</span>" : "") + (x.usendt ? '<span class="dempet" title="Ikke synkronisert ennå">●</span>' : "") + "</div><h3>" + esc(x.tittel) + "</h3>" +
+    (liten ? "" : (x.tekst ? '<div class="ntekst">' + esc(x.tekst) + "</div>" : "") + '<div class="nhode" style="margin-top:6px">' + (x.maal ? "<span>Mål " + kr(x.maal) + "</span>" : "") + (x.stopp ? "<span>Stopp " + kr(x.stopp) + "</span>" : "") + x.tagger.map(t => '<button class="tagg" data-itagg="' + esc(t) + '">#' + esc(t) + "</button>").join("") + '<span class="nvalg">' + (IDE.slett === x.id ? 'Slette? <button class="lenke ned" data-islett-ja="' + id + '">Ja, slett</button><button class="lenke" data-inei>Nei</button>' : '<button class="lenke" data-irediger="' + id + '">Rediger</button><button class="lenke" data-islett="' + id + '">Slett</button>') + "</span></div>") + "</div></li>";
+}
+function visIdeer() {
+  const el = $("#v-ideer"), alle = mineIdeer(), f = IDE.f, q = f.sok.trim().toLowerCase();
+  const vist = alle.filter(x => (!f.ticker || x.ticker === f.ticker) && (!f.tagg || x.tagger.includes(f.tagg)) && (!q || (x.tittel + " " + x.tekst + " " + x.ticker + " " + x.tagger.join(" ")).toLowerCase().includes(q)));
+  const tick = [...new Set(alle.map(x => x.ticker))].sort(), tagger = [...new Set(alle.flatMap(x => x.tagger))].sort((a, b) => a.localeCompare(b, "nb"));
+  if (!el.dataset.bundet) {
+    el.dataset.bundet = 1; el.innerHTML = '<div class="kort"><h2>Ideer</h2><div class="nfilter" style="margin-top:0;border-top:0;padding-top:0"><input name="sok" type="search" placeholder="Søk i ideer" aria-label="Søk i ideer"><select name="ticker" aria-label="Filtrer på aksje"></select><div class="ntagger"></div></div><p class="dempet idehjelp" style="font-size:12.5px;margin:12px 0 0">En idé lager du i Chart med knappen «Lagre idé». Spill den av senere for å se hva som skjedde etterpå.</p></div><ul class="ideliste"></ul>';
+    el.addEventListener("input", e => { if (e.target.name === "sok") { IDE.f.sok = e.target.value; visIdeer(); } });
+    el.addEventListener("change", e => { if (e.target.name === "ticker" && e.target.closest(".nfilter")) { IDE.f.ticker = e.target.value; visIdeer(); } });
+    el.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+      if (d.spill) return spillIde(d.spill); if (d.itagg != null) IDE.f.tagg = IDE.f.tagg === d.itagg ? "" : d.itagg; else if (d.irediger) { IDE.rediger = d.irediger; IDE.slett = null; } else if (d.islett) IDE.slett = d.islett; else if ("inei" in d || "idelukk" in d) { IDE.slett = null; IDE.rediger = null; } else if (d.islettJa) { IDE.slett = null; IL.slett(d.islettJa); return; } else return; visIdeer(); });
+    el.addEventListener("submit", e => { e.preventDefault(); const f2 = e.target, x = IL.m.get(f2.dataset.ide), d = new FormData(f2), t = String(d.get("tittel") || "").trim(); if (!x) return; if (!t) { const fe = f2.querySelector(".nfeil"); fe.textContent = "Gi ideen en tittel."; fe.hidden = false; return; } IDE.rediger = null; IL.sett({...x, tittel: t, tekst: String(d.get("tekst") || "").trim(), maal: tall(d.get("maal")) || 0, stopp: tall(d.get("stopp")) || 0, tagger: lesTagger(d.get("tagger"))}); });
+  }
+  const sel = el.querySelector(".nfilter [name=ticker]"); sel.innerHTML = '<option value="">Alle aksjer</option>' + tick.map(t => '<option value="' + esc(t) + '">' + esc(t) + "</option>").join(""); sel.value = f.ticker; if (sel.value !== f.ticker) { f.ticker = ""; sel.value = ""; }
+  el.querySelector(".ntagger").innerHTML = tagger.map(t => '<button class="tagg" data-itagg="' + esc(t) + '" aria-pressed="' + (f.tagg === t) + '">#' + esc(t) + "</button>").join("");
+  el.querySelector(".idehjelp").hidden = alle.length > 3;
+  el.querySelector(".ideliste").innerHTML = vist.map(x => ideKort(x)).join("") || '<li class="tom kort">' + (alle.length ? "Ingen ideer passer filteret." : "Ingen ideer ennå. Åpne en aksje i Chart og trykk «Lagre idé».") + "</li>";
+}
+function tegnDashIdeer(el) {
+  const a = mineIdeer().slice(0, 4); el.hidden = !a.length; if (!a.length) return;
+  el.innerHTML = '<h2>Siste ideer <a class="h2lenke" href="#ideer">Åpne ideene</a></h2><ul class="ideliste liten">' + a.map(x => ideKort(x, true)).join("") + "</ul>";
+  el.onclick = e => { const b = e.target.closest("[data-spill]"); if (b) spillIde(b.dataset.spill); };
+}
+function oppdaterIdeer(egen) {
+  const a = document.activeElement, skriver = a && a.closest && a.closest("#v-ideer form");
+  if ($("#v-ideer").classList.contains("paa")) { if (skriver && !egen) IDE.venter = true; else visIdeer(); }
+  const dk = $("#dash-ideer"); if (dk && dk.isConnected) tegnDashIdeer(dk);
+}
+document.addEventListener("focusout", () => setTimeout(() => { if (IDE.venter && !(document.activeElement && document.activeElement.closest && document.activeElement.closest("#v-ideer form"))) { IDE.venter = false; if ($("#v-ideer").classList.contains("paa")) visIdeer(); } }, 300));
 
 /* ---------- søk ---------- */
 const sok = $("#sok"), treff = $("#treff"); let tI = 0, tA = [];

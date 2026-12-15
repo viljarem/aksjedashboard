@@ -12,6 +12,8 @@ kjøpssignaler etter regelsett K2 (40D-base og VCP).
   database (`data/users/<id>/dagbok/notater`, ett dokument per notat) med kopi i nettleseren.
 - Handelslogg: brukerens egne kjøp og salg (ikke modellhandlene), med setup, kriterier, kurtasje,
   resultat i kroner, prosent og R, og evaluering. Samme lagring: `data/users/<id>/logg/handler`.
+- Ideer: chartet lagret som idé (dato, utsnitt, tegninger, tekst, bilde) i `data/users/<id>/ideer/liste`.
+  Avspilling kutter kursfilen ved idédatoen (`kuttFil`) og legger på én dag om gangen.
 - Appen vises som en Claude-side. En planlagt Claude-oppgave kjører `bygg.eksporter` etter
   børsslutt og publiserer `app/` dit. Ingenting kjøres på GitHub i dette repoet.
 
