@@ -11,6 +11,19 @@ kjøpssignaler etter regelsett K2 (40D-base og VCP).
 - Appen vises som en Claude-side. En planlagt Claude-oppgave kjører `bygg.eksporter` etter
   børsslutt og publiserer `app/` dit. Ingenting kjøres på GitHub i dette repoet.
 
+## Tester
+
+```
+pip install -r requirements.txt pytest
+python -m pytest
+```
+
+`tests/test_motor_mot_pine.py` sjekker at motoren gir de samme signalene som Pine-scriptet:
+`tests/pine_referanse.py` er Pine-scriptet v1.1.2 oversatt linje for linje, og begge kjøres
+på syntetiske kurser med brudd, brudd uten volum, setups, stopp og exit. Endres Pine-scriptet,
+må referansen oppdateres på samme måte. `tests/test_eksporter.py` kjører eksporten på en
+liten falsk kurs-data-mappe, også uten OSEBX.
+
 Kursene hentes ikke her. De kommer fra `viljarem/kurs-data`, som allerede har daglig
 jobb med backup-kjøringer og kvalitetskontroll.
 

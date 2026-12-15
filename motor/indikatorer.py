@@ -22,9 +22,9 @@ def forbered(d: pd.DataFrame) -> pd.DataFrame:
     c, v = d["Close"], d["Volume"]
     for p in (50, 150, 200):
         d[f"SMA{p}"] = c.rolling(p).mean()
-    d["Hi52"] = d["High"].rolling(P.VINDU_52U, min_periods=200).max()
-    d["Lo52"] = d["Low"].rolling(P.VINDU_52U, min_periods=200).min()
-    d["Vsnitt50"] = v.rolling(50, min_periods=10).mean().shift(1)
+    d["Hi52"] = d["High"].rolling(P.VINDU_52U).max()   # som ta.highest i Pine: krever 252 dager
+    d["Lo52"] = d["Low"].rolling(P.VINDU_52U).min()
+    d["Vsnitt50"] = v.rolling(50).mean().shift(1)   # som ta.sma(volume, 50)[1]
     d["Omsetning20"] = (c * v).rolling(20).mean()
     d["Mot40"] = d["High"].rolling(P.LEN40).max().shift(1)
     d["Lav40"] = d["Low"].rolling(P.LEN40).min().shift(1)

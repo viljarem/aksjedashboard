@@ -325,7 +325,7 @@ function visDashbord() {
   const lik = RADER.filter(r => r.oms >= 5e5 && r.endring != null).sort((a, b) => b.endring - a.endring);
   const maaler = (navn, a, n, to) => '<div class="maaler"><div class="rad"><span>' + navn + "</span><b>" + a + (to != null ? " / " + to : " av " + n) + '</b></div><div class="spor"><i style="width:' + (a / n * 100) + '%"></i>' + (to != null ? '<i class="to" style="width:' + (to / n * 100) + '%;margin-left:auto"></i>' : "") + "</div></div>";
   $("#v-dashbord").innerHTML = '<div class="rutenett">' +
-    '<div class="kort s12"><div class="marked"><div class="indeks"><h2>Oslo Børs hovedindeks</h2><span class="tall">' + nf(2).format(ix.close) + '</span><span class="' + fortegn(ix.endring) + '">' + pst(ix.endring, 2) + '</span> <span class="dempet">' + (ix.over_sma50 ? "over" : "under") + " SMA50 · " + (ix.over_sma200 ? "over" : "under") + ' SMA200</span><div id="indeksgraf"></div></div>' +
+    '<div class="kort s12"><div class="marked"><div class="indeks"><h2>Oslo Børs hovedindeks</h2>' + (ix ? '<span class="tall">' + nf(2).format(ix.close) + '</span><span class="' + fortegn(ix.endring) + '">' + pst(ix.endring, 2) + '</span> <span class="dempet">' + (ix.over_sma50 ? "over" : "under") + " SMA50 · " + (ix.over_sma200 ? "over" : "under") + ' SMA200</span><div id="indeksgraf"></div>' : '<span class="dempet">Indeksen mangler i dagens kursdata.</span>') + '</div>' +
       '<div class="bredde"><h2 style="margin:0">Markedsbredde, ' + m.likvide + " likvide aksjer</h2>" + maaler("Trend template 7/7", m.tt7, m.likvide) + maaler("Trend template minst 6/7", m.tt6, m.likvide) + maaler("Over SMA50", m.over_sma50, m.likvide) + maaler("Over SMA200", m.over_sma200, m.likvide) + maaler("Opp / ned siste dag", m.opp, m.likvide, m.ned) + "</div></div></div>" +
     '<div class="kort s7"><h2>Ferske brudd, kjøpssignal</h2>' + tabell([["Aksje"], ["Type"], ["Bruddag"], ["Pivot", "h"], ["Kjøp maks", "h"], ["Stopp", "h"], ["Close", "h"]],
       ferske.map(({r, typ, w}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(typ) + "</td><td>" + dato(w.brudd_d) + '</td><td class="h">' + kr(w.pivot) + '</td><td class="h">' + kr(w.pivot * 1.03) + '</td><td class="h">' + kr(Math.max(w.stopp, r.close * .93)) + '</td><td class="h">' + kr(r.close) + "</td></tr>"), "Ingen ferske brudd siste fem handelsdager.") + "</div>" +
@@ -342,7 +342,7 @@ function visDashbord() {
 }
 const bevegelser = a => tabell([["Aksje"], ["Navn"], ["Close", "h"], ["Dag", "h"], ["Volum", "h"], ["TT"]], a.map(r => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + '</span></td><td class="dempet">' + esc(r.navn) + '</td><td class="h">' + kr(r.close) + '</td><td class="h ' + fortegn(r.endring) + '">' + pst(r.endring) + '</td><td class="h">' + gang(r.rvol) + "</td><td>" + ttPrikker(r) + "</td></tr>"), "");
 function tegnIndeks() {
-  if (!window.Highcharts) return;
+  if (!window.Highcharts || !META.indeks) return;
   const a = META.indeks.serie.map(([d, y]) => [d * DAG, y]), f = css("--aksent");
   indeksChart = Highcharts.chart("indeksgraf", {chart: {backgroundColor: "transparent", spacing: [4, 0, 0, 0], style: {fontFamily: css("--font")}}, title: {text: null}, credits: {enabled: false}, legend: {enabled: false},
     xAxis: {type: "datetime", lineColor: css("--linje"), tickColor: css("--linje"), labels: {style: {color: css("--dempet")}}},
@@ -566,7 +566,7 @@ async function tegnGraf(f, beholdUtsnitt) {
     serier.push({type: "column", name: "MACD-histogram", yAxis: yI.macd, data: x.map((t, i) => m[i] != null && sig[i] != null ? {x: t, y: m[i] - sig[i], color: Highcharts.color(m[i] >= sig[i] ? opp : ned).setOpacity(.5).get()} : null).filter(Boolean), turboThreshold: 0, borderWidth: 0, ...stille});
     serier.push({type: "line", name: "MACD", yAxis: yI.macd, data: lin(m), color: aks, lineWidth: 1.3, ...stille}, {type: "line", name: "Signal", yAxis: yI.macd, data: lin(sig), color: K("setup"), lineWidth: 1.1, ...stille}); aktive.push(["MACD", aks]);
   }
-  if (yI.rsl != null) { const m = new Map(f.osebx.d.map((d, i) => [d, f.osebx.c[i]])); let basis = null; const a = f.d.map((d, i) => { const o = m.get(d); if (!o) return null; const v = f.c[i] / o; if (basis == null) basis = v; return v / basis * 100; }); serier.push({type: "line", name: "RS-linje", yAxis: yI.rsl, data: lin(a), color: "#EC4899", lineWidth: 1.4, ...stille}); aktive.push(["RS-linje mot OSEBX", "#EC4899"]); }
+  if (yI.rsl != null && f.osebx) { const m = new Map(f.osebx.d.map((d, i) => [d, f.osebx.c[i]])); let basis = null; const a = f.d.map((d, i) => { const o = m.get(d); if (!o) return null; const v = f.c[i] / o; if (basis == null) basis = v; return v / basis * 100; }); serier.push({type: "line", name: "RS-linje", yAxis: yI.rsl, data: lin(a), color: "#EC4899", lineWidth: 1.4, ...stille}); aktive.push(["RS-linje mot OSEBX", "#EC4899"]); }
   if (yI.atr != null) { const a = atrPst(f, 14); verdier.ATR = a; serier.push({type: "line", name: "ATR %", yAxis: yI.atr, data: lin(a), color: "#8B5CF6", lineWidth: 1.3, ...stille}); aktive.push(["ATR % (14)", "#8B5CF6"]); }
   if (visTT) {
     const tt = ttSerie(f, s50, s150, s200), c6 = Highcharts.color(opp).setOpacity(.35).get();

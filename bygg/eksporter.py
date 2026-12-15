@@ -38,6 +38,16 @@ def _dag(ts) -> int:
     return int(pd.Timestamp(ts).value // 86_400_000_000_000)
 
 
+def _indeks(c: pd.Series) -> dict | None:
+    """Indekskortet på dashbordet. None hvis det er for få kurser til å regne endring."""
+    if len(c) < 2:
+        return None
+    return {"close": _r(c.iloc[-1], 6), "endring": _r(c.iloc[-1] / c.iloc[-2] - 1, 3),
+            "serie": [[_dag(x), _r(y, 6)] for x, y in c.iloc[-260:].items()],
+            "over_sma50": bool(c.iloc[-1] > c.rolling(50).mean().iloc[-1]),
+            "over_sma200": bool(c.iloc[-1] > c.rolling(200).mean().iloc[-1])}
+
+
 def main(kursdata: str, ut: str):
     sys.path.insert(0, kursdata)
     from kursdata import les_priser
@@ -54,6 +64,7 @@ def main(kursdata: str, ut: str):
     siste = df["Date"].max()
 
     rader, filer, n_handler = [], {}, 0
+    indeks = None   # blir None hvis OSEBX mangler i kursdataene; appen viser da ikke indekskortet
     for t, g in df.groupby("Ticker", sort=True):
         g = g.set_index("Date").drop(columns="Ticker")
         er_indeks = t == INDEKS
@@ -66,11 +77,7 @@ def main(kursdata: str, ut: str):
         filer[kort] = fil
         if er_indeks or len(g) < 60:
             if er_indeks:
-                c = g["Close"]
-                indeks = {"close": _r(c.iloc[-1], 6), "endring": _r(c.iloc[-1] / c.iloc[-2] - 1, 3),
-                          "serie": [[_dag(x), _r(y, 6)] for x, y in c.iloc[-260:].items()],
-                          "over_sma50": bool(c.iloc[-1] > c.rolling(50).mean().iloc[-1]),
-                          "over_sma200": bool(c.iloc[-1] > c.rolling(200).mean().iloc[-1])}
+                indeks = _indeks(g["Close"])
             continue
         if "RS" not in g:
             g["RS"] = aksjer.loc[aksjer["Ticker"] == t, "RS"].to_numpy()
@@ -162,6 +169,8 @@ def main(kursdata: str, ut: str):
             rad["solgt"] = [{"type": p["type"], "grunn": p["grunn"], "pct": _r(p["pct"], 3), "R": _r(p["R"], 3)} for p in solgt]
         rader.append(rad)
 
+    if indeks is None:
+        print(f"Advarsel: {INDEKS} mangler i kursdataene, indekskortet blir tomt", file=sys.stderr)
     alle = pd.DataFrame(rader)
     likvide = alle[alle["oms"] >= P.MIN_OMS]
     meta = {
