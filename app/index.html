@@ -288,6 +288,21 @@ svg.spark{width:84px;height:24px;display:block}
 .vk.bred{display:inline-flex;gap:6px;padding:0 12px;font-weight:600;align-items:center;font-size:13px}
 .vk.tekst{padding:0 10px;font-weight:600;font-size:13px;color:var(--ned)}
 .vk:disabled{opacity:.3;cursor:default}
+.tegnstil{position:absolute;left:16px;right:16px;z-index:25;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 12px;background:color-mix(in srgb,var(--flate) 94%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:.5px solid var(--linje2);border-radius:14px;box-shadow:var(--skygge-hoy);animation:inn .18s ease-out}
+@media (min-width:761px){.tegnstil{right:auto;max-width:calc(100% - 32px)}}
+.ts-farger{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.ts-farge{width:26px;height:26px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2);transition:transform .1s}
+.ts-farge[aria-pressed="true"]{box-shadow:0 0 0 2px var(--flate),0 0 0 4px var(--c)}
+.ts-farge:active{transform:scale(.9)}
+.ts-egen{width:26px;height:26px;border-radius:50%;overflow:hidden;position:relative;background:conic-gradient(#FF3B30,#FFCC00,#34C759,#32ADE6,#007AFF,#AF52DE,#FF2D55,#FF3B30);cursor:pointer;flex:none}
+.ts-egen input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
+.tegnstil .seg > button{min-width:40px;padding:5px 10px;display:grid;place-items:center}
+.ts-linje{display:block;width:22px;height:2px;background:currentColor;border-radius:1px}
+.ts-linje.dash{background:repeating-linear-gradient(90deg,currentColor 0 5px,transparent 5px 8px)}
+.ts-linje.dot{background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px)}
+.ts-tekst{display:flex;gap:6px;align-items:center;flex:1 1 200px;min-width:0}
+.ts-tekst input{flex:1;min-width:0;border:0;background:var(--fyll);padding:7px 10px;min-height:32px}
+.tegnstil > .lenke{margin-left:auto}
 .vk-hjelp{font-size:12px;color:var(--dempet);padding:0 8px 0 4px;white-space:nowrap}
 .skille{width:1px;height:22px;background:var(--linje2);flex:none;margin:0 6px}
 .prikk{width:10px;height:10px;border-radius:50%;display:inline-block}
@@ -298,6 +313,7 @@ svg.spark{width:84px;height:24px;display:block}
 .info .ind{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .info .ind i{width:8px;height:8px;border-radius:50%;display:inline-block}
 .highcharts-popup{display:none!important}
+.highcharts-crosshair,.highcharts-crosshair-label,.highcharts-tooltip{pointer-events:none}
 #graf{min-height:240px}
 .sistekurs{display:inline-block;color:#fff;font-size:11px;font-weight:600;padding:1px 5px;border-radius:4px;line-height:1.35;font-variant-numeric:tabular-nums}
 .chartkort.full{position:fixed;inset:0;z-index:90;border-radius:0;padding:calc(10px + var(--sa-t)) 12px calc(10px + var(--sa-b));overflow:auto}
@@ -773,9 +789,65 @@ const TEGNEVERKTOY = [
   ["fibonacci", "Fibonacci-nivåer", '<path d="M3 5h18M3 10h18M3 14h18M3 19h18"/>'],
   ["measure-xy", "Mål avstand og endring", '<path d="M4 20V4M4 20h16M8 20v-3M12 20v-5M16 20v-3M4 16h3M4 12h5M4 8h3"/>']];
 const tegnNokkel = t => "brudd.tegn." + t;
-function lagreTegninger() { if (!graf || !grafT) return; if (TID && TID.ide) { oppdaterTegnKnapper(); return; } try { const a = (graf.options.annotations && graf.options.annotations.length === graf.annotations.length ? graf.options.annotations : graf.annotations.map(x => x.userOptions)); const s = JSON.stringify(a), k = tegnNokkel(grafT); if (s !== (localStorage.getItem(k) || "[]")) { localStorage.setItem(k, s); endret("tegn." + grafT); } } catch (e) {} oppdaterTegnKnapper(); }
+function lagreTegninger() { if (!graf || !grafT) return; if (TID && TID.ide) { oppdaterTegnKnapper(); return; } try { const a = (graf.options.annotations && graf.options.annotations.length === graf.annotations.length ? graf.options.annotations : graf.annotations.map(x => x.userOptions)); const s = JSON.stringify(a, (k2, v) => k2 === "controlPointOptions" && v && typeof v === "object" ? {...v, visible: false} : v), k = tegnNokkel(grafT); if (s !== (localStorage.getItem(k) || "[]")) { localStorage.setItem(k, s); endret("tegn." + grafT); } } catch (e) {} oppdaterTegnKnapper(); }
 function hentTegninger(t) { try { const a = JSON.parse(localStorage.getItem(tegnNokkel(t)) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-function oppdaterTegnKnapper() { const a = $("#slett-valgt"), b = $("#slett-alle"); if (a) a.disabled = !valgtTegning; if (b) b.disabled = !graf || !graf.annotations.length; }
+/* Stil på valgt tegning: farge, tykkelse, linjetype og tekst. Tegningen byttes ut med en ny med de nye valgene,
+   og lagres og synkroniseres som før. Fargen huskes til neste tegning (I.tegnFarge). */
+const TEGNFARGER = [["#007AFF", "Blå"], ["#FF3B30", "Rød"], ["#34C759", "Grønn"], ["#FF9500", "Oransje"], ["#FFCC00", "Gul"], ["#AF52DE", "Lilla"], ["#FF2D55", "Rosa"], ["#8E8E93", "Grå"], ["#1C1C1E", "Svart"]];
+const TS = {endrer: false};
+const tegnIdx = a => graf ? graf.annotations.indexOf(a) : -1;
+function tegnValg(a) {
+  const i = tegnIdx(a); return JSON.parse(JSON.stringify((graf.options.annotations && graf.options.annotations.length === graf.annotations.length ? graf.options.annotations[i] : a.userOptions) || a.userOptions || {}));
+}
+function tegnStil(o) {
+  const t = o.typeOptions || {}, l = t.line || {}, sh = o.shapeOptions || {};
+  return {type: o.type, farge: l.stroke || t.lineColor || (t.background && t.background.stroke) || sh.stroke || "#007AFF", bredde: l.strokeWidth || sh.strokeWidth || 2, strek: l.dashStyle || sh.dashStyle || "Solid",
+    tekst: (o.labels && o.labels[0] && o.labels[0].text) || "", kanTekst: ["crookedLine", "infinityLine", "tunnel"].includes(o.type), kanStrek: o.type !== "measure"};
+}
+function visTegnstil() {
+  const el = $("#tegnstil"); if (!el) return;
+  if (!valgtTegning || !graf || tegnIdx(valgtTegning) < 0) { el.hidden = true; el.innerHTML = ""; return; }
+  if (TEGNAAPEN === false) { TEGNAAPEN = true; const v = $("#verktoy"); if (v) v.hidden = false; const k = $("#tegn-knapp"); if (k) k.setAttribute("aria-pressed", "true"); }
+  const s = tegnStil(tegnValg(valgtTegning)), likt = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+  const v = $("#verktoy"); el.style.top = (v && !v.hidden ? v.offsetTop + v.offsetHeight + 2 : 60) + "px";
+  el.hidden = false;
+  el.innerHTML = '<div class="ts-farger" role="group" aria-label="Farge">' + TEGNFARGER.map(([c, n]) => '<button class="ts-farge" data-tsfarge="' + c + '" title="' + n + '" aria-label="' + n + '" aria-pressed="' + likt(c, s.farge) + '" style="--c:' + c + '"></button>').join("") +
+    '<label class="ts-egen" title="Egen farge"><input type="color" data-tsegen value="' + (/^#[0-9a-f]{6}$/i.test(s.farge) ? s.farge : "#007AFF") + '" aria-label="Egen farge"></label></div>' +
+    (s.kanStrek ? '<div class="seg" role="group" aria-label="Tykkelse">' + [[1, "Tynn"], [2, "Normal"], [3, "Tykk"]].map(([w, n]) => '<button data-tsbredde="' + w + '" aria-pressed="' + (+s.bredde === w) + '" title="' + n + '" aria-label="' + n + '"><i class="ts-linje" style="height:' + w + 'px"></i></button>').join("") + "</div>" +
+      '<div class="seg" role="group" aria-label="Linjetype">' + [["Solid", "Heltrukken"], ["Dash", "Stiplet"], ["Dot", "Prikket"]].map(([d, n]) => '<button data-tsstrek="' + d + '" aria-pressed="' + likt(s.strek, d) + '" title="' + n + '" aria-label="' + n + '"><i class="ts-linje ' + d.toLowerCase() + '"></i></button>').join("") + "</div>" : "") +
+    (s.kanTekst ? '<form class="ts-tekst" data-tstekst><input name="tekst" maxlength="80" autocomplete="off" placeholder="Tekst på tegningen" value="' + esc(s.tekst) + '" aria-label="Tekst på tegningen"><button class="valg liten" type="submit">Bruk</button></form>' : "") +
+    '<button class="lenke ned" data-tsslett>Slett</button>';
+}
+function endreTegning(fn) {
+  if (!valgtTegning || !graf) return; const i = tegnIdx(valgtTegning); if (i < 0) return;
+  const o = tegnValg(valgtTegning); fn(o, tegnStil(o)); if (o.controlPointOptions) o.controlPointOptions.visible = false;
+  TS.endrer = true;
+  try { graf.removeAnnotation(valgtTegning); valgtTegning = graf.addAnnotation(o); } catch (e) { valgtTegning = null; }
+  TS.endrer = false; lagreTegninger(); oppdaterTegnKnapper(); visTegnstil();
+}
+function settTegnStil(o, s, farge, bredde, strek) {
+  const fyll = Highcharts.color(farge).setOpacity(.12).get(), t = o.typeOptions = o.typeOptions || {};
+  o.shapeOptions = {...(o.shapeOptions || {}), stroke: farge, strokeWidth: bredde, dashStyle: strek};
+  if (o.type === "fibonacci") { t.lineColor = farge; t.lineColors = new Array(7).fill(farge); t.line = {...(t.line || {}), stroke: farge, strokeWidth: bredde, dashStyle: strek}; }
+  else if (o.type === "measure") { t.background = {...(t.background || {}), fill: fyll, stroke: farge}; t.crosshairX = {...(t.crosshairX || {}), stroke: farge}; t.crosshairY = {...(t.crosshairY || {}), stroke: farge}; }
+  else { t.line = {...(t.line || {}), stroke: farge, strokeWidth: bredde, dashStyle: strek}; if (o.type === "tunnel") t.background = {...(t.background || {}), fill: fyll}; }
+  if (o.labels && o.labels[0]) o.labels[0] = {...o.labels[0], backgroundColor: farge, borderColor: farge};
+}
+function tegnstilKlikk(e) {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.tsslett != null) { try { graf.removeAnnotation(valgtTegning); } catch (x) {} valgtTegning = null; lagreTegninger(); visTegnstil(); return; }
+  if (d.tsfarge) { I.tegnFarge = d.tsfarge; lagre(); endreTegning((o, s) => settTegnStil(o, s, d.tsfarge, s.bredde, s.strek)); }
+  else if (d.tsbredde) endreTegning((o, s) => settTegnStil(o, s, s.farge, +d.tsbredde, s.strek));
+  else if (d.tsstrek) endreTegning((o, s) => settTegnStil(o, s, s.farge, s.bredde, d.tsstrek));
+}
+function tegnstilTekst(tekst) {
+  endreTegning((o, s) => {
+    const pk = (o.typeOptions && o.typeOptions.points) || [], p = pk[pk.length - 1] || pk[0];
+    if (!tekst || !p) { o.labels = []; return; }
+    o.labels = [{point: {x: p.x, y: p.y, xAxis: 0, yAxis: 0}, text: tekst, backgroundColor: s.farge, borderColor: s.farge, borderWidth: 0, borderRadius: 5, padding: 5, y: -14, style: {color: "#fff", fontSize: "11.5px", fontWeight: "600"}}];
+  });
+}
+function oppdaterTegnKnapper() { if (!valgtTegning && $("#tegnstil") && !$("#tegnstil").hidden) visTegnstil(); const a = $("#slett-valgt"), b = $("#slett-alle"); if (a) a.disabled = !valgtTegning; if (b) b.disabled = !graf || !graf.annotations.length; }
 
 async function visChart() {
   const el = $("#v-chart"), r = PER.get(valgt);
@@ -791,7 +863,7 @@ async function visChart() {
       '<button class="rund" id="mer-knapp" title="Flere valg" aria-label="Flere valg" aria-haspopup="menu" aria-expanded="false">' + ik + '<circle cx="5.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></button></div></div>' +
     '<div class="verktoy" id="verktoy" role="toolbar" aria-label="Tegneverktøy"' + (TEGNAAPEN ? "" : " hidden") + ">" +
       TEGNEVERKTOY.map(([k, n, p]) => '<button class="vk highcharts-' + k + '" title="' + n + '" aria-label="' + n + '">' + ik + p + "</svg></button>").join("") +
-      '<span class="skille"></span><button class="vk" id="slett-valgt" title="Slett valgt tegning (Delete)" aria-label="Slett valgt tegning" disabled>' + ik + '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button><button class="vk tekst" id="slett-alle" title="Slett alle tegninger i denne aksjen" disabled>Slett alle</button></div>' +
+      '<span class="skille"></span><button class="vk" id="slett-valgt" title="Slett valgt tegning (Delete)" aria-label="Slett valgt tegning" disabled>' + ik + '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button><button class="vk tekst" id="slett-alle" title="Slett alle tegninger i denne aksjen" disabled>Slett alle</button></div><div class="tegnstil" id="tegnstil" hidden></div>' +
     '<div class="tidslinje" id="tidslinje" hidden></div><div class="idepanel" id="idepanel" hidden></div><div class="info" id="info" aria-live="off"></div><div id="graf"><div class="melding">Laster ' + esc(valgt) + ' …</div></div><div class="tegn"><span><i style="background:var(--c40)"></i>40D-brudd</span><span><i style="background:var(--vcp)"></i>VCP-brudd</span><span><i style="background:var(--lv)"></i>Uten nok volum</span><span><i style="background:var(--opp)"></i>Solgt med gevinst</span><span><i style="background:var(--ned)"></i>Solgt med tap / stopp</span></div></div><div class="side" id="side"></div></div><div class="kort" style="margin-top:18px" id="handler"></div>';
   $("#forrige").onclick = () => bla(-1); $("#neste").onclick = () => bla(1);
   $("#chartkort").addEventListener("click", e => {
@@ -806,6 +878,9 @@ async function visChart() {
     else if (b.id === "slett-alle" && graf) { graf.annotations.slice().forEach(a => { try { graf.removeAnnotation(a); } catch (x) {} }); valgtTegning = null; lagreTegninger(); }
   });
   $("#tidslinje").addEventListener("click", tidKlikk);
+  $("#tegnstil").addEventListener("click", e => { e.stopPropagation(); tegnstilKlikk(e); });
+  $("#tegnstil").addEventListener("change", e => { if (e.target.matches("[data-tsegen]")) { const c = e.target.value; I.tegnFarge = c; lagre(); endreTegning((o, s) => settTegnStil(o, s, c, s.bredde, s.strek)); } });
+  $("#tegnstil").addEventListener("submit", e => { e.preventDefault(); tegnstilTekst(String(new FormData(e.target).get("tekst") || "").trim()); });
   $("#tidslinje").addEventListener("change", e => { if (!TID) return; if (e.target.matches("[data-tlfart]")) { TID.fart = +e.target.value; if (TID.timer) { stoppTid(); $("#tidslinje [data-tl=spill]").click(); } } else if (e.target.matches("[data-tlpos]")) { stoppTid(); tidTil(+e.target.value); } });
   $("#idepanel").addEventListener("click", e => { if (e.target.closest("[data-idelukk]")) { $("#idepanel").hidden = true; $("#idepanel").innerHTML = ""; } });
   $("#idepanel").addEventListener("submit", e => { e.preventDefault(); const f2 = e.target; if (f2.hasAttribute("data-perdato")) { const d = String(new FormData(f2).get("dato")); if (erDato(d)) { stoppTid(); TID = {dag: dagNr(d), fart: 350, timer: null, k0: 0}; visChart(); } } else if (f2.hasAttribute("data-ide")) lagreIdeFraChart(f2); });
@@ -1064,7 +1139,7 @@ async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
   let utsnitt = utsnittValg || null; if (!utsnitt && beholdUtsnitt && graf && grafT === f.t) { try { const e = graf.xAxis[0].getExtremes(); utsnitt = [e.min, e.max]; } catch (e) {} }
   if (graf) { try { graf.destroy(); } catch (e) {} }
   grafT = f.t; valgtTegning = null;
-  const aFyll = Highcharts.color(aks).setOpacity(.12).get();
+  const aFyll = Highcharts.color(aks).setOpacity(.12).get(), tf = I.tegnFarge || aks, tFyll = Highcharts.color(tf).setOpacity(.12).get();   // nye tegninger får sist valgte farge
   // Siste kurs som merkelapp på prisaksen, i dagens farge.
   const kS = f.c[n - 1], sF = n > 1 && kS < f.c[n - 2] ? ned : opp;
   yAkser[0].plotLines = (yAkser[0].plotLines || []).concat([{value: kS, color: Highcharts.color(sF).setOpacity(.7).get(), dashStyle: "ShortDot", width: 1, zIndex: 2,
@@ -1077,12 +1152,12 @@ async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
     credits: {enabled: false}, legend: {enabled: false}, scrollbar: {enabled: false}, accessibility: {enabled: false},
     stockTools: {gui: {enabled: false}},
     navigation: {bindingsClassName: "verktoy",
-      annotationsOptions: {shapeOptions: {stroke: aks, strokeWidth: 2, fill: aFyll}, labelOptions: {style: {color: blekk, fontSize: "11px"}, backgroundColor: flate, borderColor: aks, borderRadius: 5}},
-      bindings: {fibonacci: {annotationsOptions: {typeOptions: {lineColor: aks, lineColors: [aks, aks, aks, aks, aks, aks, aks], backgroundColors: ["transparent", "transparent", "transparent", "transparent", "transparent", "transparent"], labels: {style: {color: dempet}}}}},
-        measureXY: {annotationsOptions: {typeOptions: {background: {fill: aFyll, stroke: aks, strokeWidth: 1}, crosshairX: {stroke: aks}, crosshairY: {stroke: aks}, label: {style: {color: blekk, fontSize: "11px"}}}}},
-        parallelChannel: {annotationsOptions: {typeOptions: {background: {fill: aFyll}, line: {stroke: aks, strokeWidth: 2}}}}},
+      annotationsOptions: {shapeOptions: {stroke: tf, strokeWidth: 2, fill: tFyll}, labelOptions: {style: {color: blekk, fontSize: "11px"}, backgroundColor: flate, borderColor: tf, borderRadius: 5}},
+      bindings: {fibonacci: {annotationsOptions: {typeOptions: {lineColor: tf, lineColors: [tf, tf, tf, tf, tf, tf, tf], backgroundColors: ["transparent", "transparent", "transparent", "transparent", "transparent", "transparent"], labels: {style: {color: dempet}}}}},
+        measureXY: {annotationsOptions: {typeOptions: {background: {fill: tFyll, stroke: tf, strokeWidth: 1}, crosshairX: {stroke: tf}, crosshairY: {stroke: tf}, label: {style: {color: blekk, fontSize: "11px"}}}}},
+        parallelChannel: {annotationsOptions: {typeOptions: {background: {fill: tFyll}, line: {stroke: tf, strokeWidth: 2}}}}},
       events: {selectButton(e) { e.button.classList.add("aktiv"); }, deselectButton(e) { e.button.classList.remove("aktiv"); setTimeout(lagreTegninger, 50); },
-        showPopup(e) { if (e.annotation) { valgtTegning = e.annotation; oppdaterTegnKnapper(); } }, closePopup() { valgtTegning = null; oppdaterTegnKnapper(); }}},
+        showPopup(e) { if (e.annotation) { valgtTegning = e.annotation; oppdaterTegnKnapper(); visTegnstil(); } }, closePopup() { if (TS.endrer) return; valgtTegning = null; oppdaterTegnKnapper(); visTegnstil(); }}},
     annotations: TID && TID.ide ? JSON.parse(JSON.stringify(TID.ide.tegninger || [])) : hentTegninger(f.t),
     plotOptions: {series: {animation: false}, candlestick: {pointPadding: .16, groupPadding: 0}},
     rangeSelector: {enabled: false},
