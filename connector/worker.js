@@ -11,7 +11,7 @@
 // Kursene er Yahoos (for Oslo Børs vanligvis forsinket). De er et tillegg i appen;
 // screener, lister og signaler bygger fortsatt på sluttkursene i kurs-data.
 
-const VERSJON = "0.1.0";
+const VERSJON = "0.1.1";
 const MAKS_TICKERE = 60;
 
 const VERKTOY = [
@@ -28,7 +28,7 @@ const VERKTOY = [
           items: { type: "string" },
           minItems: 1,
           maxItems: MAKS_TICKERE,
-          description: "Tickere som EQNR eller EQNR.OL. Uten punktum legges .OL til.",
+          description: "Tickere som EQNR eller EQNR.OL. Uten punktum legges .OL til. Amerikanske: NVDA.US. Andre børser: Yahoos suffiks (f.eks. VOLV-B.ST).",
         },
       },
       required: ["tickere"],
@@ -43,7 +43,7 @@ const VERKTOY = [
     inputSchema: {
       type: "object",
       properties: {
-        ticker: { type: "string", description: "Ticker som EQNR eller EQNR.OL." },
+        ticker: { type: "string", description: "Ticker som EQNR eller EQNR.OL. Amerikanske: NVDA.US." },
         intervall: { type: "string", enum: ["1m", "2m", "5m", "15m"], default: "5m" },
       },
       required: ["ticker"],
@@ -56,7 +56,8 @@ const VERKTOY = [
 function yahooSymbol(t) {
   const s = String(t || "").trim().toUpperCase();
   if (!/^[A-Z0-9][A-Z0-9.\-^=]{0,19}$/.test(s)) throw new Error(`Ugyldig ticker: ${t}`);
-  return s.includes(".") ? s : `${s}.OL`;
+  if (s.endsWith(".US")) return s.slice(0, -3); // amerikanske aksjer: NVDA.US -> NVDA
+  return s.includes(".") || s.startsWith("^") ? s : `${s}.OL`;
 }
 
 async function hentChart(symbol, intervall) {

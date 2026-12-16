@@ -30,4 +30,6 @@ console.log("svarstørrelse intradag:", JSON.stringify(j).length, "byte");
 const feil = await w.fetch(new Request("https://x.workers.dev/mcp/feil", { method: "POST", body: "{}" }), env);
 sjekk("feil nøkkel gir 404", feil.status === 404);
 [s, j] = await post({ jsonrpc: "2.0", id: 5, method: "tools/call", params: { name: "siste_kurs", arguments: { tickere: ["EQ NR"] } } });
+[s, j] = await post({ jsonrpc: "2.0", id: 6, method: "tools/call", params: { name: "siste_kurs", arguments: { tickere: ["NVDA.US"] } } });
+sjekk("NVDA.US gir NVDA", j.result.structuredContent.kurser[0].ticker === "NVDA" && j.result.structuredContent.kurser[0].siste > 0);
 sjekk("ugyldig ticker håndteres", j.result.structuredContent.kurser[0].feil.startsWith("Ugyldig"));

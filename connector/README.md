@@ -12,7 +12,7 @@ sluttkurs og dagsvolum herfra er de samme som der etter sluttauksjonen.
 - `../poc/kurstest.html` – testsiden, publisert som egen Claude-side.
 
 Verktøy: `siste_kurs { tickere: [...] }` og `intradag { ticker, intervall }`. Tickere uten
-punktum får `.OL`. Status `stengt_endelig` betyr at sluttauksjonen er registrert og at `siste`
+punktum får `.OL`; amerikanske aksjer skrives `NVDA.US`. Status `stengt_endelig` betyr at sluttauksjonen er registrert og at `siste`
 er dagens sluttkurs.
 
 Merk: volumet i Yahoos minuttsøyler stemmer ikke med dagsvolumet. Bruk feltet `volum`
