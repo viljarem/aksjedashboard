@@ -11,8 +11,9 @@
 // Kursene er Yahoos (for Oslo Børs vanligvis forsinket). De er et tillegg i appen;
 // screener, lister og signaler bygger fortsatt på sluttkursene i kurs-data.
 
-const VERSJON = "0.1.1";
-const MAKS_TICKERE = 60;
+const VERSJON = "0.1.2";
+const MAKS_TICKERE = 40; // Cloudflare gratis: høyst 50 utgående kall per forespørsel
+const CACHE_SEK = 30; // samme kurs deles i 30 s mellom vinduer og enheter, så Yahoo får færre kall
 
 const VERKTOY = [
   {
@@ -60,8 +61,20 @@ function yahooSymbol(t) {
   return s.includes(".") || s.startsWith("^") ? s : `${s}.OL`;
 }
 
+// Minne i workeren (lever så lenge Cloudflare holder den varm). Virker også på workers.dev,
+// der Cloudflares cache ikke er slått på.
+const MINNE = new Map();
+
 async function hentChart(symbol, intervall) {
   const sti = `/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${intervall}&range=1d&includePrePost=false`;
+  const iMinne = MINNE.get(sti);
+  if (iMinne && Date.now() - iMinne.t < CACHE_SEK * 1000) return iMinne.res;
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const nokkel = new Request(`https://kurs-cache.local${sti}`);
+  if (cache) {
+    const treff = await cache.match(nokkel);
+    if (treff) return treff.json();
+  }
   let sisteFeil;
   for (const vert of ["query1.finance.yahoo.com", "query2.finance.yahoo.com"]) {
     try {
@@ -73,10 +86,16 @@ async function hentChart(symbol, intervall) {
       const j = await r.json();
       const res = j?.chart?.result?.[0];
       if (!res) throw new Error(j?.chart?.error?.description || `Ingen data for ${symbol}`);
+      MINNE.set(sti, { t: Date.now(), res });
+      if (MINNE.size > 500) MINNE.delete(MINNE.keys().next().value);
+      if (cache) {
+        const lagre = new Response(JSON.stringify(res), { headers: { "Cache-Control": `max-age=${CACHE_SEK}` } });
+        await cache.put(nokkel, lagre).catch(() => {});
+      }
       return res;
     } catch (e) {
       sisteFeil = e;
-      if (String(e.message).startsWith("Fant ikke")) break;
+      if (String(e.message).startsWith("Fant ikke") || String(e.message).includes("429")) break;
     }
   }
   throw sisteFeil;
