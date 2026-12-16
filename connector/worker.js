@@ -1,0 +1,227 @@
+// Kurs-connector: en liten MCP-server (Streamable HTTP, bare JSON-svar) for Cloudflare Workers.
+// Henter kurser fra Yahoo Finance sitt chart-endepunkt. Ingen Claude-modell er involvert:
+// Claude-siden kaller verktøyene direkte via claude.ai-connectoren.
+//
+// Adresse: https://<worker>.workers.dev/mcp/<NOKKEL>   (NOKKEL settes som hemmelig variabel)
+//
+// Verktøy:
+//   siste_kurs { tickere: ["EQNR", "DNB", ...] }   siste kurs, endring og status per ticker
+//   intradag   { ticker: "EQNR", intervall: "1m" | "5m" }   dagens søyler (tid, o, h, l, c, v)
+//
+// Kursene er Yahoos (for Oslo Børs vanligvis forsinket). De er et tillegg i appen;
+// screener, lister og signaler bygger fortsatt på sluttkursene i kurs-data.
+
+const VERSJON = "0.1.0";
+const MAKS_TICKERE = 60;
+
+const VERKTOY = [
+  {
+    name: "siste_kurs",
+    description:
+      "Siste kurs for én eller flere aksjer på Oslo Børs (Yahoo, forsinket). " +
+      "Gir siste, forrige sluttkurs, endring i prosent, dagens høy/lav/volum, tidspunkt og status.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tickere: {
+          type: "array",
+          items: { type: "string" },
+          minItems: 1,
+          maxItems: MAKS_TICKERE,
+          description: "Tickere som EQNR eller EQNR.OL. Uten punktum legges .OL til.",
+        },
+      },
+      required: ["tickere"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+  {
+    name: "intradag",
+    description:
+      "Dagens kursutvikling for én aksje på Oslo Børs (Yahoo, forsinket), som søyler med tid, open, høy, lav, close og volum.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        ticker: { type: "string", description: "Ticker som EQNR eller EQNR.OL." },
+        intervall: { type: "string", enum: ["1m", "2m", "5m", "15m"], default: "5m" },
+      },
+      required: ["ticker"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, openWorldHint: true },
+  },
+];
+
+function yahooSymbol(t) {
+  const s = String(t || "").trim().toUpperCase();
+  if (!/^[A-Z0-9][A-Z0-9.\-^=]{0,19}$/.test(s)) throw new Error(`Ugyldig ticker: ${t}`);
+  return s.includes(".") ? s : `${s}.OL`;
+}
+
+async function hentChart(symbol, intervall) {
+  const sti = `/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${intervall}&range=1d&includePrePost=false`;
+  let sisteFeil;
+  for (const vert of ["query1.finance.yahoo.com", "query2.finance.yahoo.com"]) {
+    try {
+      const r = await fetch(`https://${vert}${sti}`, {
+        headers: { "User-Agent": "Mozilla/5.0 (kurs-connector)", Accept: "application/json" },
+      });
+      if (r.status === 404) throw new Error(`Fant ikke ${symbol} hos Yahoo`);
+      if (!r.ok) throw new Error(`Yahoo svarte ${r.status}`);
+      const j = await r.json();
+      const res = j?.chart?.result?.[0];
+      if (!res) throw new Error(j?.chart?.error?.description || `Ingen data for ${symbol}`);
+      return res;
+    } catch (e) {
+      sisteFeil = e;
+      if (String(e.message).startsWith("Fant ikke")) break;
+    }
+  }
+  throw sisteFeil;
+}
+
+const iso = (s) => (s ? new Date(s * 1000).toISOString() : null);
+const rund = (x, d = 4) => (x == null || !isFinite(x) ? null : Math.round(x * 10 ** d) / 10 ** d);
+
+// Status ut fra Yahoos handelsperiode. "stengt_endelig" betyr at sluttauksjonen er registrert
+// (siste handel etter ordinær slutt), og at "siste" da er dagens sluttkurs hos Yahoo.
+function status(meta, naa) {
+  const p = meta.currentTradingPeriod?.regular;
+  const t = meta.regularMarketTime;
+  if (!p || !t) return "ukjent";
+  if (naa < p.start) return t < p.start ? "for_apning" : "ukjent";
+  if (naa < p.end) return "apen";
+  if (t >= p.end) return "stengt_endelig";
+  return naa > p.end + 30 * 60 ? "stengt" : "sluttauksjon";
+}
+
+function oppsummer(meta, naa) {
+  const siste = meta.regularMarketPrice;
+  const forrige = meta.chartPreviousClose ?? meta.previousClose;
+  return {
+    ticker: meta.symbol,
+    navn: meta.shortName || meta.longName || null,
+    valuta: meta.currency || null,
+    siste: rund(siste),
+    forrige_close: rund(forrige),
+    endring_pst: forrige ? rund(((siste - forrige) / forrige) * 100, 2) : null,
+    hoy: rund(meta.regularMarketDayHigh),
+    lav: rund(meta.regularMarketDayLow),
+    volum: meta.regularMarketVolume ?? null,
+    tid: iso(meta.regularMarketTime),
+    alder_sek: meta.regularMarketTime ? Math.max(0, Math.round(naa - meta.regularMarketTime)) : null,
+    status: status(meta, naa),
+    apner: iso(meta.currentTradingPeriod?.regular?.start),
+    stenger: iso(meta.currentTradingPeriod?.regular?.end),
+  };
+}
+
+async function sisteKurs(args) {
+  const liste = Array.isArray(args?.tickere) ? args.tickere : [];
+  if (!liste.length) throw new Error("tickere mangler");
+  if (liste.length > MAKS_TICKERE) throw new Error(`Høyst ${MAKS_TICKERE} tickere per kall`);
+  const naa = Date.now() / 1000;
+  const svar = await Promise.all(
+    [...new Set(liste.map((t) => String(t).trim().toUpperCase()))].map(async (t) => {
+      try {
+        return oppsummer((await hentChart(yahooSymbol(t), "1d")).meta, naa);
+      } catch (e) {
+        return { ticker: t, feil: String(e.message || e) };
+      }
+    }),
+  );
+  return { hentet: new Date(naa * 1000).toISOString(), kilde: "Yahoo Finance", kurser: svar };
+}
+
+async function intradag(args) {
+  const sym = yahooSymbol(args?.ticker);
+  const intervall = ["1m", "2m", "5m", "15m"].includes(args?.intervall) ? args.intervall : "5m";
+  const naa = Date.now() / 1000;
+  const res = await hentChart(sym, intervall);
+  const q = res.indicators?.quote?.[0] || {};
+  const ts = res.timestamp || [];
+  const soyler = [];
+  for (let i = 0; i < ts.length; i++) {
+    if (q.close?.[i] == null) continue;
+    soyler.push([ts[i] * 1000, rund(q.open[i]), rund(q.high[i]), rund(q.low[i]), rund(q.close[i]), q.volume?.[i] ?? 0]);
+  }
+  return {
+    hentet: new Date(naa * 1000).toISOString(),
+    kilde: "Yahoo Finance",
+    intervall,
+    ...oppsummer(res.meta, naa),
+    felt: ["tid_ms", "open", "hoy", "lav", "close", "volum"],
+    soyler,
+  };
+}
+
+async function kjorVerktoy(navn, args) {
+  if (navn === "siste_kurs") return sisteKurs(args);
+  if (navn === "intradag") return intradag(args);
+  const e = new Error(`Ukjent verktøy: ${navn}`);
+  e.rpc = -32602;
+  throw e;
+}
+
+async function rpc(m) {
+  const id = m?.id;
+  const ok = (result) => ({ jsonrpc: "2.0", id, result });
+  const feil = (code, message) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
+  if (!m || m.jsonrpc !== "2.0" || typeof m.method !== "string") return feil(-32600, "Ugyldig forespørsel");
+  if (id === undefined) return null; // varsel (f.eks. notifications/initialized): ingen svar
+  switch (m.method) {
+    case "initialize":
+      return ok({
+        protocolVersion: m.params?.protocolVersion || "2025-06-18",
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: "kurs-connector", title: "Kurser", version: VERSJON },
+        instructions: "Forsinkede kurser fra Yahoo Finance for Oslo Børs. Bare lesing.",
+      });
+    case "ping":
+      return ok({});
+    case "tools/list":
+      return ok({ tools: VERKTOY });
+    case "tools/call":
+      try {
+        const data = await kjorVerktoy(m.params?.name, m.params?.arguments || {});
+        return ok({ content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data });
+      } catch (e) {
+        if (e.rpc) return feil(e.rpc, e.message);
+        return ok({ content: [{ type: "text", text: String(e.message || e) }], isError: true });
+      }
+    default:
+      return feil(-32601, `Ukjent metode: ${m.method}`);
+  }
+}
+
+const json = (body, status = 200, extra = {}) =>
+  new Response(body == null ? null : JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...extra },
+  });
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!env.NOKKEL || env.NOKKEL.length < 16) return json({ feil: "NOKKEL er ikke satt (minst 16 tegn)" }, 500);
+    if (url.pathname !== `/mcp/${env.NOKKEL}`) return new Response("Not found", { status: 404 });
+    if (request.method === "GET") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
+    if (request.method === "DELETE") return new Response(null, { status: 204 });
+    if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
+
+    let body;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Ugyldig JSON" } }, 400);
+    }
+    const sid = { "Mcp-Session-Id": request.headers.get("Mcp-Session-Id") || crypto.randomUUID() };
+    if (Array.isArray(body)) {
+      const svar = (await Promise.all(body.map(rpc))).filter(Boolean);
+      return svar.length ? json(svar, 200, sid) : new Response(null, { status: 202, headers: sid });
+    }
+    const svar = await rpc(body);
+    return svar ? json(svar, 200, sid) : new Response(null, { status: 202, headers: sid });
+  },
+};
