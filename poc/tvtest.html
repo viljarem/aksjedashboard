@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TradingView-test</title>
+<meta name="claude:search" content="Testside som sjekker om en Claude-side kan lese TradingView-watchlister og kursalarmer gjennom en connector, uten at noe endres. Viser hvilke verktøy siden får, K2-watchlistene med symboler og K2-alarmene i tabeller.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--kort:light-dark(#fff,#1c1c1e);--ink:light-dark(#1c1c1e,#f2f2f7);--dim:light-dark(#6e6e73,#98989d);--linje:light-dark(#d1d1d6,#38383a);--bla:light-dark(#007aff,#0a84ff);--gronn:light-dark(#248a3d,#30d158);--rod:light-dark(#d70015,#ff453a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:34px;line-height:1.1;margin:0 0 4px}h2{font-size:20px;margin:0 0 12px}p{margin:0 0 8px}
+.dim{color:var(--dim)}.ok{color:var(--gronn)}.feil{color:var(--rod)}
+.kort{background:var(--kort);border-radius:14px;padding:16px;margin-top:16px}
+button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:0;background:var(--bla);color:#fff;font-weight:600;padding:0 16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bla);outline-offset:2px}
+ul{margin:0;padding-left:20px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--linje);vertical-align:top}
+th{font-size:13px;color:var(--dim);font-weight:500}
+.scroll{overflow-x:auto}
+pre{overflow-x:auto;font-size:12px;background:var(--bg);padding:10px;border-radius:8px;max-height:320px}
+.sym{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>TradingView-test</h1>
+<p class="dim">Sjekker om appen kan nå TradingView-connectoren din uten Claude. Siden har bare fått lov til å <b>lese</b> watchlister og alarmer, så den kan ikke endre noe. Hver lesing teller med på TradingView-koblingens dagstak.</p>
+
+<section class="kort">
+  <h2>1. Hvilke connectorer siden ser</h2>
+  <div id="servere" class="dim">Ser etter connectorer …</div>
+</section>
+
+<section class="kort">
+  <h2>2. Les fra TradingView</h2>
+  <p class="dim">To kall: watchlister og alarmer.</p>
+  <button id="les" disabled>Les watchlister og alarmer</button>
+  <p id="status" style="margin-top:12px"></p>
+</section>
+
+<section class="kort" id="listerKort" hidden>
+  <h2>K2-watchlister</h2>
+  <div class="scroll"><table><thead><tr><th>Liste</th><th>Antall</th><th>Symboler</th></tr></thead><tbody id="lister"></tbody></table></div>
+  <p class="dim" id="andre" style="margin-top:8px"></p>
+</section>
+
+<section class="kort" id="alarmKort" hidden>
+  <h2>K2-alarmer</h2>
+  <div class="scroll"><table><thead><tr><th>Navn</th><th>Aktiv</th></tr></thead><tbody id="alarmer"></tbody></table></div>
+  <p class="dim" id="andreAlarmer" style="margin-top:8px"></p>
+</section>
+
+<section class="kort">
+  <h2>Detaljer</h2>
+  <details><summary>Verktøy og skjema</summary><pre id="skjema">–</pre></details>
+  <details><summary>Rådata fra siste lesing</summary><pre id="raa">–</pre></details>
+</section>
+</main>
+
+<script>
+{
+const NAVN = ["Tradingview", "TradingView MCP"];
+const T_LISTER = "mcp-watchlist-list-watchlists", T_ALARMER = "mcp-tv-list-alerts";
+const K2 = ["K2 Nær brudd", "K2 Kjøpbar", "K2 Åpne", "K2 Uten volum"];
+const $ = (i) => document.getElementById(i);
+let mcp = null, server = null;
+
+const FEIL = {
+  server_not_connected: "Connectoren er ikke koblet til for denne siden.",
+  needs_reauth: "TradingView-connectoren må kobles til på nytt i claude.ai: Innstillinger → Connectors.",
+  not_in_manifest: "Siden fikk ikke lov til å bruke connectoren (avslått eller slått av for siden).",
+  approval_required: "Trenger din godkjenning. Trykk knappen igjen og godkjenn.",
+  blocked_by_policy: "Verktøyet er ikke tilgjengelig for sider.",
+  selection_required: "Du har flere connectorer med dette navnet. Velg én når Claude spør.",
+  server_unavailable: "TradingView-connectoren svarte ikke. Prøv igjen om litt.",
+  tool_error: "TradingView svarte med feil",
+};
+const feiltekst = (e) => (FEIL[e.code] || `Feil (${e.code})`) + (e.code === "tool_error" || !FEIL[e.code] ? `: ${e.message || ""}` : "");
+
+// Alle tekstblokker som JSON der det går (noen connectorer svarer med én blokk per element).
+function data(res) {
+  if (res.structuredContent) return res.structuredContent;
+  const blokker = (res.content || []).filter((c) => c.type === "text").map((c) => { try { return JSON.parse(c.text); } catch { return c.text; } });
+  return blokker.length === 1 ? blokker[0] : blokker;
+}
+// Finn første liste av objekter i et svar, uansett innpakning.
+function finnListe(x) {
+  if (Array.isArray(x)) return x.some((e) => e && typeof e === "object") ? x : null;
+  if (x && typeof x === "object") for (const v of Object.values(x)) { const l = finnListe(v); if (l) return l; }
+  return null;
+}
+const navnPaa = (o) => o?.name ?? o?.title ?? o?.alert_name ?? o?.description ?? "";
+const symbolerI = (o) => (o?.symbols ?? o?.items ?? o?.tickers ?? []).map((s) => typeof s === "string" ? s : s?.symbol ?? s?.ticker ?? JSON.stringify(s));
+const td = (t, kl) => { const e = document.createElement("td"); e.textContent = t; if (kl) e.className = kl; return e; };
+const rad = (...celler) => { const r = document.createElement("tr"); r.append(...celler); return r; };
+
+async function finnServer() {
+  try {
+    const { servers } = await mcp.listTools();
+    const ul = document.createElement("ul");
+    for (const s of servers) {
+      const li = document.createElement("li");
+      li.textContent = `${s.server}: ${s.authStatus === "connected" ? "koblet til" : s.authStatus === "needs_reauth" ? "må kobles til på nytt" : "ikke spurt ennå"}, ${s.tools.length} verktøy (${s.tools.map((t) => t.name).join(", ") || "ingen"})`;
+      ul.append(li);
+    }
+    $("servere").replaceChildren(servers.length ? ul : document.createTextNode("Ingen av connectorene siden spør etter er koblet til hos deg."));
+    const kandidater = servers.filter((s) => NAVN.includes(s.server) && s.tools.length);
+    server = (kandidater.find((s) => s.authStatus === "connected") || kandidater[0])?.server || null;
+    $("les").disabled = !server;
+    if (!server) $("status").textContent = "Fant ingen TradingView-connector med navnet «Tradingview» eller «TradingView MCP».";
+  } catch (e) { $("servere").textContent = feiltekst(e); $("servere").className = "feil"; }
+}
+
+$("les").addEventListener("click", async () => {
+  $("les").disabled = true;
+  $("status").className = ""; $("status").textContent = `Leser fra «${server}» …`;
+  const raa = {};
+  try {
+    const rl = await mcp.callTool(server, T_LISTER, {});
+    raa.watchlister = data(rl);
+    const lister = finnListe(raa.watchlister) || [];
+    const k2 = K2.map((n) => lister.find((l) => navnPaa(l) === n));
+    $("lister").replaceChildren(...K2.map((n, i) => k2[i]
+      ? rad(td(n), td(String(symbolerI(k2[i]).length)), td(symbolerI(k2[i]).join(", ") || "(tom eller ikke med i svaret)", "sym"))
+      : rad(td(n), td("–"), td("Fant ikke listen", "feil"))));
+    $("andre").textContent = `${lister.length} watchlister totalt. Andre lister vises ikke og røres ikke.`;
+    $("listerKort").hidden = false;
+
+    const ra = await mcp.callTool(server, T_ALARMER, {});
+    raa.alarmer = data(ra);
+    const alarmer = finnListe(raa.alarmer) || [];
+    const k2a = alarmer.filter((a) => String(navnPaa(a)).startsWith("K2 "));
+    $("alarmer").replaceChildren(...(k2a.length ? k2a.map((a) => rad(td(navnPaa(a)), td(a.active === false ? "Nei" : a.active === true ? "Ja" : "?"))) : [rad(td("Ingen K2-alarmer funnet"), td(""))]));
+    $("andreAlarmer").textContent = `${alarmer.length} alarmer totalt, ${k2a.length} med K2-navn.`;
+    $("alarmKort").hidden = false;
+
+    $("status").className = "ok";
+    $("status").textContent = `Det virker: siden leste ${lister.length} watchlister og ${alarmer.length} alarmer fra TradingView uten Claude.`;
+  } catch (e) {
+    $("status").className = "feil"; $("status").textContent = feiltekst(e);
+  } finally {
+    $("raa").textContent = JSON.stringify(raa, null, 1).slice(0, 20000);
+    $("les").disabled = !server;
+    visSkjema();
+  }
+});
+
+async function visSkjema() {
+  if (!server) return;
+  const ut = {};
+  for (const t of [T_LISTER, T_ALARMER]) { try { const d = await mcp.describeTool(server, t); ut[t] = { beskrivelse: d.description, input: d.inputSchema }; } catch (e) { ut[t] = `ikke tilgjengelig (${e.code})`; } }
+  $("skjema").textContent = JSON.stringify(ut, null, 1);
+}
+
+(async () => {
+  try { mcp = await window.claude?.use?.("mcp"); } catch { mcp = null; }
+  if (!mcp) { $("servere").textContent = "Connectorer er ikke tilgjengelige i denne visningen. Åpne siden i Claude, innlogget som eieren."; $("servere").className = "feil"; return; }
+  finnServer();
+})();
+}
+</script>
+</body>
+</html>
