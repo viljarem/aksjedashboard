@@ -280,6 +280,8 @@ svg.spark{width:84px;height:24px;display:block}
 .chartkontroll .seg.liten{flex:0 0 auto}
 .chartkontroll .seg.liten > button{min-width:34px}
 #graf .highcharts-container.skala{cursor:ew-resize!important}
+#graf .highcharts-container.prisskala{cursor:ns-resize!important}
+.yauto{position:absolute;z-index:4;height:22px;padding:0 7px;border:0;border-radius:6px;background:var(--fyll);color:var(--aksent);font:600 11px var(--font);cursor:pointer}
 .cikon{width:28px;height:24px;flex:0 0 28px}
 .lrad .hake{margin-left:auto;color:var(--aksent);font-weight:700;font-size:17px}
 .lrad[aria-pressed="false"] .hake{visibility:hidden}
@@ -973,7 +975,7 @@ function visChartArk(knapp) {
   const sw = (k, n, o) => lBryter("data-ind", k, n, o);
   visArk("Indikatorer og visning",
     lGruppe("Visning", lSeg("data-ind", "type", "Graftype", [["candlestick", "Candlestick"], ["line", "Linje"]]) + lSeg("data-ind", "intervall", "Intervall", [["D", "Dag"], ["U", "Uke"]]) + sw("log", "Logaritmisk prisakse", {s: "Like prosentvise endringer får lik høyde"}),
-      "Dra i datoene under grafen for å endre skalaen. Dra grafen mot venstre for å få plass til å tegne fram i tid.") +
+      "Dra i datoene under grafen for å endre tidsskalaen, og i prisaksen til høyre for å strekke ut eller klemme sammen candles. Da kan du også dra chartet opp og ned. Dra grafen mot venstre for å få plass til å tegne fram i tid.") +
     lGruppe("Farger på candles", CANDLER.map(([k, n, s2]) => '<button class="lrad" data-candle="' + k + '" aria-pressed="' + ((I.candle || "std") === k) + '">' + candleIkon(k) + '<span class="lt">' + n + (s2 ? "<small>" + s2 + "</small>" : "") + '</span><span class="hake" aria-hidden="true">✓</span></button>').join("") +
       '<div class="lrad cvelg"><span class="lt">Egen opp og ned</span><label>Opp<input type="color" data-cfarge="cOpp" value="' + (I.cOpp || css("--opp")) + '"></label><label>Ned<input type="color" data-cfarge="cNed" value="' + (I.cNed || css("--ned")) + '"></label></div>') +
     lGruppe("Glidende snitt", SNITT.map(([k, n, c, , e]) => sw(k, n, {c: c || "var(--dempet)", s: k === "sma50" ? "Salgslinjen i K2" : e ? "Eksponentielt, stiplet linje" : ""})).join("")) +
@@ -1318,6 +1320,42 @@ function skalaDrag(g, steg) {
   const slutt = () => { sd = null; };
   c.addEventListener("pointerup", slutt, true); c.addEventListener("pointercancel", slutt, true); c.addEventListener("touchend", slutt, true);
   c.addEventListener("dblclick", e => { if (sone(e.clientX, e.clientY)) { e.stopPropagation(); settPeriode(PERAKTIV != null ? PERAKTIV : (+I.periode || 2), false); } }, true);
+  prisDrag(g);
+}
+/* Prisaksen: dra opp i tallene til høyre for å strekke ut candles, ned for å klemme dem sammen. Da slås automatisk skala av,
+   og chartet kan dras opp og ned. «Auto» eller dobbeltklikk på prisaksen setter den tilbake. */
+function prisDrag(g) {
+  const c = g.container, ya = g.yAxis[0], L = v => I.log ? Math.log10(v) : v, Li = v => I.log ? Math.pow(10, v) : v;
+  let sy = null, raf = 0;
+  const auto = document.createElement("button"); auto.className = "yauto"; auto.type = "button"; auto.textContent = "Auto"; auto.title = "Automatisk prisakse"; auto.hidden = true; c.appendChild(auto);
+  const plasser = () => { auto.style.top = Math.round(ya.top + ya.height - 26) + "px"; auto.style.left = Math.round(g.plotLeft + g.plotWidth + 4) + "px"; };
+  const settAuto = () => { g.yManuell = false; auto.hidden = true; ya.setExtremes(null, null, true, false); };
+  auto.addEventListener("pointerdown", e => e.stopPropagation(), true); auto.addEventListener("mousedown", e => e.stopPropagation(), true); auto.addEventListener("touchstart", e => e.stopPropagation(), {capture: true, passive: true});
+  auto.addEventListener("click", e => { e.stopPropagation(); settAuto(); });
+  const pos = (cx, cy) => { const r = c.getBoundingClientRect(); return [cx - r.left, cy - r.top]; };
+  const iAkse = (cx, cy, t) => { if (t && t.closest && t.closest(".yauto")) return false; const [x, y] = pos(cx, cy); return x > g.plotLeft + g.plotWidth && y > ya.top && y < ya.top + ya.height; };
+  const iPris = (cx, cy) => { const [x, y] = pos(cx, cy); return x > g.plotLeft && x < g.plotLeft + g.plotWidth && y > ya.top && y < ya.top + ya.height; };
+  const tegner = t => !!$("#verktoy .aktiv") || !!(t && t.closest && t.closest(".highcharts-annotation, .highcharts-control-points, .highcharts-annotation-label"));
+  const start = (type, cy) => { const e = ya.getExtremes(); sy = {type, y: cy, lo: L(e.min), hi: L(e.max)}; };
+  const flytt = cy => { if (!sy) return; const dy = cy - sy.y; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+    if (!sy) return; let lo, hi;
+    if (sy.type === "skala") { const m = (sy.lo + sy.hi) / 2, h = (sy.hi - sy.lo) / 2 * Math.exp(dy / 150); lo = m - h; hi = m + h; }
+    else { const d = dy / ya.height * (sy.hi - sy.lo); lo = sy.lo + d; hi = sy.hi + d; }
+    g.yManuell = true; plasser(); auto.hidden = false; ya.setExtremes(Li(lo), Li(hi), true, false); }); };
+  c.addEventListener("pointerdown", e => {
+    if (e.button > 0 || e.pointerType === "touch") return;
+    if (iAkse(e.clientX, e.clientY, e.target)) { e.stopPropagation(); e.preventDefault(); start("skala", e.clientY); try { c.setPointerCapture(e.pointerId); } catch (x) {} }
+    else if (g.yManuell && iPris(e.clientX, e.clientY) && !tegner(e.target)) start("pan", e.clientY);
+  }, true);
+  c.addEventListener("mousedown", e => { if (iAkse(e.clientX, e.clientY, e.target)) e.stopPropagation(); }, true);
+  c.addEventListener("touchstart", e => { const t = e.touches[0]; if (e.touches.length !== 1 || !t) { sy = null; return; }
+    if (iAkse(t.clientX, t.clientY, e.target)) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); start("skala", t.clientY); }
+    else if (g.yManuell && iPris(t.clientX, t.clientY) && !tegner(e.target)) start("pan", t.clientY); }, {capture: true, passive: false});
+  c.addEventListener("touchmove", e => { if (sy && e.touches.length === 1) { if (sy.type === "skala") { e.stopPropagation(); if (e.cancelable) e.preventDefault(); } flytt(e.touches[0].clientY); } else sy = null; }, {capture: true, passive: false});
+  c.addEventListener("pointermove", e => { if (e.pointerType === "touch") return; if (sy) { if (sy.type === "skala") e.stopPropagation(); flytt(e.clientY); } else c.classList.toggle("prisskala", iAkse(e.clientX, e.clientY)); }, true);
+  const slutt = () => { sy = null; };
+  c.addEventListener("pointerup", slutt, true); c.addEventListener("pointercancel", slutt, true); c.addEventListener("touchend", slutt, true);
+  c.addEventListener("dblclick", e => { if (iAkse(e.clientX, e.clientY)) { e.stopPropagation(); settAuto(); } }, true);
 }
 function merkIntervall() { document.querySelectorAll("#intervall [data-int]").forEach(b => b.setAttribute("aria-pressed", b.dataset.int === (I.intervall === "U" ? "U" : "D"))); }
 function tegnSide(f, r) {
