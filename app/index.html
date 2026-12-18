@@ -17,7 +17,7 @@
   --bg:#F2F2F7; --flate:#FFFFFF; --flate2:#EFEFF4; --fyll:rgba(118,118,128,.12); --fyll2:rgba(118,118,128,.08);
   --blekk:#1C1C1E; --dempet:#6C6C70; --linje:#E2E2E7; --linje2:#C9C9CE;
   --aksent:#007AFF; --aksent-blekk:#FFFFFF;
-  --opp:#1F9D4F; --ned:#E5352B; --c40:#0A8FC7; --vcp:#A24BD8; --lv:#B98300; --setup:#F07C00; --forl:#007AFF;
+  --opp:#1F9D4F; --ned:#E5352B; --c40:#0A8FC7; --vcp:#A24BD8; --lv:#B98300; --setup:#F07C00; --forl:#007AFF; --kopp:#0E9C8B; --st1:#8E8E93;
   --stolpe:rgba(246,246,248,.86); --bar:rgba(255,255,255,.78); --segvalgt:#FFFFFF;
   --skygge:0 1px 2px rgba(0,0,0,.04),0 1px 1px rgba(0,0,0,.02);
   --skygge-hoy:0 12px 40px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.06);
@@ -30,7 +30,7 @@
     --bg:#000000; --flate:#1C1C1E; --flate2:#2C2C2E; --fyll:rgba(118,118,128,.24); --fyll2:rgba(118,118,128,.16);
     --blekk:#F5F5F7; --dempet:#98989F; --linje:#2E2E31; --linje2:#48484A;
     --aksent:#0A84FF; --aksent-blekk:#FFFFFF;
-    --opp:#30D158; --ned:#FF453A; --c40:#64D2FF; --vcp:#BF5AF2; --lv:#FFD60A; --setup:#FF9F0A; --forl:#0A84FF;
+    --opp:#30D158; --ned:#FF453A; --c40:#64D2FF; --vcp:#BF5AF2; --lv:#FFD60A; --setup:#FF9F0A; --forl:#0A84FF; --kopp:#3DD6C0; --st1:#98989D;
     --stolpe:rgba(22,22,24,.86); --bar:rgba(22,22,24,.78); --segvalgt:#636366;
     --skygge:none; --skygge-hoy:0 12px 40px rgba(0,0,0,.6); color-scheme:dark;
   }
@@ -39,7 +39,7 @@
   --bg:#000000; --flate:#1C1C1E; --flate2:#2C2C2E; --fyll:rgba(118,118,128,.24); --fyll2:rgba(118,118,128,.16);
   --blekk:#F5F5F7; --dempet:#98989F; --linje:#2E2E31; --linje2:#48484A;
   --aksent:#0A84FF; --aksent-blekk:#FFFFFF;
-  --opp:#30D158; --ned:#FF453A; --c40:#64D2FF; --vcp:#BF5AF2; --lv:#FFD60A; --setup:#FF9F0A; --forl:#0A84FF;
+  --opp:#30D158; --ned:#FF453A; --c40:#64D2FF; --vcp:#BF5AF2; --lv:#FFD60A; --setup:#FF9F0A; --forl:#0A84FF; --kopp:#3DD6C0; --st1:#98989D;
   --stolpe:rgba(22,22,24,.86); --bar:rgba(22,22,24,.78); --segvalgt:#636366;
   --skygge:none; --skygge-hoy:0 12px 40px rgba(0,0,0,.6); color-scheme:dark;
 }
@@ -47,7 +47,7 @@
   --bg:#FAF0E6; --flate:#FFFAF5; --flate2:#F6E6D8; --fyll:rgba(150,90,60,.12); --fyll2:rgba(150,90,60,.07);
   --blekk:#35203F; --dempet:#7D6173; --linje:#EFDccd; --linje2:#E0C3AE;
   --aksent:#D2491F; --aksent-blekk:#FFFFFF;
-  --opp:#14805F; --ned:#CC2B3E; --c40:#00809E; --vcp:#8A3FE0; --lv:#9A6F00; --setup:#C86A00; --forl:#3A62C4;
+  --opp:#14805F; --ned:#CC2B3E; --c40:#00809E; --vcp:#8A3FE0; --lv:#9A6F00; --setup:#C86A00; --forl:#3A62C4; --kopp:#007A6C; --st1:#6E6E73;
   --stolpe:rgba(248,234,222,.88); --bar:rgba(255,248,240,.8); --segvalgt:#FFFAF5;
   --skygge:0 1px 2px rgba(90,40,30,.06); --skygge-hoy:0 12px 40px rgba(90,40,30,.18); color-scheme:light;
 }
@@ -261,6 +261,7 @@ tbody tr.klikk:active td{background:var(--fyll)}
 .eflagre{display:inline-flex;gap:6px;align-items:center}.eflagre input{width:170px}
 .efegne{display:inline-flex;flex-wrap:wrap;gap:6px}.efpille button{border:0;background:none;color:inherit;padding:0 0 0 2px;font-weight:700}
 .efinfo{font-size:12.5px;margin:10px 0 0;line-height:1.45}
+.st.khst{--c:var(--kopp)}
 @media (max-width:760px){.regel{padding-bottom:10px;border-bottom:1px solid var(--linje)}.regel select[data-ef=a]{max-width:none}.eflagre{flex:1 1 auto}.eflagre input{flex:1;width:auto}}
 .filterknapp svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 .merke-tall{background:var(--aksent);color:#fff;border-radius:999px;min-width:19px;height:19px;padding:0 5px;font-size:12px;display:inline-grid;place-items:center}
@@ -573,7 +574,7 @@ const KRIT = ["Close over SMA150 og SMA200", "SMA150 over SMA200", "SMA200 stige
 const STD = {tema: "auto", type: "candlestick", sma50: true, sma150: false, sma200: true, volum: true, log: false, periode: 2,
   vis40: true, visVcp: true, visHandler: true, visLv: true, visSetup: true, visTT: true, kurtasje: 29,
   sma10: false, sma20: false, ema10: false, ema21: false, bb: false, volsma: true, rsi: false, obv: false, macd: false, rsl: false, atr: false,
-  intervall: "D", candle: "std", cOpp: "", cNed: "", vbp: false};
+  intervall: "D", candle: "std", cOpp: "", cNed: "", vbp: false, stage: false, visKopp: true};
 const FSTD = {tt: 6, likvid: true, status: "alle", sok: "", sort: "rs", ned: true, vis: "liste", per: 126, eget: false, regler: []};
 let I = {...STD}, F = {...FSTD}, valgt = "";
 try { Object.assign(I, JSON.parse(localStorage.getItem("brudd.innst") || "{}")); Object.assign(F, JSON.parse(localStorage.getItem("brudd.filter") || "{}")); valgt = localStorage.getItem("brudd.valgt") || ""; } catch (e) {}
@@ -690,7 +691,7 @@ function tegnIndeks() {
 }
 
 /* ---------- screener ---------- */
-const KOL = [["t", "Aksje"], ["close", "Close", "h"], ["endring", "Dag", "h"], ["mnd", "1 mnd", "h"], ["tt", "Trend template"], ["rs", "RS", "h"], ["rvol", "Volum", "h"], ["oms", "Omsetning", "h"], ["fra_hoy", "Fra 52u høy", "h"], ["vcp_status", "VCP"], ["d40_status", "40D-base"], ["pivot", "Til pivot", "h"], ["", "60 dager"]];
+const KOL = [["t", "Aksje"], ["close", "Close", "h"], ["endring", "Dag", "h"], ["mnd", "1 mnd", "h"], ["tt", "Trend template"], ["stage", "Stage"], ["rs", "RS", "h"], ["rvol", "Volum", "h"], ["oms", "Omsetning", "h"], ["fra_hoy", "Fra 52u høy", "h"], ["vcp_status", "VCP"], ["d40_status", "40D-base"], ["kopp", "Kopp og hank"], ["pivot", "Til pivot", "h"], ["", "60 dager"]];
 const tilPivot = r => { const a = [r.vcp, r.d40].filter(w => w && w.avstand != null && w.avstand >= 0).map(w => w.avstand); return a.length ? Math.min(...a) : null; };
 
 /* ---------- eget filter: frie regler på sluttkursene, f.eks. «Kurs over SMA50» eller «Omsetning over 5 mill» ----------
@@ -703,12 +704,17 @@ const FELT = [
   ["Volum og likviditet", [["oms", "Omsetning per dag (20 d)", "mill"], ["rvol", "Relativt volum", "x"], ["vsn", "Snittvolum 50 d (aksjer)", "n"]]],
   ["Styrke", [["rs", "RS-rating", "n"], ["tt", "Trend template (0–7)", "n"], ["rsi", "RSI 14", "n"]]],
   ["Svingninger", [["atr", "ATR 14 (dagsbevegelse)", "pst"], ["volat", "Volatilitet (per år)", "pst"]]],
+  ["Mønstre", [["stage", "Stage (1–4)", "n"], ["stage_d", "Dager i stage", "n"], ["kopp", "Kopp og hank (0–4)", "n"], ["kopp_avst", "Kopp og hank: til pivot", "pst"]]],
   ["K2", [["pivot", "Til pivot", "pst"]]],
 ];
 const FELTER = new Map(FELT.flatMap(([g, a]) => a.map(([k, n, t]) => [k, {k, n, t, g}])));
 const ENHET = {pst: "%", mill: "mill kr", x: "×", n: "", pris: "kr"};
 const FERDIGE = [
-  {navn: "Stage 2", regler: [{a: "close", op: ">", b: "s50"}, {a: "s50", op: ">", b: "s150"}, {a: "s150", op: ">", b: "s200"}]},
+  {navn: "Stage 2 (Weinstein)", regler: [{a: "stage", op: "=", b: "tall", v: 2}]},
+  {navn: "Tidlig stage 2", regler: [{a: "stage", op: "=", b: "tall", v: 2}, {a: "stage_d", op: "<", b: "tall", v: 60}]},
+  {navn: "Kopp og hank under bygging", regler: [{a: "kopp", op: ">", b: "tall", v: 0}, {a: "kopp", op: "<", b: "tall", v: 4}]},
+  {navn: "Kopp og hank nær pivot", regler: [{a: "kopp", op: ">", b: "tall", v: 1}, {a: "kopp_avst", op: "<", b: "tall", v: 5}]},
+  {navn: "Snittene i rekkefølge", regler: [{a: "close", op: ">", b: "s50"}, {a: "s50", op: ">", b: "s150"}, {a: "s150", op: ">", b: "s200"}]},
   {navn: "Nær toppen", regler: [{a: "fra_hoy", op: ">", b: "tall", v: -5}, {a: "oms", op: ">", b: "tall", v: 1}]},
   {navn: "Momentum", regler: [{a: "r3m", op: ">", b: "tall", v: 20}, {a: "rs", op: ">", b: "tall", v: 80}]},
   {navn: "Tilbake til SMA50", regler: [{a: "close", op: ">", b: "s50"}, {a: "close", op: "<", b: "s50", v: 3}, {a: "s50", op: ">", b: "s200"}]},
@@ -721,11 +727,12 @@ function regelOk(r, g) {
   let b;
   if (g.b && g.b !== "tall") { const y = verdi(r, g.b); if (y == null) return false; b = y * (1 + (+g.v || 0) / 100); }
   else { if (g.v == null || g.v === "" || isNaN(+g.v)) return true; b = +g.v * (fa.t === "pst" ? .01 : fa.t === "mill" ? 1e6 : 1); }
-  return g.op === "<" ? a < b : a > b;
+  return g.op === "=" ? Math.abs(a - b) < 1e-9 : g.op === "<" ? a < b : a > b;
 }
 const aktiveRegler = () => F.eget && Array.isArray(F.regler) ? F.regler.filter(g => FELTER.has(g.a)) : [];
 function visFelt(r, k) {
   const f = FELTER.get(k), x = verdi(r, k); if (x == null) return "–";
+  if (k === "kopp") return KHNAVN[x] || "–"; if (k === "stage") return "Stage " + x; if (k === "kopp_avst") return pst0(x);
   return f.t === "pris" ? kr(x) : f.t === "pst" ? (["atr", "volat", "fra_lav", "pivot"].includes(k) ? pst0(x) : pst(x)) : f.t === "mill" ? mill(x) : f.t === "x" ? gang(x) : k === "vsn" ? mill(x) : nf(k === "rsi" ? 1 : 0).format(x);
 }
 const tallTekst = v => v == null || v === "" ? "" : String(v).replace(".", ",");
@@ -734,7 +741,7 @@ function regelHtml(g, i) {
   const valgA = FELT.map(([gr, a]) => '<optgroup label="' + gr + '">' + a.map(([k, n]) => '<option value="' + k + '"' + (k === g.a ? " selected" : "") + ">" + n + "</option>").join("") + "</optgroup>").join("");
   const valgB = '<option value="tall"' + (!g.b || g.b === "tall" ? " selected" : "") + ">verdi</option>" + (pris ? FELT[0][1].filter(([k]) => k !== g.a).map(([k, n]) => '<option value="' + k + '"' + (k === g.b ? " selected" : "") + ">" + n + "</option>").join("") : "");
   const motFelt = pris && g.b && g.b !== "tall";
-  return '<div class="regel" data-i="' + i + '"><select data-ef="a" aria-label="Felt">' + valgA + '</select><select data-ef="op" aria-label="Over eller under"><option value=">"' + (g.op !== "<" ? " selected" : "") + '>over</option><option value="<"' + (g.op === "<" ? " selected" : "") + ">under</option></select>" +
+  return '<div class="regel" data-i="' + i + '"><select data-ef="a" aria-label="Felt">' + valgA + '</select><select data-ef="op" aria-label="Over eller under"><option value=">"' + (g.op !== "<" ? " selected" : "") + '>over</option><option value="<"' + (g.op === "<" ? " selected" : "") + '>under</option><option value="="' + (g.op === "=" ? " selected" : "") + ">lik</option></select>" +
     (pris ? '<select data-ef="b" aria-label="Sammenlign med">' + valgB + "</select>" : "") +
     '<span class="regtall">' + (motFelt ? "<span>+</span>" : "") + '<input data-ef="v" inputmode="decimal" autocomplete="off" value="' + esc(tallTekst(g.v)) + '" placeholder="' + (motFelt ? "0" : "") + '" aria-label="Verdi"><span>' + (motFelt ? "%" : ENHET[fa.t]) + "</span></span>" +
     '<button class="lukk" data-ef="fjern" aria-label="Fjern regelen" title="Fjern regelen">×</button></div>';
@@ -750,7 +757,7 @@ function tegnEgetFilter() {
     '<div class="regler">' + (regler.map(regelHtml).join("") || '<p class="dempet tom">Ingen regler ennå. Legg til en regel eller velg et ferdig filter.</p>') + "</div>" +
     '<div class="effot"><button class="valg liten prim" data-ef="ny">+ Regel</button><span class="eflagre"><input data-ef="navn" placeholder="Navn på filteret" autocomplete="off" aria-label="Navn på filteret"><button class="valg liten" data-ef="lagre">Lagre</button></span>' +
     (egne.length ? '<span class="efegne">' + egne.map((x, i) => '<span class="pille efpille">' + esc(x.navn) + ' <button data-ef="slett" data-n="' + i + '" aria-label="Slett filteret ' + esc(x.navn) + '" title="Slett">×</button></span>').join("") + "</span>" : "") + "</div>" +
-    '<p class="dempet efinfo">Alle reglene må stemme, i tillegg til filtrene over. Reglene bruker sluttkursene. Prisfelt kan sammenlignes med hverandre, med et tillegg i %: «Kurs under SMA50&nbsp;+&nbsp;3&nbsp;%» betyr maks 3&nbsp;% over SMA50.</p>';
+    '<p class="dempet efinfo">Alle reglene må stemme, i tillegg til filtrene over. Reglene bruker sluttkursene. Prisfelt kan sammenlignes med hverandre, med et tillegg i %: «Kurs under SMA50&nbsp;+&nbsp;3&nbsp;%» betyr maks 3&nbsp;% over SMA50. Kopp og hank: 1 høyre side bygges, 2 hank dannes, 3 klar ved pivot, 4 ferskt brudd.</p>';
 }
 function efEndret(e) {
   const t = e.target, hva = t.dataset && t.dataset.ef; if (!hva) return false;
@@ -784,6 +791,7 @@ function filtrer() {
   if (F.status === "brudd") a = a.filter(r => r.vcp_status === 2 || r.d40_status === 2);
   if (F.status === "lv") a = a.filter(r => r.lv);
   if (F.status === "aapen") a = a.filter(r => r.aapne);
+  if (F.status === "kopp") a = a.filter(r => r.kopp);
   const regler = aktiveRegler(); if (regler.length) a = a.filter(r => regler.every(g => regelOk(r, g)));
   const v = r => typeof r[F.sort] === "string" ? r[F.sort] : verdi(r, F.sort);
   a.sort((x, y) => { const p = v(x), q2 = v(y); if (p == null) return 1; if (q2 == null) return -1; return (typeof p === "string" ? p.localeCompare(q2) : p - q2) * (F.ned ? -1 : 1); });
@@ -793,7 +801,7 @@ function filtrer() {
 function filterHtml(ark) {
   const seg = (navn, a, k, kl) => '<div class="gruppe' + (kl ? " " + kl : "") + '"><span>' + navn + '</span><div class="seg" role="group" aria-label="' + navn + '">' + a.map(([v, t, l]) => '<button data-' + k + '="' + v + '"' + (l ? ' aria-label="' + l + '"' : "") + ">" + t + "</button>").join("") + "</div></div>";
   return seg("Trend template", [[0, "Alle"], [5, "≥ 5", "Minst 5 av 7"], [6, "≥ 6", "Minst 6 av 7"], [7, "7/7"]], "tt") +
-    seg("Vis", [["alle", "Alle"], ["setup", "Setups"], ["brudd", "Brudd", "Ferske brudd"], ["lv", "Uten volum"], ["aapen", "Åpne", "Åpne handler"]], "st") +
+    seg("Vis", [["alle", "Alle"], ["setup", "Setups"], ["brudd", "Brudd", "Ferske brudd"], ["lv", "Uten volum"], ["aapen", "Åpne", "Åpne handler"], ["kopp", "Kopp og hank"]], "st") +
     (ark ? '<div class="lkort"><label class="lrad"><span class="lt">Bare likvide<small>Omsetning minst 0,5 mill kr per dag</small></span><input type="checkbox" class="sw" data-lik="1"></label></div>' : '<div class="gruppe"><button class="valg" data-lik="1" title="Bare aksjer med omsetning minst 0,5 mill kr per dag">Bare likvide</button></div>') +
     seg("Periode", [[63, "3M"], [126, "6M"], [252, "1Å"]], "per", "f-per");
 }
@@ -845,7 +853,7 @@ function visScreener() {
   $("#f-ant").textContent = liste.length + " av " + RADER.length + " aksjer";
   if (graf) { visGrafer(); return; }
   const st = (s, w) => '<span class="st s' + s + '" title="' + esc(w && w.grunn ? w.grunn : "") + '">' + (s === 2 && w ? "Ferskt brudd " + w.dager + " d" : STATUS[s].split(",")[0]) + "</span>";
-  $("#s-rader").innerHTML = liste.map(r => { const tp = tilPivot(r); return '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + '</span> <span class="dempet">' + esc(r.navn) + '</span></td><td class="h">' + kr(r.close) + '</td><td class="h ' + fortegn(r.endring) + '">' + pst(r.endring) + '</td><td class="h ' + fortegn(r.mnd) + '">' + pst(r.mnd) + "</td><td>" + ttPrikker(r) + '</td><td class="h">' + (r.rs == null ? "–" : Math.round(r.rs)) + '</td><td class="h">' + gang(r.rvol) + '</td><td class="h">' + mill(r.oms) + '</td><td class="h">' + pst0(r.fra_hoy) + "</td><td>" + st(r.vcp_status, r.vcp) + "</td><td>" + st(r.d40_status, r.d40) + '</td><td class="h">' + (tp == null ? "–" : pst0(tp)) + "</td>" + ekstra.map(k => '<td class="h">' + visFelt(r, k) + "</td>").join("") + "<td>" + spark(r.spark, r.spark[r.spark.length - 1] >= r.spark[0] ? css("--opp") : css("--ned")) + "</td></tr>"; }).join("") || '<tr><td colspan="' + kol.length + '" class="tom" style="padding:16px">Ingen aksjer passer filteret.</td></tr>';
+  $("#s-rader").innerHTML = liste.map(r => { const tp = tilPivot(r); return '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + '</span> <span class="dempet">' + esc(r.navn) + '</span></td><td class="h">' + kr(r.close) + '</td><td class="h ' + fortegn(r.endring) + '">' + pst(r.endring) + '</td><td class="h ' + fortegn(r.mnd) + '">' + pst(r.mnd) + "</td><td>" + ttPrikker(r) + "</td><td>" + stPille(r.x && r.x.stage) + '</td><td class="h">' + (r.rs == null ? "–" : Math.round(r.rs)) + '</td><td class="h">' + gang(r.rvol) + '</td><td class="h">' + mill(r.oms) + '</td><td class="h">' + pst0(r.fra_hoy) + "</td><td>" + st(r.vcp_status, r.vcp) + "</td><td>" + st(r.d40_status, r.d40) + "</td><td>" + (r.kopp ? '<span class="st khst" title="Pivot ' + kr(r.kopp.pivot) + '">' + KHNAVN[r.kopp.status] + "</span>" : '<span class="st s0">Ingen</span>') + '</td><td class="h">' + (tp == null ? "–" : pst0(tp)) + "</td>" + ekstra.map(k => '<td class="h">' + visFelt(r, k) + "</td>").join("") + "<td>" + spark(r.spark, r.spark[r.spark.length - 1] >= r.spark[0] ? css("--opp") : css("--ned")) + "</td></tr>"; }).join("") || '<tr><td colspan="' + kol.length + '" class="tom" style="padding:16px">Ingen aksjer passer filteret.</td></tr>';
 }
 
 /* ---------- screener som små grafer ---------- */
@@ -858,6 +866,7 @@ function miniLinjer(r) {
   }
   for (const p of r.aapne || []) { legg(p.inn, p.type === "40D" ? "--c40" : "--vcp", [], p.type + " kjøpt " + kr(p.inn)); legg(p.stopp, "--ned", [5, 3], "stopp " + kr(p.stopp)); }
   for (const x of r.lv || []) legg(x.pivot, "--lv", [5, 3], x.type + " uten volum " + kr(x.pivot));
+  if (r.kopp && r.kopp.status < 4) legg(r.kopp.pivot, "--kopp", [5, 3], "kopp og hank " + kr(r.kopp.pivot));
   return a;
 }
 function tegnMini(cv, f, r) {
@@ -1004,7 +1013,7 @@ async function visChart() {
     '<div class="verktoy" id="verktoy" role="toolbar" aria-label="Tegneverktøy"' + (TEGNAAPEN ? "" : " hidden") + ">" +
       TEGNEVERKTOY.map(([k, n, p]) => '<button class="vk highcharts-' + k + '" title="' + n + '" aria-label="' + n + '">' + ik + p + "</svg></button>").join("") +
       '<span class="skille"></span><button class="vk" id="slett-valgt" title="Slett valgt tegning (Delete)" aria-label="Slett valgt tegning" disabled>' + ik + '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button><button class="vk tekst" id="slett-alle" title="Slett alle tegninger i denne aksjen" disabled>Slett alle</button></div><div class="tegnstil" id="tegnstil" hidden></div>' +
-    '<div class="tidslinje" id="tidslinje" hidden></div><div class="idepanel" id="idepanel" hidden></div><div class="info" id="info" aria-live="off"></div><div id="graf"><div class="melding">Laster ' + esc(valgt) + ' …</div></div><div class="tegn"><span><i style="background:var(--c40)"></i>40D-brudd</span><span><i style="background:var(--vcp)"></i>VCP-brudd</span><span><i style="background:var(--lv)"></i>Uten nok volum</span><span><i style="background:var(--opp)"></i>Solgt med gevinst</span><span><i style="background:var(--ned)"></i>Solgt med tap / stopp</span></div></div><div class="side" id="side"></div></div><div class="kort" style="margin-top:18px" id="handler"></div>';
+    '<div class="tidslinje" id="tidslinje" hidden></div><div class="idepanel" id="idepanel" hidden></div><div class="info" id="info" aria-live="off"></div><div id="graf"><div class="melding">Laster ' + esc(valgt) + ' …</div></div><div class="tegn"><span><i style="background:var(--c40)"></i>40D-brudd</span><span><i style="background:var(--vcp)"></i>VCP-brudd</span><span><i style="background:var(--lv)"></i>Uten nok volum</span><span><i style="background:var(--opp)"></i>Solgt med gevinst</span><span><i style="background:var(--ned)"></i>Solgt med tap / stopp</span><span><i style="background:var(--kopp)"></i>Kopp og hank</span></div></div><div class="side" id="side"></div></div><div class="kort" style="margin-top:18px" id="handler"></div>';
   $("#forrige").onclick = () => bla(-1); $("#neste").onclick = () => bla(1);
   $("#chartkort").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b || b.closest(".tidslinje")) return;
@@ -1102,10 +1111,10 @@ function visChartArk(knapp) {
     lGruppe("Farger på candles", CANDLER.map(([k, n, s2]) => '<button class="lrad" data-candle="' + k + '" aria-pressed="' + ((I.candle || "std") === k) + '">' + candleIkon(k) + '<span class="lt">' + n + (s2 ? "<small>" + s2 + "</small>" : "") + '</span><span class="hake" aria-hidden="true">✓</span></button>').join("") +
       '<div class="lrad cvelg"><span class="lt">Egen opp og ned</span><label>Opp<input type="color" data-cfarge="cOpp" value="' + (I.cOpp || css("--opp")) + '"></label><label>Ned<input type="color" data-cfarge="cNed" value="' + (I.cNed || css("--ned")) + '"></label></div>') +
     lGruppe("Glidende snitt", SNITT.map(([k, n, c, , e]) => sw(k, n, {c: c || "var(--dempet)", s: k === "sma50" ? "Salgslinjen i K2" : e ? "Eksponentielt, stiplet linje" : ""})).join("")) +
-    lGruppe("På prisgrafen", sw("bb", "Bollinger-bånd", {c: "var(--aksent)", s: "20 dager, 2 standardavvik"}) + sw("visTT", "Trend template-stripe", {c: "var(--opp)", s: "Mørk grønn er 7/7, lys grønn er 6/7"})) +
+    lGruppe("På prisgrafen", sw("bb", "Bollinger-bånd", {c: "var(--aksent)", s: "20 dager, 2 standardavvik"}) + sw("visTT", "Trend template-stripe", {c: "var(--opp)", s: "Mørk grønn er 7/7, lys grønn er 6/7"}) + sw("stage", "Stage 1–4 (Weinstein)", {c: "var(--opp)", s: "Bakgrunnsfarge: grå bunn, grønn opptrend, oransje topp, rød nedtrend"})) +
     lGruppe("Volum", sw("volum", "Volum") + sw("volsma", "Volum-SMA50", {c: "var(--setup)", s: "I ukechart: snitt av 10 uker"}) + sw("vbp", "Volume by price", {c: "var(--dempet)", s: "Volum per prisnivå i utsnittet. Sterkest felt er POC"})) +
     lGruppe("Paneler under grafen", PANELER.map(([k, n]) => sw(k, n, {c: PFARGE[k]})).join("")) +
-    lGruppe("Signaler", sw("vis40", "40D-base", {c: "var(--c40)"}) + sw("visVcp", "VCP", {c: "var(--vcp)"}) + sw("visHandler", "Modellhandler med resultat") + sw("visLv", "Brudd uten nok volum", {c: "var(--lv)"}) + sw("visSetup", "Setups som venter på brudd") + sw("visNotat", "Notater fra dagboka"), "Tersklene er låst til regelsett K2. Valgene huskes og følger deg mellom mobil og PC."),
+    lGruppe("Signaler", sw("vis40", "40D-base", {c: "var(--c40)"}) + sw("visVcp", "VCP", {c: "var(--vcp)"}) + sw("visHandler", "Modellhandler med resultat") + sw("visLv", "Brudd uten nok volum", {c: "var(--lv)"}) + sw("visSetup", "Setups som venter på brudd") + sw("visKopp", "Kopp og hank", {c: "var(--kopp)", s: "Mønsteret tegnes automatisk. Ikke en del av K2"}) + sw("visNotat", "Notater fra dagboka"), "Tersklene er låst til regelsett K2. Valgene huskes og følger deg mellom mobil og PC."),
     {knapp, endret: e => {
         const cfk = e.target.dataset.cfarge; if (cfk) { I[cfk] = e.target.value; I.candle = "egen"; e.target.closest(".ark-innhold, body").querySelectorAll("[data-candle]").forEach(x => { x.setAttribute("aria-pressed", x.dataset.candle === "egen"); if (x.dataset.candle === "egen") x.querySelector(".cikon").outerHTML = candleIkon("egen"); }); lagre(); tegnPaaNytt(); return; }
         const k = e.target.dataset.ind; if (!k || e.target.type !== "checkbox") return; I[k] = e.target.checked; lagre(); tegnPaaNytt(); },
@@ -1356,6 +1365,44 @@ async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
     }
     for (const v of nu.lv || []) if (visT(v.type) && I.visLv) serier.push({type: "line", data: [[v.d * DAG, v.pivot], [hoyre, v.pivot]], color: cLv, dashStyle: "Dash", lineWidth: 2, ...stille, zIndex: 4, dataLabels: etikett(v.type + " uten volum, dag " + v.dag + "/5 · pivot " + kr(v.pivot), cLv, true, v.type + " " + v.dag + "/5")});
   }
+  // Weinstein-stadier som bakgrunnsfarge, og kopp og hank. Til informasjon; ikke en del av K2.
+  const STF = {1: K("st1"), 2: opp, 3: K("setup"), 4: ned}, stBand = [], idx = new Map(f.d.map((d, i) => [d, i]));
+  if (I.stage && f.stage && f.stage.length) {
+    const sg = f.stage;
+    sg.forEach(([d, st], i) => { const slutt = i + 1 < sg.length ? sg[i + 1][0] : f.d[n - 1] + 1;   // etikett bare på stadier som varer minst 5 uker
+      stBand.push({from: d * DAG - .5 * DAG, to: slutt * DAG - .5 * DAG, color: Highcharts.color(STF[st]).setOpacity(.09).get(), zIndex: 0,
+        label: slutt - d < 35 ? undefined : {text: mobil ? String(st) : "Stage " + st, align: "left", verticalAlign: "top", x: 4, y: 12, rotation: 0, style: {color: STF[st], fontSize: "10px", fontWeight: "700"}}}); });
+    const sa = new Array(n).fill(null); let k = 0;
+    for (let i = 0; i < n; i++) { while (k + 1 < sg.length && sg[k + 1][0] <= f.d[i]) k++; if (f.d[i] >= sg[0][0]) sa[i] = sg[k][1]; }
+    aktive.push({n: "Stage", c: opp, a: sa, fmt: v => "Stage " + v});
+  }
+  if (I.visKopp) {
+    const cK = K("kopp"), khFlagg = [];
+    for (const m of f.kopp || []) {
+      if (m.utfall === "feilet") continue;
+      const ip = idx.get(m.p), ib = idx.get(m.b), ir = m.r != null ? idx.get(m.r) : idx.get(m.slutt), ie = idx.get(m.brudd != null ? m.brudd : m.slutt);
+      if (ip == null || ib == null || ir == null || ie == null) continue;
+      const piv = m.pivot != null ? m.pivot : m.topp, yR = m.r != null ? piv : f.c[ir], pts = [];
+      const steg = Math.max(1, Math.round((ir - ip) / 30));
+      for (let i = ip; i < ib; i += steg) { const t = (i - ip) / Math.max(1, ib - ip); pts.push([x[i], m.bunn + (m.topp - m.bunn) * (1 - t) ** 2]); }
+      for (let i = ib; i <= ir; i += steg) { const t = (i - ib) / Math.max(1, ir - ib); pts.push([x[i], m.bunn + (yR - m.bunn) * t ** 2]); }
+      if (pts[pts.length - 1][0] !== x[ir]) pts.push([x[ir], yR]);
+      const hoyreSide = m.utfall === "aktiv" && m.status === 1;
+      serier.push({type: "spline", name: "Kopp", data: pts, color: cK, lineWidth: 2.2, dashStyle: hoyreSide ? "ShortDash" : "Solid", ...stille, zIndex: 4});
+      if (m.r != null && m.hank_lav != null && ie > ir) serier.push({type: "arearange", name: "Hank", data: [[x[ir], m.hank_lav, piv], [x[ie], m.hank_lav, piv]], color: cK, fillOpacity: .13, lineWidth: 0, ...stille, zIndex: 1});
+      if (m.utfall === "aktiv") {
+        serier.push({type: "line", data: [[x[hoyreSide ? ip : ir], piv], [hoyre, piv]], color: cK, dashStyle: "Dash", lineWidth: 2, ...stille, zIndex: 4,
+          dataLabels: etikett((hoyreSide ? "Kopp: venstre kant " : "Kopp og hank pivot ") + kr(piv), cK, true, "K&H " + kr(piv))});
+        if (m.stopp || m.hank_lav) serier.push({type: "line", data: [[x[ir], m.stopp || m.hank_lav], [hoyre, m.stopp || m.hank_lav]], color: ned, dashStyle: "Dot", lineWidth: 1, ...stille, zIndex: 4, dataLabels: etikett("K&H hanken lav " + kr(m.stopp || m.hank_lav), ned, false, "")});
+      } else {
+        const h = m.handel, uker = Math.round((m.r - m.p) / 7);
+        khFlagg.push({x: x[ie], title: mobil ? "K" : "K&H", text: "<b>Kopp og hank-brudd " + dato(m.brudd, true) + "</b><br>Pivot " + kr(piv) + " · volum " + gang(m.rvol) + " snitt<br>Kopp " + pst0(m.dyp, 0) + " dyp, " + uker + " uker" +
+          "<br>" + (m.signal ? "Kjøpssignal (ikke K2)" + (h ? (h.pct == null ? "<br>Fortsatt åpen med K2s salgsregler" : "<br>Med K2s salgsregler: " + pst(h.pct) + " (" + (h.R > 0 ? "+" : "") + nf(1).format(h.R) + " R), " + esc(h.grunn)) : "") : "Ikke signal: " + esc(m.grunn || ""))});
+        serier.push({type: "line", data: [[x[ir], piv], [x[ie], piv]], color: cK, lineWidth: 2, ...stille, zIndex: 4});
+      }
+    }
+    if (khFlagg.length) serier.push({...flagg, name: "Kopp og hank", data: khFlagg.sort((a, b) => a.x - b.x), onKey: "low", y: 40, color: cK, fillColor: flate, style: {color: cK, fontSize: "10px", fontWeight: "700"}});
+  }
   // Tomme handelsdager etter siste kurs, så chartet kan dras fram i tid og tegninger kan plasseres der (rundt et halvt år fram).
   { const fram = [], ant = uke ? 30 : 130; let t = sist; while (fram.length < ant) { t += (uke ? 7 : 1) * DAG; const wd = new Date(t).getUTCDay(); if (uke || (wd > 0 && wd < 6)) fram.push([t, null]); }
     const fs2 = {type: "line", name: "Framtid", data: fram, ...stille, color: "transparent", lineWidth: 0}; serier.push(fs2); egne.add(fs2); }
@@ -1406,7 +1453,7 @@ async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
       handles: {backgroundColor: flate, borderColor: K("linje2"), width: 9, height: 20, borderRadius: 4},
       series: {type: "areaspline", color: dempet, lineWidth: 1, fillOpacity: .06}, xAxis: {gridLineWidth: 0, labels: {style: {color: dempet, fontSize: "10px", opacity: .8}}}},
     xAxis: {...akse, lineWidth: 0, tickLength: 0, ordinal: true,
-      plotBands: f.live && !uke ? [{from: sist - .5 * DAG, to: sist + .5 * DAG, color: Highcharts.color(aks).setOpacity(.09).get(), zIndex: 0, label: {text: "Foreløpig", rotation: 0, verticalAlign: "top", y: 12, style: {color: dempet, fontSize: "10px", fontWeight: "600"}}}] : undefined,
+      plotBands: stBand.concat(f.live && !uke ? [{from: sist - .5 * DAG, to: sist + .5 * DAG, color: Highcharts.color(aks).setOpacity(.09).get(), zIndex: 0, label: {text: "Foreløpig", rotation: 0, verticalAlign: "top", y: 26, style: {color: dempet, fontSize: "10px", fontWeight: "600"}}}] : []),
       plotLines: TID && TID.ide ? [{value: dagNr(TID.ide.dato) * DAG, color: aks, dashStyle: "Dash", width: 1.5, zIndex: 5, label: {text: "Idé", style: {color: aks, fontWeight: "700"}}}] : undefined,
       crosshair: {color: Highcharts.color(dempet).setOpacity(.6).get(), dashStyle: "Dash", width: 1, label: kryssEtikett(v => Highcharts.dateFormat("%e. %b %Y", v))},
       labels: {style: {color: dempet, fontSize: "11px"}, formatter: datoEtikett},
@@ -1482,6 +1529,23 @@ function prisDrag(g) {
   c.addEventListener("dblclick", e => { if (iAkse(e.clientX, e.clientY)) { e.stopPropagation(); settAuto(); } }, true);
 }
 function merkIntervall() { document.querySelectorAll("#intervall [data-int]").forEach(b => b.setAttribute("aria-pressed", b.dataset.int === (I.intervall === "U" ? "U" : "D"))); }
+const STNAVN = {1: "Stage 1, bunn", 2: "Stage 2, opptrend", 3: "Stage 3, topp", 4: "Stage 4, nedtrend"}, STVAR = {1: "--st1", 2: "--opp", 3: "--setup", 4: "--ned"};
+const KHNAVN = ["Ingen", "Høyre side bygges", "Hank dannes", "Klar ved pivot", "Ferskt brudd"];
+const stPille = st => st ? '<span class="pille" style="--c:var(' + STVAR[st] + ')">' + (innerWidth <= 760 ? "Stage " + st : STNAVN[st]) + "</span>" : "–";
+// Kortet «Mønstre» ved chartet: stage og kopp og hank. Til informasjon, ikke en del av K2.
+function monsterKort(f, r) {
+  const sg = f.stage || [], sn = sg[sg.length - 1], k = r.kopp, x = r.x || {};
+  const brudd = (f.kopp || []).filter(m => m.utfall === "brudd"), sig = brudd.filter(m => m.handel && m.handel.R != null);
+  const hist = !brudd.length ? "Ingen tidligere brudd" : brudd.length + " brudd, " + sig.length + " kjøpssignal" + (sig.length === 1 ? "" : "er") + (sig.length ? " · " + Math.round(sig.filter(m => m.handel.pct > 0).length / sig.length * 100) + " % i pluss · snitt " + nf(2).format(sig.reduce((a, m) => a + m.handel.R, 0) / sig.length) + " R" : "");
+  const rad = (a, b) => "<tr><td>" + a + "</td><td>" + b + "</td></tr>";
+  return '<div class="kort"><h2>Mønstre</h2><table class="status"><tbody>' +
+    rad("Stage", sn ? stPille(sn[1]) + ' <span class="dempet">i ' + (x.stage_d != null ? x.stage_d : "?") + " dager, siden " + dato(sn[0], true) + "</span>" : "For kort historikk") +
+    rad("Kopp og hank", k ? '<span class="pille" style="--c:var(--kopp)">' + KHNAVN[k.status] + "</span>" : "Ingen kopp nå") +
+    (k ? rad("Pivot", kr(k.pivot) + ' <span class="dempet">· ' + (k.avstand >= 0 ? pst0(k.avstand) + " unna" : pst0(-k.avstand) + " over") + "</span>") +
+      rad("Koppen", pst0(k.dyp, 0) + " dyp, " + k.uker + " uker" + (k.hank_d != null ? " · hank " + k.hank_d + " d" : "")) + (k.stopp ? rad("Hanken lav", kr(k.stopp)) : "") : "") +
+    rad("Historikk", hist) + "</tbody></table>" +
+    '<p class="dempet" style="font-size:12px;margin:10px 0 0">Til informasjon, ikke en del av K2. Kopp og hank-signal: brudd over pivot med minst 1,4 × volum, maks 3 % over pivot. Historikken bruker K2s salgsregler.</p></div>';
+}
 function tegnSide(f, r) {
   const el = $("#side"); if (!r) { el.innerHTML = '<div class="kort"><div class="tom">' + (f.handler ? "Aksjen handles ikke lenger, så den er ikke med i screeneren." : "Indeks, ingen signaler.") + "</div></div>"; return; }
   const nu = f.naa || {}, kol = (k, typ) => {
@@ -1495,7 +1559,7 @@ function tegnSide(f, r) {
   el.innerHTML = '<div class="kort"><h2>Status</h2><table class="status"><thead><tr><th></th><th class="tvcp">VCP</th><th class="t40">40D-base</th></tr></thead><tbody>' + rad("Status", "st") + rad("Uten volum", "lv") + rad("Pivot", "piv") + rad("Stopp", "stp") + rad("Risiko", "ris") + rad("Til pivot", "til") + rad("Posisjon", "pos") +
     "<tr><td>Detaljer</td><td>" + (nu.vcp ? nu.vcp.dybder.map(d => nf(0).format(d)).join(" / ") + " %" : "Ingen VCP") + "</td><td>" + (nu.d40 ? "Dybde " + nf(1).format(nu.d40.dybde) + " %" : "–") + "</td></tr>" +
     "<tr><td>Historikk</td><td>" + hist("VCP") + "</td><td>" + hist("40D") + "</td></tr></tbody></table></div>" +
-    '<div class="kort"><h2>Trend template ' + r.tt + '/7</h2><ul class="krit">' + KRIT.map((k, i) => '<li class="' + (r.krit[i] ? "ja" : "") + '">' + k + "</li>").join("") + '</ul><table class="status" style="margin-top:12px"><tbody><tr><td>RS-rating</td><td>' + (r.rs == null ? "–" : Math.round(r.rs)) + "</td></tr><tr><td>Volum i dag</td><td>" + gang(r.rvol) + " snitt 50 d</td></tr><tr><td>Omsetning</td><td>" + mill(r.oms) + " kr per dag (20 d)</td></tr><tr><td>52 uker</td><td>" + pst0(r.fra_hoy) + " fra høy · " + pst(r.fra_lav) + " fra lav</td></tr></tbody></table></div>";
+    '<div class="kort"><h2>Trend template ' + r.tt + '/7</h2><ul class="krit">' + KRIT.map((k, i) => '<li class="' + (r.krit[i] ? "ja" : "") + '">' + k + "</li>").join("") + '</ul><table class="status" style="margin-top:12px"><tbody><tr><td>RS-rating</td><td>' + (r.rs == null ? "–" : Math.round(r.rs)) + "</td></tr><tr><td>Volum i dag</td><td>" + gang(r.rvol) + " snitt 50 d</td></tr><tr><td>Omsetning</td><td>" + mill(r.oms) + " kr per dag (20 d)</td></tr><tr><td>52 uker</td><td>" + pst0(r.fra_hoy) + " fra høy · " + pst(r.fra_lav) + " fra lav</td></tr></tbody></table></div>" + monsterKort(f, r);
 }
 function tegnHandler(f) {
   const a = (f.handler || []).slice().reverse();
@@ -1513,7 +1577,7 @@ function visInnst() {
     lGruppe("Chart", seg("type", "Graftype", [["candlestick", "Candlestick"], ["line", "Linje"]]) + seg("periode", "Periode", [[0, "3M"], [1, "6M"], [2, "1Å"], [3, "3Å"], [4, "Alt"]]) +
       sw("sma50", "SMA50", "Salgslinjen i K2") + sw("sma150", "SMA150") + sw("sma200", "SMA200") + sw("volum", "Volum") + sw("visTT", "Trend template-stripe") + sw("log", "Logaritmisk prisakse"),
       "Flere indikatorer og paneler slår du av og på med «Indikatorer» over chartet.") +
-    lGruppe("Signaler i chart", sw("vis40", "40D-base") + sw("visVcp", "VCP") + sw("visHandler", "Modellhandler med resultat") + sw("visLv", "Brudd uten nok volum") + sw("visSetup", "Setups som venter på brudd") + sw("visNotat", "Notater fra dagboka"), "Tersklene er låst til regelsett K2.") +
+    lGruppe("Signaler i chart", sw("vis40", "40D-base") + sw("visVcp", "VCP") + sw("visHandler", "Modellhandler med resultat") + sw("visLv", "Brudd uten nok volum") + sw("visSetup", "Setups som venter på brudd") + sw("visKopp", "Kopp og hank") + sw("stage", "Stage 1–4 (Weinstein)") + sw("visNotat", "Notater fra dagboka"), "Tersklene er låst til regelsett K2.") +
     lGruppe("Handelslogg", '<label class="lrad" for="i-kurtasje"><span class="lt">Kurtasje per handel<small>Forhåndsutfylt når du loggfører kjøp og salg</small></span><input id="i-kurtasje" class="tall" data-k="kurtasje" inputmode="decimal" autocomplete="off" value="' + String(I.kurtasje == null ? 29 : I.kurtasje).replace(".", ",") + '"><span class="lv">kr</span></label>') +
     lGruppe("TradingView", '<div class="lrad"><span class="lt">K2-lister og -alarmer<small id="tvstatus">–</small></span><button class="valg liten prim" id="tvsynk" type="button">Synk nå</button></div>', "Appen synker selv når den åpnes med nye sluttkurser. Har den ikke gjort det innen kl. 21:55, gjør kveldsjobben det. Bare de fire K2-listene og alarmer med navn som begynner på «K2 » endres.") +
     lGruppe("Data", '<div class="lrad"><span class="lt">Sluttkurser</span><span class="lv">' + esc(dato(META.dato, true)) + "</span></div>" + (META.kjort ? '<div class="lrad"><span class="lt">Hentet</span><span class="lv">' + esc(META.kjort) + "</span></div>" : "") +

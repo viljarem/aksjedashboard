@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from motor import indikatorer, k2, parametre as P
+from motor import indikatorer, k2, kopp, stage, parametre as P
 
 INDEKS = "OSEBX.OL"
 # Gammel ticker -> ny ticker. Cadeler flyttet til Storbritannia (aksjebytte 1:1) og fikk ny ticker 6.11.2026.
@@ -62,6 +62,36 @@ def _filterfelt(d):
         "ytd": _r(sc / float(fjor.iloc[-1]) - 1, 4) if len(fjor) else None,
         "rsi": _r(rsi, 3), "atr": _r(atr, 3), "volat": _r(r.std(ddof=1) * math.sqrt(252), 3) if r is not None else None,
     }
+
+
+def _kopp_status(m):
+    """0 ingen, 1 høyre side, 2 hank dannes, 3 klar ved pivot, 4 ferskt brudd (kjøpssignal)."""
+    if not m: return 0
+    return 4 if m["utfall"] == "brudd" else m.get("status", 0)
+
+
+def _kopp_avst(m, close):
+    """Hvor langt kursen er under pivot (andel av kursen); negativ = over pivot."""
+    return _r((m["pivot"] - close) / close, 3) if m and m.get("pivot") else None
+
+
+def _kopp_ut(m, dg):
+    """Ett kopp og hank-mønster til kursfilen (datoer som dagnummer)."""
+    u = {"p": dg(m["p"]), "b": dg(m["b"]), "r": dg(m["r"]) if m["r"] is not None else None, "slutt": dg(m["slutt"]),
+         "topp": _r(m["topp"], 6), "bunn": _r(m["bunn"], 6), "hank_lav": _r(m["hank_lav"], 6) if m["hank_lav"] else None,
+         "utfall": m["utfall"], "dyp": _r(m["dyp"], 3)}
+    for k in ("pivot", "stopp"):
+        if m.get(k) is not None: u[k] = _r(m[k], 6)
+    for k in ("status", "hank_d", "signal", "grunn", "tt"):
+        if m.get(k) is not None: u[k] = m[k]
+    if m.get("rvol") is not None: u["rvol"] = _r(m["rvol"], 3)
+    if m.get("brudd") is not None: u["brudd"] = dg(m["brudd"])
+    hd = m.get("handel")
+    if hd:
+        u["handel"] = {"inn_d": dg(hd["inn_i"]), "inn": _r(hd["inn"], 6), "stopp": _r(hd["stopp"], 6),
+                       "ut_d": dg(hd["ut_i"]), "ut": _r(hd["ut"], 6), "grunn": hd["grunn"],
+                       "pct": _r(hd["pct"], 4), "R": _r(hd["R"], 3)}
+    return u
 
 
 def _pris(a):
@@ -154,6 +184,12 @@ def main(kursdata: str, ut: str):
                      "voldag": x["voldag"], "dag": x["dag"]} for x in naa["lv"]]
         fil["naa"] = nu
 
+        # --- mønstre til informasjon (ikke K2): Weinstein-stadier og kopp og hank ---
+        st = stage.stadier(d["Close"].to_numpy(float)); seg = stage.segmenter(st)
+        fil["stage"] = [[dager[i], s] for i, s in seg]
+        kh = kopp.finn(d["Open"], d["High"], d["Low"], d["Close"], d["Volume"], d["Vsnitt50"], d["Omsetning20"], d["SMA50"], d["TT"].to_numpy())
+        fil["kopp"] = [_kopp_ut(m, dg) for m in kh["monstre"]]
+
         # --- rad til screeneren: bare aksjer som fortsatt handles ---
         aktiv = (t not in reg.index or int(reg.loc[t, "aktiv"]) == 1) and g.index[-1] >= siste - pd.Timedelta(days=10)
         if not aktiv:
@@ -173,7 +209,9 @@ def main(kursdata: str, ut: str):
             "oms": _r(d["Omsetning20"].iloc[-1], 3),
             # snittvolum 50 dager til og med siste dag: grunnlaget for neste dags relative volum (live i appen)
             "vsn": _r(d["Volume"].iloc[-50:].mean(), 0) if len(d) >= 50 else None,
-            "x": _filterfelt(d),
+            "x": {**_filterfelt(d), "stage": int(st[-1]) or None,
+                  "stage_d": len(st) - 1 - seg[-1][0] if seg else None,
+                  "kopp": _kopp_status(kh["naa"]), "kopp_avst": _kopp_avst(kh["naa"], siste_c)},
             "fra_hoy": _r(siste_c / d["Hi52"].iloc[-1] - 1, 3), "fra_lav": _r(siste_c / d["Lo52"].iloc[-1] - 1, 3),
             "sma50": _r(siste_c / d["SMA50"].iloc[-1] - 1, 3), "sma200": _r(siste_c / d["SMA200"].iloc[-1] - 1, 3),
             "vcp_status": naa["vcp_status"], "d40_status": naa["d40_status"],
@@ -206,6 +244,12 @@ def main(kursdata: str, ut: str):
         solgt = [p for p in lukkede if p["ut_i"] == len(g) - 1 and g.index[-1] == siste]
         if solgt:
             rad["solgt"] = [{"type": p["type"], "grunn": p["grunn"], "pct": _r(p["pct"], 3), "R": _r(p["R"], 3)} for p in solgt]
+        if kh["naa"]:
+            m = kh["naa"]
+            rad["kopp"] = {"status": _kopp_status(m), "pivot": _r(m["pivot"], 6), "dyp": _r(m["dyp"], 3),
+                           "uker": round(((m["r"] if m["r"] is not None else m["slutt"]) - m["p"]) / 5),
+                           "hank_d": m.get("hank_d"), "stopp": _r(m.get("stopp") or m["hank_lav"], 6),
+                           "avstand": _kopp_avst(m, siste_c), "signal": m.get("signal"), "grunn": m.get("grunn")}
         rader.append(rad)
 
     if indeks is None:
