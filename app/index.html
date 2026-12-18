@@ -586,7 +586,7 @@ async function start() {
     $("#v-dashbord").innerHTML = '<div class="melding">Kunne ikke laste kursdata. Last siden på nytt.</div>'; $("#v-dashbord").classList.add("paa"); return;
   }
   $("#fot").innerHTML = "Sluttkurser<br><b>" + esc(dato(META.dato, true)) + "</b><br>" + META.antall + " aksjer · dekning " + Math.round(META.dekning * 100) + " %<br>Regelsett " + esc(META.regelsett);
-  rute(); startLive();
+  rute(); startLive(); startTv();
 }
 
 /* ---------- ruting ---------- */
@@ -1401,11 +1401,13 @@ function visInnst() {
       "Flere indikatorer og paneler slår du av og på med «Indikatorer» over chartet.") +
     lGruppe("Signaler i chart", sw("vis40", "40D-base") + sw("visVcp", "VCP") + sw("visHandler", "Modellhandler med resultat") + sw("visLv", "Brudd uten nok volum") + sw("visSetup", "Setups som venter på brudd") + sw("visNotat", "Notater fra dagboka"), "Tersklene er låst til regelsett K2.") +
     lGruppe("Handelslogg", '<label class="lrad" for="i-kurtasje"><span class="lt">Kurtasje per handel<small>Forhåndsutfylt når du loggfører kjøp og salg</small></span><input id="i-kurtasje" class="tall" data-k="kurtasje" inputmode="decimal" autocomplete="off" value="' + String(I.kurtasje == null ? 29 : I.kurtasje).replace(".", ",") + '"><span class="lv">kr</span></label>') +
+    lGruppe("TradingView", '<div class="lrad"><span class="lt">K2-lister og -alarmer<small id="tvstatus">–</small></span><button class="valg liten prim" id="tvsynk" type="button">Synk nå</button></div>', "Appen synker selv når den åpnes med nye sluttkurser. Har den ikke gjort det innen kl. 22:50, gjør kveldsjobben det. Bare de fire K2-listene og alarmer med navn som begynner på «K2 » endres.") +
     lGruppe("Data", '<div class="lrad"><span class="lt">Sluttkurser</span><span class="lv">' + esc(dato(META.dato, true)) + "</span></div>" + (META.kjort ? '<div class="lrad"><span class="lt">Hentet</span><span class="lv">' + esc(META.kjort) + "</span></div>" : "") +
       '<div class="lrad"><span class="lt">Aksjer</span><span class="lv">' + META.antall + '</span></div><div class="lrad"><span class="lt">K2-handler siden 2017</span><span class="lv">' + META.handler_totalt + "</span></div>",
       'Oslo Børs, Euronext Expand og Euronext Growth. Kursene er splittjustert, ikke utbyttejustert, som i TradingView.<br><span id="synkstatus"></span>') + "</div>";
-  visSynk();
-  el.onclick = e => { const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k; I[k] = k === "periode" ? +b.dataset.v : b.dataset.v; lagre(); settTema(); visInnst(); };
+  visSynk(); visTvStatus();
+  if (!TV.status) tvDb().then(db => db && tvLesStatus(db)).then(x => { if (x) { TV.status = x; visTvStatus(); } });
+  el.onclick = e => { if (e.target.closest("#tvsynk")) { tvSynk(false); return; } const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k; I[k] = k === "periode" ? +b.dataset.v : b.dataset.v; lagre(); settTema(); visInnst(); };
   el.onchange = e => { const k = e.target.dataset.k; if (!k) return; if (e.target.type === "checkbox") I[k] = e.target.checked; else { const v = tall(e.target.value); I[k] = v == null || v < 0 ? 29 : v; e.target.value = String(I[k]).replace(".", ","); } lagre(); };
 }
 /* «Mer» er siste fane på mobil, med det som ikke får plass i fanelinjen. */
@@ -2014,6 +2016,102 @@ function etterLive() {
     const n = [...LIVE.m.keys()].filter(t => liveFor(t)).length;
     l.innerHTML = n && LIVE.sist ? "<br>Siste kurs " + esc(klokke(LIVE.sist)) + "<br>" + n + " aksjer, forsinket ca. 15 min" : LIVE.feil && !AVVIST.includes(LIVE.feil) ? "<br>Siste kurs: ikke tilgjengelig nå" : ""; }
 }
+
+
+/* ---------- TradingView: K2-lister og -alarmer synkes fra appen, uten Claude ----------
+   Samme regler som bygg/tradingview.py og kveldsjobben: bare de fire K2-listene og alarmer med navn
+   som begynner på «K2 », høyst 45 kall. Appen prøver når den åpnes med nye data; har den ikke klart det
+   innen kveldsjobben kl. 22:50, gjør Claude det. Status ligger i dokumentet tv/status (delt, ingen persondata). */
+const TVNAVN = ["Tradingview", "TradingView MCP"], TVMAKS = 45, TVLISTER = ["K2 Nær brudd", "K2 Kjøpbar", "K2 Åpne", "K2 Uten volum"];
+const TV = {pagar: false, status: null, melding: "", startet: false};
+const kr2 = x => x.toFixed(2).replace(".", ",");
+const navnTall = n => { const m = /(\d+(?:,\d+)?)\s*$/.exec(n); return m ? parseFloat(m[1].replace(",", ".")) : null; };
+const dataDag = () => META.siste_handelsdag || dagTilDato(META.dato);
+// Port av plan() i bygg/tradingview.py. Gir samme lister, alarmer som skal opprettes og navn som skal slettes.
+async function tvPlan(eksisterende) {
+  const sym = t => "OSL:" + t, setups = [], pivoter = new Map();
+  for (const r of RADER) for (const [k, typ, krav] of [["vcp", "VCP-pivot", "1,4×"], ["d40", "40D-motstand", "3×"]]) {
+    const w = r[k]; if (r[k + "_status"] === 1 && w) { setups.push([w.avstand, r.t]); if (w.avstand <= .05) { const n = r.t + "|" + w.pivot; if (!pivoter.has(n)) pivoter.set(n, {t: r.t, piv: w.pivot, typer: []}); pivoter.get(n).typer.push([typ, krav]); } }
+  }
+  const naer = [...new Set(setups.sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0)).map(x => x[1]))];
+  const ferske = RADER.filter(r => r.vcp_status === 2 || r.d40_status === 2).map(r => r.t), aapne = RADER.filter(r => r.aapne && r.aapne.length), lv = RADER.filter(r => r.lv && r.lv.length);
+  const lister = {"K2 Nær brudd": naer.map(sym), "K2 Kjøpbar": ferske.map(sym), "K2 Åpne": aapne.map(r => sym(r.t)), "K2 Uten volum": lv.map(r => sym(r.t))};
+  const onsket = [];
+  for (const {t, piv, typer} of pivoter.values()) {
+    const hva = typer.map(x => x[0]).join(" og "), krav = typer.map(x => x[0].split("-")[0] + " " + x[1]).join(", ");
+    onsket.push({navn: "K2 pivot " + t + " " + kr2(piv), symbol: sym(t), pris: piv, betingelse: "cross_up", melding: t + " krysser " + hva + " " + kr2(piv) + ". Sjekk volum (krav " + krav + " snitt) før kjøp, maks " + kr2(piv * 1.03) + "."});
+  }
+  for (const r of aapne) {
+    const c = (await hentFil(r.t)).c, sma = c.length >= 50 ? c.slice(-50).reduce((a, b) => a + b, 0) / 50 : 0, stopp = Math.max(...r.aapne.map(a => a.stopp)), niv = Number(Math.max(sma, stopp).toFixed(2));
+    onsket.push({navn: "K2 salg " + r.t + " " + kr2(niv), symbol: sym(r.t), pris: niv, betingelse: "cross_down", melding: sma > stopp ? r.t + " under salgsnivå " + kr2(niv) + " (SMA50). K2 selger ved close under SMA50 eller stopp " + kr2(stopp) + "." : r.t + " under stopp " + kr2(niv) + ". K2 selger når Low treffer stoppen."});
+  }
+  for (const r of lv) for (const x of r.lv) onsket.push({navn: "K2 uten volum " + r.t + " " + kr2(x.pivot), symbol: sym(r.t), pris: x.pivot, betingelse: "cross_down", melding: r.t + " brøt " + x.type + "-pivot " + kr2(x.pivot) + " uten nok volum og faller nå tilbake under pivot. Følges ikke lenger."});
+  const finnes = eksisterende.map(n => n.trim()).filter(Boolean), behold = new Set();
+  for (const a of onsket) {
+    if (finnes.includes(a.navn)) { behold.add(a.navn); a.finnes = true; }
+    else if (a.navn.startsWith("K2 salg ")) { const pf = a.navn.split(" ").slice(0, 3).join(" ") + " "; for (const n of finnes) { const g = navnTall(n); if (n.startsWith(pf) && g && Math.abs(a.pris / g - 1) <= .01) { behold.add(n); a.finnes = true; } } }
+  }
+  return {lister, opprett: onsket.filter(a => !a.finnes).map(({finnes: _, ...a}) => a), slett: finnes.filter(n => !behold.has(n)), antall: onsket.length};
+}
+const tvData = res => { const p = res && res.payload; if (p && typeof p === "object") return p; try { return JSON.parse(res.content.find(c => c.type === "text").text); } catch (e) { return {}; } };
+async function tvDb() { try { return window.claude && typeof claude.use === "function" ? await claude.use("db") : null; } catch (e) { return null; } }
+async function tvLesStatus(db) { try { const s = await db.doc("tv/status").get(); return s.exists ? s.data() : null; } catch (e) { return null; } }
+async function tvSkrivStatus(db, x) { TV.status = x; visTvStatus(); if (db) try { await db.doc("tv/status").set(x); } catch (e) {} }
+async function tvFinnServer(mcp) {
+  try { const {servers} = await mcp.listTools(); const k = servers.filter(s => TVNAVN.includes(s.server) && s.tools.some(t => t.name === "mcp-tv-create-alert")); return (k.find(s => s.authStatus === "connected") || k[0] || {}).server || null; } catch (e) { return null; }
+}
+// Kjører synken. auto: bare hvis dagens data ikke er synket fra før (av appen eller Claude).
+async function tvSynk(auto) {
+  if (TV.pagar || !META) return; const dag = dataDag();
+  const mcp = LIVE.mcp || (window.claude && typeof claude.use === "function" ? await claude.use("mcp").catch(() => null) : null); if (!mcp) return;
+  const db = await tvDb(), st = db ? await tvLesStatus(db) : TV.status; TV.status = st || TV.status; visTvStatus();
+  if (auto && st && st.dato === dag && (st.ok || (st.pagar && Date.now() - (st.start || 0) < 10 * 60000))) return;
+  const server = await tvFinnServer(mcp); if (!server) { if (!auto) { TV.melding = "Fant ingen TradingView-connector."; visTvStatus(); } return; }
+  TV.pagar = true; TV.melding = "Synker …"; visTvStatus();
+  const start = Date.now(); await tvSkrivStatus(db, {dato: dag, pagar: true, start, kilde: "app"});
+  let kall = 0, slettet = 0, opprettet = 0, lister = 0, gjenstaar = [];
+  const k = async (tool, input) => { if (kall >= TVMAKS) throw {code: "budsjett"}; kall++; return tvData(await mcp.callTool(server, tool, input)); };
+  try {
+    const alarmer = ((await k("mcp-tv-list-alerts", {})).alerts || []).filter(a => typeof a.name === "string" && a.name.startsWith("K2 "));
+    const plan = await tvPlan(alarmer.filter(a => a.active).map(a => a.name));
+    const ids = alarmer.filter(a => !a.active || plan.slett.includes(a.name)).map(a => a.alert_id);
+    if (ids.length) { await k("mcp-tv-delete-alert", {alert_ids: ids}); slettet = ids.length; }
+    const rekke = a => a.navn.startsWith("K2 salg ") ? 0 : a.navn.startsWith("K2 pivot ") ? 1 : 2;
+    const ny = plan.opprett.slice().sort((a, b) => rekke(a) - rekke(b));
+    for (let i = 0; i < ny.length; i++) {
+      if (kall >= TVMAKS - 1) { gjenstaar = ny.slice(i).map(a => a.navn); break; }
+      const a = ny[i]; await k("mcp-tv-create-alert", {symbol: a.symbol, price: a.pris, condition: a.betingelse, name: a.navn, message: a.melding}); opprettet++;
+    }
+    if (kall < TVMAKS) {
+      const wl = ((await k("mcp-watchlist-list-watchlists", {})).watchlists || []).filter(w => w.type === "custom");
+      for (const navn of TVLISTER) {
+        const onsket = plan.lister[navn], w = wl.find(x => x.name === navn);
+        try {
+          if (!w) { await k("mcp-watchlist-create-watchlist", {name: navn, symbols: onsket}); lister++; continue; }
+          if (JSON.stringify(w.symbols || []) === JSON.stringify(onsket)) continue;
+          const bort = (w.symbols || []).filter(x => !onsket.includes(x));
+          if (bort.length) await k("mcp-watchlist-remove-from-watchlist", {watchlist_id: String(w.id), symbols: bort});
+          if (onsket.length) await k("mcp-watchlist-add-to-watchlist", {watchlist_id: String(w.id), symbols: onsket});
+          lister++;
+        } catch (e) { if (e && e.code === "budsjett") { gjenstaar.push("watchlisten " + navn); } else throw e; }
+      }
+    } else gjenstaar.push("watchlistene");
+    const ok = !gjenstaar.length;
+    TV.melding = ""; await tvSkrivStatus(db, {dato: dag, ok, tid: new Date().toISOString(), kilde: "app", kall, slettet, opprettet, lister, gjenstaar, alarmer: plan.antall});
+  } catch (e) {
+    const kode = e && e.code || "ukjent";
+    TV.melding = kode === "approval_required" || kode === "not_in_manifest" ? "Appen fikk ikke lov til å endre i TradingView. Trykk «Synk nå» og godkjenn." : kode === "budsjett" ? "Nådde grensen på 45 kall." : "Synken stoppet (" + kode + "). Kveldsjobben tar resten.";
+    await tvSkrivStatus(db, {dato: dag, ok: false, tid: new Date().toISOString(), kilde: "app", kall, slettet, opprettet, lister, feil: kode, gjenstaar});
+  } finally { TV.pagar = false; visTvStatus(); }
+}
+function visTvStatus() {
+  const el = $("#tvstatus"); if (!el) return; const s = TV.status;
+  const tekst = TV.melding || (!s ? "Ikke synket fra appen ennå." : s.pagar && !s.ok && !s.tid ? "Synk pågår …" :
+    (s.ok ? "Synket " : "Ikke ferdig ") + "for " + kortDato(s.dato) + (s.tid ? " kl. " + klokke(s.tid) : "") + (s.kilde === "claude" ? " av kveldsjobben" : " av appen") +
+    (s.kall != null ? ": " + s.slettet + " slettet, " + s.opprettet + " nye alarmer, " + s.lister + " lister endret, " + s.kall + " kall" : "") + (s.gjenstaar && s.gjenstaar.length ? ". Gjenstår: " + s.gjenstaar.length : "") + (s.feil ? ". Feil: " + s.feil : ""));
+  el.textContent = tekst; const b = $("#tvsynk"); if (b) b.disabled = TV.pagar;
+}
+function startTv() { if (TV.startet) return; TV.startet = true; setTimeout(() => tvSynk(true), 4000); }
 
 start();
 synk();
