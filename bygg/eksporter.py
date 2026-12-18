@@ -15,6 +15,8 @@ import pandas as pd
 from motor import indikatorer, k2, parametre as P
 
 INDEKS = "OSEBX.OL"
+# Gammel ticker -> ny ticker. Cadeler flyttet til Storbritannia (aksjebytte 1:1) og fikk ny ticker 6.11.2026.
+TICKERBYTTER = {"CADLR.OL": "CDLR.OL"}
 ANTALL_PAKKER = 24
 
 
@@ -56,6 +58,8 @@ def main(kursdata: str, ut: str):
     reg = pd.read_csv(rot / "data/oslo/tickere.csv").set_index("ticker")
 
     df = les_priser("oslo").drop(columns=["Dividends", "Splits"])
+    # Tickerbytter der aksjene ble byttet 1:1: historikken skjøtes på den nye tickeren.
+    df["Ticker"] = df["Ticker"].replace(TICKERBYTTER)
     df = df.dropna(subset=["Close", "High", "Low", "Open"])
     df = df[(df["Close"] > 0) & (df["High"] >= df["Low"]) & (df["Volume"] > 0)]
     df = df.sort_values(["Ticker", "Date"]).drop_duplicates(["Ticker", "Date"]).reset_index(drop=True)
