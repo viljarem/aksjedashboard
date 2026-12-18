@@ -32,6 +32,38 @@ def _r(x, sig=5):
     return int(y) if y == int(y) and abs(y) < 1e15 else y
 
 
+def _filterfelt(d):
+    """Tall til «Eget filter» i screeneren, per siste dag. RSI, ATR og EMA regnes som i chartet i appen."""
+    c = d["Close"].to_numpy(float); h = d["High"].to_numpy(float); lo = d["Low"].to_numpy(float); n = len(c); sc = c[-1]
+    sma = lambda p: _r(c[-p:].mean(), 6) if n >= p else None
+    avk = lambda p: _r(sc / c[-1 - p] - 1, 4) if n > p else None
+    ema, s, k = None, 0.0, 2 / 22                         # EMA 21, startet med SMA som i appen
+    for i, x in enumerate(c):
+        if ema is None:
+            s += x
+            if i >= 20: ema = s / 21
+        else:
+            ema = x * k + ema * (1 - k)
+    opp = ned = a = 0.0; rsi = atr = None                 # Wilder 14, som rsi() og atrPst() i appen
+    for i in range(1, n):
+        dd = c[i] - c[i - 1]; u, v = max(dd, 0.0), max(-dd, 0.0)
+        tr = max(h[i] - lo[i], abs(h[i] - c[i - 1]), abs(lo[i] - c[i - 1]))
+        if i <= 14: opp += u / 14; ned += v / 14; a += tr / 14
+        else: opp = (opp * 13 + u) / 14; ned = (ned * 13 + v) / 14; a = (a * 13 + tr) / 14
+    if n > 14:
+        rsi = 100.0 if ned == 0 else 100 - 100 / (1 + opp / ned); atr = a / sc
+    aar = d.index[-1].year; fjor = d["Close"][d.index.year < aar]
+    r = np.diff(np.log(c[-21:])) if n > 21 else None
+    return {
+        "s10": sma(10), "s20": sma(20), "s50": sma(50), "s100": sma(100), "s150": sma(150), "s200": sma(200),
+        "e21": _r(ema, 6) if ema is not None else None,
+        "hi52": _r(d["High"].iloc[-252:].max(), 6), "lo52": _r(d["Low"].iloc[-252:].min(), 6),
+        "r3m": avk(63), "r6m": avk(126), "r1y": avk(252),
+        "ytd": _r(sc / float(fjor.iloc[-1]) - 1, 4) if len(fjor) else None,
+        "rsi": _r(rsi, 3), "atr": _r(atr, 3), "volat": _r(r.std(ddof=1) * math.sqrt(252), 3) if r is not None else None,
+    }
+
+
 def _pris(a):
     return [_r(x, 6) for x in a]
 
@@ -141,6 +173,7 @@ def main(kursdata: str, ut: str):
             "oms": _r(d["Omsetning20"].iloc[-1], 3),
             # snittvolum 50 dager til og med siste dag: grunnlaget for neste dags relative volum (live i appen)
             "vsn": _r(d["Volume"].iloc[-50:].mean(), 0) if len(d) >= 50 else None,
+            "x": _filterfelt(d),
             "fra_hoy": _r(siste_c / d["Hi52"].iloc[-1] - 1, 3), "fra_lav": _r(siste_c / d["Lo52"].iloc[-1] - 1, 3),
             "sma50": _r(siste_c / d["SMA50"].iloc[-1] - 1, 3), "sma200": _r(siste_c / d["SMA200"].iloc[-1] - 1, 3),
             "vcp_status": naa["vcp_status"], "d40_status": naa["d40_status"],

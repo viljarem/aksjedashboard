@@ -247,6 +247,21 @@ tbody tr.klikk:active td{background:var(--fyll)}
 .filtervalg{display:contents}
 .gruppe .seg{min-width:0}
 .filterknapp{display:none;align-items:center;gap:6px}
+#f-eget[aria-pressed="true"]{background:var(--aksent);color:var(--aksent-blekk)}
+#f-eget .merke-tall{margin-left:6px}#f-eget[aria-pressed="true"] .merke-tall{background:var(--aksent-blekk);color:var(--aksent)}
+.egetfilter{margin-bottom:16px}
+.efhode{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.efhode h2{margin:0 auto 0 0}
+.egetfilter select,.egetfilter input{padding:7px 10px;border:0;background:var(--fyll2);min-height:34px;min-width:0}
+.regler{display:flex;flex-direction:column;gap:8px}
+.regel{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.regel select[data-ef=a]{flex:1 1 180px;max-width:260px}
+.regtall{display:inline-flex;align-items:center;gap:5px;color:var(--dempet);font-size:13px}.regtall input{width:84px;text-align:right}
+.regel .lukk{border:0;background:none;color:var(--dempet);font-size:20px;line-height:1;padding:4px 8px;border-radius:8px}
+.effot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}
+.eflagre{display:inline-flex;gap:6px;align-items:center}.eflagre input{width:170px}
+.efegne{display:inline-flex;flex-wrap:wrap;gap:6px}.efpille button{border:0;background:none;color:inherit;padding:0 0 0 2px;font-weight:700}
+.efinfo{font-size:12.5px;margin:10px 0 0;line-height:1.45}
+@media (max-width:760px){.regel{padding-bottom:10px;border-bottom:1px solid var(--linje)}.regel select[data-ef=a]{max-width:none}.eflagre{flex:1 1 auto}.eflagre input{flex:1;width:auto}}
 .filterknapp svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
 .merke-tall{background:var(--aksent);color:#fff;border-radius:999px;min-width:19px;height:19px;padding:0 5px;font-size:12px;display:inline-grid;place-items:center}
 .merke-tall:empty{display:none}
@@ -559,7 +574,7 @@ const STD = {tema: "auto", type: "candlestick", sma50: true, sma150: false, sma2
   vis40: true, visVcp: true, visHandler: true, visLv: true, visSetup: true, visTT: true, kurtasje: 29,
   sma10: false, sma20: false, ema10: false, ema21: false, bb: false, volsma: true, rsi: false, obv: false, macd: false, rsl: false, atr: false,
   intervall: "D", candle: "std", cOpp: "", cNed: "", vbp: false};
-const FSTD = {tt: 6, likvid: true, status: "alle", sok: "", sort: "rs", ned: true, vis: "liste", per: 126};
+const FSTD = {tt: 6, likvid: true, status: "alle", sok: "", sort: "rs", ned: true, vis: "liste", per: 126, eget: false, regler: []};
 let I = {...STD}, F = {...FSTD}, valgt = "";
 try { Object.assign(I, JSON.parse(localStorage.getItem("brudd.innst") || "{}")); Object.assign(F, JSON.parse(localStorage.getItem("brudd.filter") || "{}")); valgt = localStorage.getItem("brudd.valgt") || ""; } catch (e) {}
 const synkInnst = () => { const {sok, ...f} = F; return {I, F: f}; };  // søketeksten følger ikke med til andre enheter
@@ -677,6 +692,91 @@ function tegnIndeks() {
 /* ---------- screener ---------- */
 const KOL = [["t", "Aksje"], ["close", "Close", "h"], ["endring", "Dag", "h"], ["mnd", "1 mnd", "h"], ["tt", "Trend template"], ["rs", "RS", "h"], ["rvol", "Volum", "h"], ["oms", "Omsetning", "h"], ["fra_hoy", "Fra 52u høy", "h"], ["vcp_status", "VCP"], ["d40_status", "40D-base"], ["pivot", "Til pivot", "h"], ["", "60 dager"]];
 const tilPivot = r => { const a = [r.vcp, r.d40].filter(w => w && w.avstand != null && w.avstand >= 0).map(w => w.avstand); return a.length ? Math.min(...a) : null; };
+
+/* ---------- eget filter: frie regler på sluttkursene, f.eks. «Kurs over SMA50» eller «Omsetning over 5 mill» ----------
+   Tallene regnes ut i bygg/eksporter.py (feltet x på hver rad). Type: pris (kan sammenlignes med andre prisfelt),
+   pst (skrives i %), mill (skrives i mill kr), x (ganger), n (vanlig tall). */
+const FELT = [
+  ["Pris og snitt", [["close", "Kurs", "pris"], ["s10", "SMA10", "pris"], ["s20", "SMA20", "pris"], ["s50", "SMA50", "pris"], ["s100", "SMA100", "pris"], ["s150", "SMA150", "pris"], ["s200", "SMA200", "pris"], ["e21", "EMA21", "pris"], ["hi52", "52u høy", "pris"], ["lo52", "52u lav", "pris"]]],
+  ["Utvikling", [["endring", "Utvikling 1 dag", "pst"], ["uke", "Utvikling 1 uke", "pst"], ["mnd", "Utvikling 1 mnd", "pst"], ["r3m", "Utvikling 3 mnd", "pst"], ["r6m", "Utvikling 6 mnd", "pst"], ["r1y", "Utvikling 1 år", "pst"], ["ytd", "Utvikling hittil i år", "pst"]]],
+  ["Høy og lav", [["fra_hoy", "Fra 52u høy", "pst"], ["fra_lav", "Fra 52u lav", "pst"]]],
+  ["Volum og likviditet", [["oms", "Omsetning per dag (20 d)", "mill"], ["rvol", "Relativt volum", "x"], ["vsn", "Snittvolum 50 d (aksjer)", "n"]]],
+  ["Styrke", [["rs", "RS-rating", "n"], ["tt", "Trend template (0–7)", "n"], ["rsi", "RSI 14", "n"]]],
+  ["Svingninger", [["atr", "ATR 14 (dagsbevegelse)", "pst"], ["volat", "Volatilitet (per år)", "pst"]]],
+  ["K2", [["pivot", "Til pivot", "pst"]]],
+];
+const FELTER = new Map(FELT.flatMap(([g, a]) => a.map(([k, n, t]) => [k, {k, n, t, g}])));
+const ENHET = {pst: "%", mill: "mill kr", x: "×", n: "", pris: "kr"};
+const FERDIGE = [
+  {navn: "Stage 2", regler: [{a: "close", op: ">", b: "s50"}, {a: "s50", op: ">", b: "s150"}, {a: "s150", op: ">", b: "s200"}]},
+  {navn: "Nær toppen", regler: [{a: "fra_hoy", op: ">", b: "tall", v: -5}, {a: "oms", op: ">", b: "tall", v: 1}]},
+  {navn: "Momentum", regler: [{a: "r3m", op: ">", b: "tall", v: 20}, {a: "rs", op: ">", b: "tall", v: 80}]},
+  {navn: "Tilbake til SMA50", regler: [{a: "close", op: ">", b: "s50"}, {a: "close", op: "<", b: "s50", v: 3}, {a: "s50", op: ">", b: "s200"}]},
+  {navn: "Volumøkning", regler: [{a: "rvol", op: ">", b: "tall", v: 2}, {a: "oms", op: ">", b: "tall", v: 0.5}]},
+];
+function verdi(r, k) { if (k === "pivot") return tilPivot(r); if (r.x && k in r.x) return r.x[k]; return r[k]; }
+function regelOk(r, g) {
+  const fa = FELTER.get(g.a); if (!fa) return true;
+  const a = verdi(r, g.a); if (a == null) return false;
+  let b;
+  if (g.b && g.b !== "tall") { const y = verdi(r, g.b); if (y == null) return false; b = y * (1 + (+g.v || 0) / 100); }
+  else { if (g.v == null || g.v === "" || isNaN(+g.v)) return true; b = +g.v * (fa.t === "pst" ? .01 : fa.t === "mill" ? 1e6 : 1); }
+  return g.op === "<" ? a < b : a > b;
+}
+const aktiveRegler = () => F.eget && Array.isArray(F.regler) ? F.regler.filter(g => FELTER.has(g.a)) : [];
+function visFelt(r, k) {
+  const f = FELTER.get(k), x = verdi(r, k); if (x == null) return "–";
+  return f.t === "pris" ? kr(x) : f.t === "pst" ? (["atr", "volat", "fra_lav", "pivot"].includes(k) ? pst0(x) : pst(x)) : f.t === "mill" ? mill(x) : f.t === "x" ? gang(x) : k === "vsn" ? mill(x) : nf(k === "rsi" ? 1 : 0).format(x);
+}
+const tallTekst = v => v == null || v === "" ? "" : String(v).replace(".", ",");
+function regelHtml(g, i) {
+  const fa = FELTER.get(g.a) || FELTER.get("close"), pris = fa.t === "pris";
+  const valgA = FELT.map(([gr, a]) => '<optgroup label="' + gr + '">' + a.map(([k, n]) => '<option value="' + k + '"' + (k === g.a ? " selected" : "") + ">" + n + "</option>").join("") + "</optgroup>").join("");
+  const valgB = '<option value="tall"' + (!g.b || g.b === "tall" ? " selected" : "") + ">verdi</option>" + (pris ? FELT[0][1].filter(([k]) => k !== g.a).map(([k, n]) => '<option value="' + k + '"' + (k === g.b ? " selected" : "") + ">" + n + "</option>").join("") : "");
+  const motFelt = pris && g.b && g.b !== "tall";
+  return '<div class="regel" data-i="' + i + '"><select data-ef="a" aria-label="Felt">' + valgA + '</select><select data-ef="op" aria-label="Over eller under"><option value=">"' + (g.op !== "<" ? " selected" : "") + '>over</option><option value="<"' + (g.op === "<" ? " selected" : "") + ">under</option></select>" +
+    (pris ? '<select data-ef="b" aria-label="Sammenlign med">' + valgB + "</select>" : "") +
+    '<span class="regtall">' + (motFelt ? "<span>+</span>" : "") + '<input data-ef="v" inputmode="decimal" autocomplete="off" value="' + esc(tallTekst(g.v)) + '" placeholder="' + (motFelt ? "0" : "") + '" aria-label="Verdi"><span>' + (motFelt ? "%" : ENHET[fa.t]) + "</span></span>" +
+    '<button class="lukk" data-ef="fjern" aria-label="Fjern regelen" title="Fjern regelen">×</button></div>';
+}
+let EFSIG = "";
+const efSig = () => JSON.stringify([F.eget, F.regler, I.filtre]);
+function tegnEgetFilter() {
+  const el = $("#egetfilter"); if (!el) return; EFSIG = efSig(); el.hidden = !F.eget; if (!F.eget) return;
+  const egne = I.filtre || [], regler = F.regler || [];
+  const valg = '<option value="">Velg et ferdig filter …</option><optgroup label="Forslag">' + FERDIGE.map((x, i) => '<option value="f' + i + '">' + esc(x.navn) + "</option>").join("") + "</optgroup>" +
+    (egne.length ? '<optgroup label="Mine filtre">' + egne.map((x, i) => '<option value="e' + i + '">' + esc(x.navn) + "</option>").join("") + "</optgroup>" : "");
+  el.innerHTML = '<div class="efhode"><h2>Eget filter</h2><select data-ef="last" aria-label="Ferdige og lagrede filtre">' + valg + '</select><button class="valg liten" data-ef="nullstill"' + (regler.length ? "" : " disabled") + '>Tøm</button></div>' +
+    '<div class="regler">' + (regler.map(regelHtml).join("") || '<p class="dempet tom">Ingen regler ennå. Legg til en regel eller velg et ferdig filter.</p>') + "</div>" +
+    '<div class="effot"><button class="valg liten prim" data-ef="ny">+ Regel</button><span class="eflagre"><input data-ef="navn" placeholder="Navn på filteret" autocomplete="off" aria-label="Navn på filteret"><button class="valg liten" data-ef="lagre">Lagre</button></span>' +
+    (egne.length ? '<span class="efegne">' + egne.map((x, i) => '<span class="pille efpille">' + esc(x.navn) + ' <button data-ef="slett" data-n="' + i + '" aria-label="Slett filteret ' + esc(x.navn) + '" title="Slett">×</button></span>').join("") + "</span>" : "") + "</div>" +
+    '<p class="dempet efinfo">Alle reglene må stemme, i tillegg til filtrene over. Reglene bruker sluttkursene. Prisfelt kan sammenlignes med hverandre, med et tillegg i %: «Kurs under SMA50&nbsp;+&nbsp;3&nbsp;%» betyr maks 3&nbsp;% over SMA50.</p>';
+}
+function efEndret(e) {
+  const t = e.target, hva = t.dataset && t.dataset.ef; if (!hva) return false;
+  if (hva === "last") { const v = t.value; if (!v) return true; const x = v[0] === "f" ? FERDIGE[+v.slice(1)] : (I.filtre || [])[+v.slice(1)]; if (x) { F.regler = x.regler.map(g => ({...g})); F.tt = 0; F.status = "alle"; } lagre(); tegnEgetFilter(); visScreener(); return true; }
+  const rad = t.closest(".regel"); if (!rad) return hva === "navn";
+  const g = F.regler[+rad.dataset.i]; if (!g) return true;
+  if (hva === "v") { const x = t.value.trim().replace(/\s/g, "").replace(",", "."); g.v = x === "" || x === "-" || isNaN(+x) ? null : +x; EFSIG = efSig(); lagre(); visScreener(); return true; }
+  if (hva === "a") { const ny = FELTER.get(t.value), gml = FELTER.get(g.a); g.a = t.value; if (!ny || ny.t !== "pris") g.b = "tall"; else if (!gml || gml.t !== ny.t) { g.b = "tall"; } if (g.b === g.a) g.b = "tall"; if (!gml || gml.t !== ny.t) g.v = null; }
+  if (hva === "op") g.op = t.value;
+  if (hva === "b") { g.b = t.value; g.v = null; }
+  lagre(); tegnEgetFilter(); visScreener(); return true;
+}
+function efKlikk(b) {
+  const hva = b.dataset.ef; if (!hva) return false;
+  if (hva === "av") { F.eget = !F.eget; if (F.eget && !(F.regler || []).length) F.regler = [{a: "close", op: ">", b: "s50"}]; }
+  else if (hva === "ny") { F.regler = (F.regler || []).concat({a: "close", op: ">", b: "s200"}); }
+  else if (hva === "fjern") F.regler.splice(+b.closest(".regel").dataset.i, 1);
+  else if (hva === "nullstill") F.regler = [];
+  else if (hva === "lagre") {
+    const inp = b.parentNode.querySelector("input"), navn = inp.value.trim(); if (!navn) { inp.focus(); return true; }
+    if (!(F.regler || []).length) return true;
+    const a = (I.filtre || []).filter(x => x.navn !== navn); a.push({navn, regler: F.regler.map(g => ({...g}))}); I.filtre = a;
+  } else if (hva === "slett") { const a = (I.filtre || []).slice(); a.splice(+b.dataset.n, 1); I.filtre = a; }
+  else return false;
+  lagre(); tegnEgetFilter(); visScreener(); return true;
+}
 function filtrer() {
   const q = F.sok.trim().toLowerCase();
   let a = RADER.filter(r => r.tt >= F.tt && (!F.likvid || r.oms >= 5e5) && (!q || r.t.toLowerCase().includes(q) || r.navn.toLowerCase().includes(q)));
@@ -684,7 +784,8 @@ function filtrer() {
   if (F.status === "brudd") a = a.filter(r => r.vcp_status === 2 || r.d40_status === 2);
   if (F.status === "lv") a = a.filter(r => r.lv);
   if (F.status === "aapen") a = a.filter(r => r.aapne);
-  const v = r => F.sort === "pivot" ? tilPivot(r) : r[F.sort];
+  const regler = aktiveRegler(); if (regler.length) a = a.filter(r => regler.every(g => regelOk(r, g)));
+  const v = r => typeof r[F.sort] === "string" ? r[F.sort] : verdi(r, F.sort);
   a.sort((x, y) => { const p = v(x), q2 = v(y); if (p == null) return 1; if (q2 == null) return -1; return (typeof p === "string" ? p.localeCompare(q2) : p - q2) * (F.ned ? -1 : 1); });
   return a;
 }
@@ -715,12 +816,17 @@ function visScreener() {
     el.dataset.bygd = 1;
     el.innerHTML = '<div class="filtre"><div class="filtervalg">' + filterHtml() + "</div>" + '<div class="seg" id="f-vis" role="group" aria-label="Visning"><button data-vis="liste">Liste</button><button data-vis="graf">Grafer</button></div>' +
       '<button class="valg filterknapp" id="f-knapp" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M7 12h10M10 17.5h4"/></svg>Filter<span class="merke-tall" id="f-tall"></span></button>' +
-      '<span class="antall" id="f-ant"></span></div><div class="minigrid" id="s-graf" hidden></div><div class="kort" id="screenerkort"><div class="rull"><table><thead><tr>' +
-      KOL.map(([k, n, c]) => '<th class="' + (c || "") + '">' + (k ? '<button data-sort="' + k + '">' + n + "<span></span></button>" : n) + "</th>").join("") + '</tr></thead><tbody id="s-rader"></tbody></table></div></div>';
+      '<button class="valg" data-ef="av" id="f-eget" title="Lag egne regler, f.eks. kurs over SMA50 eller omsetning over 5 mill">Eget filter<span class="merke-tall" id="f-egtall"></span></button>' +
+      '<span class="antall" id="f-ant"></span></div><div class="kort egetfilter" id="egetfilter" hidden></div><div class="minigrid" id="s-graf" hidden></div><div class="kort" id="screenerkort"><div class="rull"><table><thead><tr id="s-hode"></tr></thead><tbody id="s-rader"></tbody></table></div></div>';
+    el.addEventListener("change", e => { if (e.target.closest("#egetfilter") && e.target.dataset.ef !== "v") efEndret(e); });   // tallfeltet er alt håndtert av input
+    el.addEventListener("input", e => { if (e.target.dataset && e.target.dataset.ef === "v") efEndret(e); });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset && e.target.dataset.ef === "navn") { e.preventDefault(); efKlikk(e.target.parentNode.querySelector("[data-ef=lagre]")); } });
+    tegnEgetFilter();
     el.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.id === "f-knapp") { visArk("Filter", '<div class="filtre i-ark">' + filterHtml(true) + "</div>", {knapp: b, klikk: e2 => { const b2 = e2.target.closest("button"); if (b2 && filterKlikk(b2)) { lagre(); visScreener(); } },
         endret: e2 => { if (e2.target.dataset.lik) { F.likvid = e2.target.checked; lagre(); visScreener(); } }}); merkFiltre(FLYT.el); return; }
+      if (efKlikk(b)) return;
       if (filterKlikk(b)) {} else if (b.dataset.sort) { if (F.sort === b.dataset.sort) F.ned = !F.ned; else { F.sort = b.dataset.sort; F.ned = !["t", "pivot"].includes(F.sort); } } else return;
       lagre(); visScreener();
     });
@@ -728,12 +834,18 @@ function visScreener() {
   merkFiltre(el); if (FLYT && FLYT.el.querySelector(".i-ark")) merkFiltre(FLYT.el);
   const nf2 = (F.tt > 0) + (F.status !== "alle") + !!F.likvid; $("#f-tall").textContent = nf2 || "";
   const graf = F.vis === "graf"; $("#s-graf").hidden = !graf; $("#screenerkort").hidden = graf;
+  const regler = aktiveRegler(), basis = new Set(KOL.map(k => k[0])), ekstra = [];
+  for (const g of regler) for (const k of [g.a, g.b]) if (k && k !== "tall" && FELTER.has(k) && !basis.has(k) && !ekstra.includes(k)) ekstra.push(k);
+  const kol = KOL.slice(0, -1).concat(ekstra.map(k => [k, FELTER.get(k).n.replace(/^Utvikling /, ""), "h"]), KOL.slice(-1));
+  $("#s-hode").innerHTML = kol.map(([k, n, c]) => '<th class="' + (c || "") + '">' + (k ? '<button data-sort="' + k + '">' + esc(n) + "<span></span></button>" : n) + "</th>").join("");
+  if (efSig() !== EFSIG) tegnEgetFilter();   // også når filteret er endret på en annen enhet
+  const eb = $("#f-eget"); eb.setAttribute("aria-pressed", !!F.eget); $("#f-egtall").textContent = regler.length || "";
   el.querySelectorAll("[data-sort] span").forEach(s => s.textContent = s.parentNode.dataset.sort === F.sort ? (F.ned ? " ↓" : " ↑") : "");
   liste = filtrer();
   $("#f-ant").textContent = liste.length + " av " + RADER.length + " aksjer";
   if (graf) { visGrafer(); return; }
   const st = (s, w) => '<span class="st s' + s + '" title="' + esc(w && w.grunn ? w.grunn : "") + '">' + (s === 2 && w ? "Ferskt brudd " + w.dager + " d" : STATUS[s].split(",")[0]) + "</span>";
-  $("#s-rader").innerHTML = liste.map(r => { const tp = tilPivot(r); return '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + '</span> <span class="dempet">' + esc(r.navn) + '</span></td><td class="h">' + kr(r.close) + '</td><td class="h ' + fortegn(r.endring) + '">' + pst(r.endring) + '</td><td class="h ' + fortegn(r.mnd) + '">' + pst(r.mnd) + "</td><td>" + ttPrikker(r) + '</td><td class="h">' + (r.rs == null ? "–" : Math.round(r.rs)) + '</td><td class="h">' + gang(r.rvol) + '</td><td class="h">' + mill(r.oms) + '</td><td class="h">' + pst0(r.fra_hoy) + "</td><td>" + st(r.vcp_status, r.vcp) + "</td><td>" + st(r.d40_status, r.d40) + '</td><td class="h">' + (tp == null ? "–" : pst0(tp)) + "</td><td>" + spark(r.spark, r.spark[r.spark.length - 1] >= r.spark[0] ? css("--opp") : css("--ned")) + "</td></tr>"; }).join("") || '<tr><td colspan="13" class="tom" style="padding:16px">Ingen aksjer passer filteret.</td></tr>';
+  $("#s-rader").innerHTML = liste.map(r => { const tp = tilPivot(r); return '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + '</span> <span class="dempet">' + esc(r.navn) + '</span></td><td class="h">' + kr(r.close) + '</td><td class="h ' + fortegn(r.endring) + '">' + pst(r.endring) + '</td><td class="h ' + fortegn(r.mnd) + '">' + pst(r.mnd) + "</td><td>" + ttPrikker(r) + '</td><td class="h">' + (r.rs == null ? "–" : Math.round(r.rs)) + '</td><td class="h">' + gang(r.rvol) + '</td><td class="h">' + mill(r.oms) + '</td><td class="h">' + pst0(r.fra_hoy) + "</td><td>" + st(r.vcp_status, r.vcp) + "</td><td>" + st(r.d40_status, r.d40) + '</td><td class="h">' + (tp == null ? "–" : pst0(tp)) + "</td>" + ekstra.map(k => '<td class="h">' + visFelt(r, k) + "</td>").join("") + "<td>" + spark(r.spark, r.spark[r.spark.length - 1] >= r.spark[0] ? css("--opp") : css("--ned")) + "</td></tr>"; }).join("") || '<tr><td colspan="' + kol.length + '" class="tom" style="padding:16px">Ingen aksjer passer filteret.</td></tr>';
 }
 
 /* ---------- screener som små grafer ---------- */
