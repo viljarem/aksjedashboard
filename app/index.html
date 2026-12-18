@@ -212,7 +212,25 @@ a.lrad:active,button.lrad:active{background:var(--fyll)}
 .indeks h2{color:var(--dempet);font-weight:500;font-size:13.5px;margin-bottom:4px}
 .indeks .tall{font-size:36px;font-weight:700;line-height:1.05;letter-spacing:-.03em}
 .indeks .tall + span{font-weight:600;margin-left:10px;font-size:15px}
-#indeksgraf{height:160px;margin-top:10px}
+#indeksgraf{height:250px;margin-top:10px}
+.ixhode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.ixhode h2{margin:0}
+.ixfot{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--dempet);margin-top:6px}
+.ixfot i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+/* Markedshelse (Stockbee) */
+.mh-topp{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.mh-regime{font-size:20px;font-weight:700;letter-spacing:.02em;padding:6px 14px;border-radius:10px;color:#fff;background:var(--c)}
+.mh-tekst{font-size:13px;color:var(--dempet);line-height:1.4;flex:1 1 240px}
+.mh-tekst b{color:var(--blekk);font-weight:600}
+.mh-hist{display:flex;gap:2px;align-items:flex-end;height:22px;flex:0 1 300px}
+.mh-hist i{flex:1;height:100%;border-radius:2px;background:var(--c);opacity:.85;min-width:2px}
+.mh-flis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mh-f{background:var(--fyll2);border-radius:11px;padding:10px 12px;border-left:3px solid var(--c,transparent)}
+.mh-f .n{font-size:12px;color:var(--dempet)}
+.mh-f .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+.mh-f .v small{font-size:13px;font-weight:500;color:var(--dempet)}
+.mh-f .s{font-size:11.5px;color:var(--dempet);margin-top:1px}
+.mh-fot{font-size:12px;color:var(--dempet);margin-top:12px;line-height:1.45}
 .bredde{display:flex;flex-direction:column;gap:13px;justify-content:center}
 .maaler .rad{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
 .maaler .rad b{font-weight:600}
@@ -592,7 +610,7 @@ const KRIT = ["Close over SMA150 og SMA200", "SMA150 over SMA200", "SMA200 stige
 const STD = {tema: "auto", type: "candlestick", sma50: true, sma150: false, sma200: true, volum: true, log: false, periode: 2,
   vis40: true, visVcp: true, visHandler: true, visLv: true, visSetup: true, visTT: true, kurtasje: 29,
   sma10: false, sma20: false, ema10: false, ema21: false, bb: false, volsma: true, rsi: false, obv: false, macd: false, rsl: false, atr: false,
-  intervall: "D", candle: "std", cOpp: "", cNed: "", vbp: false, stage: false, visKopp: true};
+  intervall: "D", candle: "std", cOpp: "", cNed: "", vbp: false, stage: false, visKopp: true, visMarked: false, ixPer: 2};
 const FSTD = {tt: 6, likvid: true, status: "alle", sok: "", sort: "rs", ned: true, vis: "liste", per: 126, eget: false, regler: []};
 let I = {...STD}, F = {...FSTD}, valgt = "";
 try { Object.assign(I, JSON.parse(localStorage.getItem("brudd.innst") || "{}")); Object.assign(F, JSON.parse(localStorage.getItem("brudd.filter") || "{}")); valgt = localStorage.getItem("brudd.valgt") || ""; } catch (e) {}
@@ -676,8 +694,9 @@ function visDashbord() {
   const lik = RADER.filter(r => r.oms >= 5e5 && r.endring != null).sort((a, b) => b.endring - a.endring);
   const maaler = (navn, a, n, to) => '<div class="maaler"><div class="rad"><span>' + navn + "</span><b>" + a + (to != null ? " / " + to : " av " + n) + '</b></div><div class="spor"><i style="width:' + (a / n * 100) + '%"></i>' + (to != null ? '<i class="to" style="width:' + (to / n * 100) + '%;margin-left:auto"></i>' : "") + "</div></div>";
   $("#v-dashbord").innerHTML = '<div class="rutenett">' +
-    '<div class="kort s12"><div class="marked"><div class="indeks"><h2>Oslo Børs hovedindeks</h2>' + (ix ? '<span class="tall">' + nf(2).format(ix.close) + '</span><span class="' + fortegn(ix.endring) + '">' + pst(ix.endring, 2) + '</span> <span class="dempet">' + (ix.over_sma50 ? "over" : "under") + " SMA50 · " + (ix.over_sma200 ? "over" : "under") + ' SMA200</span><div id="indeksgraf"></div>' : '<span class="dempet">Indeksen mangler i dagens kursdata.</span>') + '</div>' +
+    '<div class="kort s12"><div class="marked"><div class="indeks"><div class="ixhode"><h2>Oslo Børs hovedindeks</h2>' + (ix ? '<div class="seg liten" id="ix-per" role="group" aria-label="Periode for indeksen">' + IXPER.map(([t], i) => '<button data-ixper="' + i + '" aria-pressed="' + ((+I.ixPer || 0) === i) + '">' + t + "</button>").join("") + "</div>" : "") + "</div>" + (ix ? '<span class="tall">' + nf(2).format(ix.close) + '</span><span class="' + fortegn(ix.endring) + '">' + pst(ix.endring, 2) + '</span> <span class="dempet">' + (ix.over_sma50 ? "over" : "under") + " SMA50 · " + (ix.over_sma200 ? "over" : "under") + ' SMA200</span><div id="indeksgraf"></div>' + (META.marked ? '<div class="ixfot"><span><i style="background:' + MHF.G + ';opacity:.35"></i>BULL</span><span><i style="background:' + MHF.R + ';opacity:.35"></i>BEAR</span><span>Ingen farge: HOLD</span><span><i style="background:' + MHF.G + '"></i>Aksjer opp 25 % siste kvartal</span><span><i style="background:' + MHF.R + '"></i>Ned 25 %</span></div>' : "") : '<span class="dempet">Indeksen mangler i dagens kursdata.</span>') + '</div>' +
       '<div class="bredde"><h2 style="margin:0">Markedsbredde, ' + m.likvide + " likvide aksjer</h2>" + maaler("Trend template 7/7", m.tt7, m.likvide) + maaler("Trend template minst 6/7", m.tt6, m.likvide) + maaler("Over SMA50", m.over_sma50, m.likvide) + maaler("Over SMA200", m.over_sma200, m.likvide) + maaler("Opp / ned siste dag", m.opp, m.likvide, m.ned) + "</div></div></div>" +
+    markedshelse() +
     '<div class="kort s12" id="dash-logg"></div><div class="kort s12" id="dash-dagbok"></div><div class="kort s12" id="dash-ideer" hidden></div>' +
     '<div class="kort s7"><h2>Ferske brudd, kjøpssignal</h2>' + tabell([["Aksje"], ["Type"], ["Bruddag"], ["Pivot", "h"], ["Kjøp maks", "h"], ["Stopp", "h"], ["Close", "h"], ["Nå", "h livekol"]],
       ferske.map(({r, typ, w}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(typ) + "</td><td>" + dato(w.brudd_d) + '</td><td class="h">' + kr(w.pivot) + '</td><td class="h">' + kr(w.pivot * 1.03) + '</td><td class="h">' + kr(Math.max(w.stopp, r.close * .93)) + '</td><td class="h">' + kr(r.close) + '</td><td class="h livekol" data-pivot="' + (+w.pivot || 0) + '" data-krav="' + VOLKRAV[typ] + '">' + liveCelle(r.t, w.pivot, VOLKRAV[typ]) + "</td></tr>"), "Ingen ferske brudd siste fem handelsdager.") + "</div>" +
@@ -690,7 +709,8 @@ function visDashbord() {
       (solgt.length ? '<h2 style="margin-top:16px">Solgt siste handelsdag</h2>' + tabell([["Aksje"], ["Type"], ["Årsak"], ["Resultat", "h"], ["R", "h"]],
         solgt.map(({r, x}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(x.type) + "</td><td>" + esc(x.grunn) + '</td><td class="h ' + fortegn(x.pct) + '">' + pst(x.pct) + '</td><td class="h">' + nf(2).format(x.R) + "</td></tr>"), "") : "") + "</div>" +
     '<div class="kort s6"><h2>Sterkest siste dag</h2>' + bevegelser(lik.slice(0, 6)) + '</div><div class="kort s6"><h2>Svakest siste dag</h2>' + bevegelser(lik.slice(-6).reverse()) + "</div></div>";
-  tegnIndeks(); visNotater($("#dash-dagbok"), {maks: 4}); tegnDashLogg($("#dash-logg")); tegnDashIdeer($("#dash-ideer"));
+  tegnIndeks(); visNotater($("#dash-dagbok"), {maks: 4});
+  const ixs = $("#ix-per"); if (ixs) ixs.onclick = e => { const b = e.target.closest("[data-ixper]"); if (!b) return; I.ixPer = +b.dataset.ixper; lagre(); ixs.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); tegnIndeks(); }; tegnDashLogg($("#dash-logg")); tegnDashIdeer($("#dash-ideer"));
 }
 const bevegelser = a => tabell([["Aksje"], ["Navn"], ["Close", "h"], ["Dag", "h"], ["Volum", "h"], ["TT"]], a.map(r => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + '</span></td><td class="dempet">' + esc(r.navn) + '</td><td class="h">' + kr(r.close) + '</td><td class="h ' + fortegn(r.endring) + '">' + pst(r.endring) + '</td><td class="h">' + gang(r.rvol) + "</td><td>" + ttPrikker(r) + "</td></tr>"), "");
 /* Datoer på tidsaksen: «mar», og årstallet der et nytt år begynner. */
@@ -699,14 +719,54 @@ function datoEtikett() {
   if (u === "year" || (u === "month" && d.getUTCMonth() === 0)) return String(d.getUTCFullYear());
   return Highcharts.dateFormat(u === "month" ? "%b" : "%e. %b", this.value);
 }
+const IXPER = [["3M", 91], ["6M", 182], ["1Å", 365], ["3Å", 1095], ["Alt", 0]];
+/* Markedshelse (Stockbee), regnet i motor/marked.py. G = BULL, Y = HOLD, R = BEAR. */
+const MHF = {G: "#30A46C", Y: "#E5A50A", R: "#E5484D"}, MHNAVN = {G: "BULL", Y: "HOLD", R: "BEAR"};
+let MHDAG = null;
+const mhPaa = d => { const m = META.marked; if (!m) return null; if (!MHDAG) { MHDAG = new Map(); m.d.forEach((x, i) => MHDAG.set(x, i)); } return MHDAG.get(d); };
+/* Sammenhengende perioder med samme regime: [[fra, til, regime], ...] i dager. */
+function mhPerioder(fra) {
+  const m = META.marked, ut = []; if (!m) return ut;
+  for (let i = 0; i < m.d.length; i++) { if (m.d[i] < fra) continue; const r = m.regime[i], s = ut[ut.length - 1]; if (s && s[2] === r) s[1] = m.d[i]; else ut.push([m.d[i], m.d[i], r]); }
+  return ut;
+}
+function markedshelse() {
+  const m = META.marked; if (!m) return "";
+  const i = m.d.length - 1, r = m.regime[i]; let j = i; while (j > 0 && m.regime[j - 1] === r) j--;
+  const p10 = v => v == null ? "–" : nf(0).format(v / 10) + " %", rt = v => v == null ? "∞" : nf(2).format(v);
+  const fl = (n, v, s2, c) => '<div class="mh-f"' + (c ? ' style="--c:' + c + '"' : "") + '><div class="n">' + n + '</div><div class="v">' + v + '</div>' + (s2 ? '<div class="s">' + s2 + "</div>" : "") + "</div>";
+  const par = (u, d) => (u > d ? MHF.G : d > u ? MHF.R : null), op = (u, d) => u + ' <small>/ ' + d + "</small>";
+  const ratioF = v => v == null || v >= 2 ? MHF.G : v < .5 ? MHF.R : null;
+  const forkl = {G: "Flere aksjer stiger kraftig enn faller, både siste kvartal og siste 34 dager.", R: "Flere aksjer faller kraftig enn stiger, både siste kvartal og siste 34 dager.", Y: "Blandede signaler mellom kvartalet, 34 dager og 5-dagers ratio."}[r];
+  const hist = m.regime.slice(-60).split("").map(x => '<i style="--c:' + MHF[x] + '"></i>').join("");
+  return '<div class="kort s12"><h2>Markedshelse</h2><div class="mh-topp"><span class="mh-regime" style="--c:' + MHF[r] + '">' + MHNAVN[r] + '</span><div class="mh-tekst"><b>' + MHNAVN[r] + " i " + (i - j + 1) + (i - j ? " dager" : " dag") + "</b>, siden " + dato(m.d[j], true) + ". " + forkl + '</div><div class="mh-hist" title="Regimet de siste 60 handelsdagene">' + hist + "</div></div>" +
+    '<div class="mh-flis">' +
+      fl("Opp / ned 4 % i dag", op(m.u4[i], m.d4[i]), "Dagens kjøps- og salgspress", m.u4[i] >= 7 && m.u4[i] > m.d4[i] ? MHF.G : m.d4[i] >= 7 && m.d4[i] > m.u4[i] ? MHF.R : null) +
+      fl("5-dagers ratio", rt(m.r5[i]), "Opp 4 % delt på ned 4 %", ratioF(m.r5[i])) +
+      fl("10-dagers ratio", rt(m.r10[i]), "Over 2 sterkt, under 0,5 svakt", ratioF(m.r10[i])) +
+      fl("Opp / ned 25 % kvartal", op(m.uq[i], m.dq[i]), "Hovedtrenden i bredden", par(m.uq[i], m.dq[i])) +
+      fl("Opp / ned 13 % 34 dager", op(m.u34[i], m.d34[i]), "Mellomlang trend", par(m.u34[i], m.d34[i])) +
+      fl("Opp / ned 25 % måned", op(m.um[i], m.dm[i]), "Kortsiktig momentum", par(m.um[i], m.dm[i])) +
+      fl("T2108", p10(m.t2108[i]), "Andel over 40-dagers snitt. Under 20 % er oversolgt, over 80 % overkjøpt", m.t2108[i] != null && m.t2108[i] <= 200 ? MHF.G : m.t2108[i] >= 800 ? MHF.R : null) +
+      fl("Over SMA50", p10(m.o50[i]), m.n[i] + " likvide aksjer") +
+    '</div><div class="mh-fot">Stockbee Market Monitor på aksjer med snittomsetning over 0,5 mill kr. BULL når kvartalet og 34 dager er positive og 5-dagers ratio er minst 0,8, BEAR når begge er negative og ratioen under 1,5, ellers HOLD. Til informasjon: testet mot K2-handlene siden 2017 ga regimet ingen sikker forskjell i resultat, så det er ikke en kjøpsregel.</div></div>';
+}
 function tegnIndeks() {
   if (!window.Highcharts || !META.indeks) return;
-  const a = META.indeks.serie.map(([d, y]) => [d * DAG, y]), f = css("--aksent");
-  indeksChart = Highcharts.chart("indeksgraf", {chart: {backgroundColor: "transparent", spacing: [4, 0, 0, 0], style: {fontFamily: css("--font")}}, title: {text: null}, credits: {enabled: false}, legend: {enabled: false},
-    xAxis: {type: "datetime", lineWidth: 0, tickLength: 0, labels: {style: {color: css("--dempet"), fontSize: "11px"}, formatter: datoEtikett}, crosshair: {color: css("--linje2"), width: 1}},
-    yAxis: {title: {text: null}, gridLineColor: css("--linje"), opposite: true, labels: {style: {color: css("--dempet"), fontSize: "11px"}}},
-    tooltip: {xDateFormat: "%e. %b %Y", valueDecimals: 2, backgroundColor: css("--flate"), borderWidth: 0, borderRadius: 10, shadow: {color: "rgba(0,0,0,.18)", offsetX: 0, offsetY: 3, opacity: .5, width: 10}, padding: 10, style: {color: css("--blekk")}},
-    series: [{type: "area", name: "OSEBX", data: a, color: f, lineWidth: 1.6, threshold: null, fillColor: {linearGradient: {x1: 0, y1: 0, x2: 0, y2: 1}, stops: [[0, Highcharts.color(f).setOpacity(.25).get()], [1, Highcharts.color(f).setOpacity(0).get()]]}, marker: {enabled: false}}]});
+  const per = IXPER[+I.ixPer || 0] || IXPER[2], alle = META.indeks.serie, siste = alle[alle.length - 1][0], fra = per[1] ? siste - per[1] : alle[0][0];
+  const a = alle.filter(([d]) => d >= fra).map(([d, y]) => [d * DAG, y]), f = css("--aksent"), m = META.marked;
+  const baand = mhPerioder(fra).filter(([, , r]) => r !== "Y").map(([d0, d1, r]) => ({from: (d0 - .5) * DAG, to: (d1 + .5) * DAG, color: Highcharts.color(MHF[r]).setOpacity(.12).get()}));
+  const bredde = m ? m.d.map((d, i) => [d, i]).filter(([d]) => d >= fra) : [];
+  const dempet = css("--dempet"), linje = css("--linje");
+  indeksChart = Highcharts.chart("indeksgraf", {chart: {backgroundColor: "transparent", alignTicks: false, spacing: [4, 0, 0, 0], style: {fontFamily: css("--font")}}, title: {text: null}, credits: {enabled: false}, legend: {enabled: false},
+    xAxis: {type: "datetime", lineWidth: 0, tickLength: 0, labels: {style: {color: dempet, fontSize: "11px"}, formatter: datoEtikett}, crosshair: {color: css("--linje2"), width: 1}, plotBands: baand},
+    yAxis: [{title: {text: null}, gridLineColor: linje, opposite: true, height: m ? "70%" : "100%", labels: {style: {color: dempet, fontSize: "11px"}}},
+      {title: {text: null}, gridLineColor: linje, opposite: true, top: "76%", height: "24%", offset: 0, tickAmount: 3, min: 0, labels: {style: {color: dempet, fontSize: "10px"}}}],
+    tooltip: {shared: true, xDateFormat: "%e. %b %Y", backgroundColor: css("--flate"), borderWidth: 0, borderRadius: 10, shadow: {color: "rgba(0,0,0,.18)", offsetX: 0, offsetY: 3, opacity: .5, width: 10}, padding: 10, style: {color: css("--blekk")},
+      formatter() { const d = Math.round(this.x / DAG), k = mhPaa(d); let t = "<b>" + Highcharts.dateFormat("%e. %b %Y", this.x) + "</b>"; (this.points || []).forEach(p => { t += "<br>" + p.series.name + ": <b>" + (p.series.index ? p.y : nf(2).format(p.y)) + "</b>"; }); if (k != null) t += "<br>Regime: <b>" + MHNAVN[m.regime[k]] + "</b>"; return t; }},
+    series: [{type: "area", name: "OSEBX", data: a, color: f, lineWidth: 1.6, threshold: null, fillColor: {linearGradient: {x1: 0, y1: 0, x2: 0, y2: 1}, stops: [[0, Highcharts.color(f).setOpacity(.25).get()], [1, Highcharts.color(f).setOpacity(0).get()]]}, marker: {enabled: false}}]
+      .concat(m ? [{type: "line", name: "Opp 25 % kvartal", yAxis: 1, data: bredde.map(([d, i]) => [d * DAG, m.uq[i]]), color: MHF.G, lineWidth: 1.3, marker: {enabled: false}},
+        {type: "line", name: "Ned 25 % kvartal", yAxis: 1, data: bredde.map(([d, i]) => [d * DAG, m.dq[i]]), color: MHF.R, lineWidth: 1.3, marker: {enabled: false}}] : [])});
 }
 
 /* ---------- screener ---------- */
@@ -1129,7 +1189,7 @@ function visChartArk(knapp) {
       "Dra i datoene under grafen for å endre tidsskalaen, og i prisaksen til høyre for å strekke ut eller klemme sammen candles. Da kan du også dra chartet opp og ned. Dra grafen mot venstre for å få plass til å tegne fram i tid.") +
     lGruppe("Glidende snitt", SNITT.map(([k, n, c, , e]) => sw(k, n, {c: c || "var(--dempet)", s: k === "sma50" ? "Salgslinjen i K2" : e ? "Eksponentielt, stiplet linje" : ""})).join("")) +
     lGruppe("Signaler", sw("vis40", "40D-base", {c: "var(--c40)"}) + sw("visVcp", "VCP", {c: "var(--vcp)"}) + sw("visHandler", "Modellhandler med resultat") + sw("visLv", "Brudd uten nok volum", {c: "var(--lv)"}) + sw("visSetup", "Setups som venter på brudd") + sw("visKopp", "Kopp og hank", {c: "var(--kopp)", s: "Mønsteret tegnes automatisk. Ikke en del av K2"}) + sw("visNotat", "Notater fra dagboka"), "Tersklene er låst til regelsett K2. Valgene huskes og følger deg mellom mobil og PC.") +
-    lGruppe("På prisgrafen", sw("bb", "Bollinger-bånd", {c: "var(--aksent)", s: "20 dager, 2 standardavvik"}) + sw("visTT", "Trend template-stripe", {c: "var(--opp)", s: "Mørk grønn er 7/7, lys grønn er 6/7"}) + sw("stage", "Stage 1–4 (Weinstein)", {c: "var(--opp)", s: "Bakgrunnsfarge: grå bunn, grønn opptrend, oransje topp, rød nedtrend"})) +
+    lGruppe("På prisgrafen", sw("bb", "Bollinger-bånd", {c: "var(--aksent)", s: "20 dager, 2 standardavvik"}) + sw("visTT", "Trend template-stripe", {c: "var(--opp)", s: "Mørk grønn er 7/7, lys grønn er 6/7"}) + sw("stage", "Stage 1–4 (Weinstein)", {c: "var(--opp)", s: "Bakgrunnsfarge: grå bunn, grønn opptrend, oransje topp, rød nedtrend"}) + sw("visMarked", "Markedsregime-stripe", {c: MHF.G, s: "Hele børsen: grønn BULL, gul HOLD, rød BEAR (Stockbee)"})) +
     lGruppe("Volum", sw("volum", "Volum") + sw("volsma", "Volum-SMA50", {c: "var(--setup)", s: "I ukechart: snitt av 10 uker"}) + sw("vbp", "Volume by price", {c: "var(--dempet)", s: "Volum per prisnivå i utsnittet. Sterkest felt er POC"})) +
     lGruppe("Paneler under grafen", PANELER.map(([k, n]) => sw(k, n, {c: PFARGE[k]})).join("")) +
     lGruppe("Farger på candles", CANDLER.map(([k, n, s2]) => '<button class="lrad" data-candle="' + k + '" aria-pressed="' + ((I.candle || "std") === k) + '">' + candleIkon(k) + '<span class="lt">' + n + (s2 ? "<small>" + s2 + "</small>" : "") + '</span><span class="hake" aria-hidden="true">✓</span></button>').join("") +
@@ -1293,7 +1353,7 @@ async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
   const paneler = []; if (harVol) paneler.push("volum");
   const pf = k => PFARGE[k] || aks;
   for (const [k] of PANELER) if (I[k] && (k !== "rsl" || f.osebx) && f.handler) paneler.push(k);
-  const visTT = I.visTT && f.handler, ttH = visTT ? 2.5 : 0, pH = mobil ? 15 : 14, sumP = paneler.length * (pH + 1.5), prisH = 100 - sumP - ttH - 1;
+  const visTT = I.visTT && f.handler, visMk = I.visMarked && META.marked && f.handler, ttH = (visTT ? 2.5 : 0) + (visMk ? 2.5 : 0), pH = mobil ? 15 : 14, sumP = paneler.length * (pH + 1.5), prisH = 100 - sumP - ttH - 1;
   const yAkser = [], akse = {gridLineColor: linje, lineColor: linje, tickColor: linje, labels: {style: {color: dempet, fontSize: "11px"}}};
   yAkser.push({...akse, type: I.log ? "logarithmic" : "linear", height: prisH + "%", crosshair: {color: dempet, dashStyle: "Dot"}, labels: {align: "left", x: 6, style: {color: dempet}}, startOnTick: false, endOnTick: false, resize: {enabled: false}});
   if (TID && TID.ide) yAkser[0].plotLines = [[TID.ide.maal, opp, "Mål "], [TID.ide.stopp, ned, "Stopp "]].filter(z => z[0] > 0).map(z => ({value: z[0], color: z[1], dashStyle: "Dash", width: 1.5, zIndex: 5, label: {text: z[2] + kr(z[0]), align: "right", x: -6, style: {color: z[1], fontWeight: "700"}}}));
@@ -1306,7 +1366,8 @@ async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
       min: p === "rsi" ? 0 : undefined, max: p === "rsi" ? 100 : undefined, tickPositions: p === "rsi" ? [30, 70] : undefined});
     topp += pH + 1.5;
   }
-  const ttAkse = yAkser.length; yAkser.push({top: (100 - ttH) + "%", height: Math.max(ttH, .1) + "%", min: 0, max: 1, visible: false});
+  const ttAkse = yAkser.length; yAkser.push({top: (100 - ttH) + "%", height: Math.max(visTT ? 2.5 : 0, .1) + "%", min: 0, max: 1, visible: false});
+  const mkAkse = yAkser.length; yAkser.push({top: (100 - (visMk ? 2.5 : 0)) + "%", height: Math.max(visMk ? 2.5 : 0, .1) + "%", min: 0, max: 1, visible: false});
   const etikettP = (tekst) => ({enabled: true, align: "left", verticalAlign: "top", x: 4, y: 2, crop: false, overflow: "allow", style: {color: dempet, textOutline: "none", fontWeight: "600", fontSize: "10px"}, formatter() { return this.point.index === 0 ? tekst : null; }});
   if (harVol) {
     const vs = {type: "column", id: "volum", name: "Volum", yAxis: yI.volum, data: xs.map((t, i) => ({x: t, y: kd.v[i], color: Highcharts.color(i && kd.c[i] < kd.c[i - 1] ? cf.vNed : cf.vOpp).setOpacity(.42).get()})), turboThreshold: 0, dataGrouping: {enabled: false}, borderWidth: 0, borderRadius: 0, pointPadding: .08, groupPadding: 0, showInNavigator: false, enableMouseTracking: false};
@@ -1329,6 +1390,11 @@ async function tegnGraf(f, beholdUtsnitt, utsnittValg) {
     const tt = ttSerie(f, s50, s150, s200), c6 = Highcharts.color(opp).setOpacity(.35).get();
     serier.push({type: "column", name: "TT", yAxis: ttAkse, data: x.map((t, i) => tt[i] >= 6 ? {x: t, y: 1, color: tt[i] === 7 ? opp : c6} : null).filter(Boolean), turboThreshold: 0, pointPadding: 0, groupPadding: 0, borderWidth: 0, ...stille});
     aktive.push({n: "Trend template", c: opp, a: tt, fmt: v => v + "/7"});
+  }
+  if (visMk) {
+    const mk = f.d.map(d => { const k = mhPaa(d); return k == null ? null : META.marked.regime[k]; });
+    serier.push({type: "column", name: "Markedsregime", yAxis: mkAkse, data: x.map((t, i) => mk[i] ? {x: t, y: 1, color: Highcharts.color(MHF[mk[i]]).setOpacity(mk[i] === "Y" ? .45 : .8).get()} : null).filter(Boolean), turboThreshold: 0, pointPadding: 0, groupPadding: 0, borderWidth: 0, ...stille});
+    aktive.push({n: "Markedsregime", c: MHF.G, a: mk, fmt: v => MHNAVN[v] || "–"});
   }
   const kjop = [], salg = [], lvFlagg = [];
   for (const h of f.handler || []) {

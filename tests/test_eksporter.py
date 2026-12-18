@@ -51,7 +51,7 @@ def test_eksport_med_osebx(kjor):
     t[eksporter.INDEKS] = lag_kurser(99, n=400)
     s, ut = kjor(t)
     ix = s["meta"]["indeks"]
-    assert ix is not None and len(ix["serie"]) == 260
+    assert ix is not None and len(ix["serie"]) == 400   # hele historikken, for periodevalget på dashbordet
     assert ix["close"] == eksporter._r(t[eksporter.INDEKS]["Close"].iloc[-1], 6)
     assert len(s["rader"]) == 3
     assert "OSEBX" in s["pakker"]

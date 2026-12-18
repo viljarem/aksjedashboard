@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from motor import indikatorer, k2, kopp, stage, parametre as P
+from motor import indikatorer, k2, kopp, marked, stage, parametre as P
 
 INDEKS = "OSEBX.OL"
 # Gammel ticker -> ny ticker. Cadeler flyttet til Storbritannia (aksjebytte 1:1) og fikk ny ticker 6.11.2026.
@@ -107,7 +107,7 @@ def _indeks(c: pd.Series) -> dict | None:
     if len(c) < 2:
         return None
     return {"close": _r(c.iloc[-1], 6), "endring": _r(c.iloc[-1] / c.iloc[-2] - 1, 3),
-            "serie": [[_dag(x), _r(y, 6)] for x, y in c.iloc[-260:].items()],
+            "serie": [[_dag(x), _r(y, 6)] for x, y in c.items()],
             "over_sma50": bool(c.iloc[-1] > c.rolling(50).mean().iloc[-1]),
             "over_sma200": bool(c.iloc[-1] > c.rolling(200).mean().iloc[-1])}
 
@@ -265,6 +265,10 @@ def main(kursdata: str, ut: str):
         "opp": int((likvide["endring"] > 0).sum()), "ned": int((likvide["endring"] < 0).sum()),
         "indeks": indeks, "handler_totalt": n_handler,
     }
+    # Markedshelse (Stockbee) for hele historikken, regnet på de samme aksjene som resten av appen.
+    C = aksjer.pivot(index="Date", columns="Ticker", values="Close").sort_index()
+    V = aksjer.pivot(index="Date", columns="Ticker", values="Volume").reindex(C.index)
+    meta["marked"] = marked.til_json(marked.beregn(C, V), _dag)
     # Kursfilene pakkes i ANTALL_PAKKER filer (ca. 12 aksjer i hver), så appen henter
     # én liten pakke per chart og publiseringen slipper å håndtere 300 småfiler.
     for gammel in (utm / "d").glob("*.json"):
