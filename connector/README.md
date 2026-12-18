@@ -11,7 +11,7 @@ sluttkurs og dagsvolum herfra er de samme som der etter sluttauksjonen.
 - `test.mjs` – lokal test mot ekte Yahoo: `node test.mjs` (bak proxy: `NODE_USE_ENV_PROXY=1 node test.mjs`).
 - `../poc/kurstest.html` – testsiden, publisert som egen Claude-side.
 
-Verktøy: `siste_kurs { tickere: [...] }` og `intradag { ticker, intervall }`. Tickere uten
+Verktøy: `siste_kurs { tickere: [...] }` (opptil 40, hentes 20 om gangen) og `intradag { ticker, intervall }` (`1d` gir dagens søyle). Tickere uten
 punktum får `.OL`; amerikanske aksjer skrives `NVDA.US`. Status `stengt_endelig` betyr at sluttauksjonen er registrert og at `siste`
 er dagens sluttkurs.
 

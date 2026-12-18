@@ -11,7 +11,7 @@
 // Kursene er Yahoos (for Oslo Børs vanligvis forsinket). De er et tillegg i appen;
 // screener, lister og signaler bygger fortsatt på sluttkursene i kurs-data.
 
-const VERSJON = "0.1.2";
+const VERSJON = "0.2.0";
 const MAKS_TICKERE = 40; // Cloudflare gratis: høyst 50 utgående kall per forespørsel
 const CACHE_SEK = 30; // samme kurs deles i 30 s mellom vinduer og enheter, så Yahoo får færre kall
 
@@ -45,7 +45,7 @@ const VERKTOY = [
       type: "object",
       properties: {
         ticker: { type: "string", description: "Ticker som EQNR eller EQNR.OL. Amerikanske: NVDA.US." },
-        intervall: { type: "string", enum: ["1m", "2m", "5m", "15m"], default: "5m" },
+        intervall: { type: "string", enum: ["1m", "2m", "5m", "15m", "1d"], default: "5m", description: "1d gir dagens søyle (open, høy, lav, siste, volum)." },
       },
       required: ["ticker"],
       additionalProperties: false,
@@ -67,6 +67,23 @@ const MINNE = new Map();
 
 async function hentChart(symbol, intervall) {
   const sti = `/v8/finance/chart/${encodeURIComponent(symbol)}?interval=${intervall}&range=1d&includePrePost=false`;
+  return hentYahoo(sti, symbol, (j) => {
+    const res = j?.chart?.result?.[0];
+    if (!res) throw new Error(j?.chart?.error?.description || `Ingen data for ${symbol}`);
+    return res;
+  });
+}
+
+// Opptil 20 tickere i ett kall (Yahoos «spark»). Gir siste kurs, forrige close og handelsperioden.
+async function hentSpark(symboler) {
+  const sti = `/v8/finance/spark?symbols=${symboler.map(encodeURIComponent).join(",")}&range=1d&interval=5m`;
+  return hentYahoo(sti, symboler.join(","), (j) => {
+    if (!j || typeof j !== "object" || Array.isArray(j)) throw new Error("Uventet svar fra Yahoo");
+    return j;
+  });
+}
+
+async function hentYahoo(sti, hva, les) {
   const iMinne = MINNE.get(sti);
   if (iMinne && Date.now() - iMinne.t < CACHE_SEK * 1000) return iMinne.res;
   const cache = typeof caches !== "undefined" ? caches.default : null;
@@ -81,11 +98,9 @@ async function hentChart(symbol, intervall) {
       const r = await fetch(`https://${vert}${sti}`, {
         headers: { "User-Agent": "Mozilla/5.0 (kurs-connector)", Accept: "application/json" },
       });
-      if (r.status === 404) throw new Error(`Fant ikke ${symbol} hos Yahoo`);
+      if (r.status === 404) throw new Error(`Fant ikke ${hva} hos Yahoo`);
       if (!r.ok) throw new Error(`Yahoo svarte ${r.status}`);
-      const j = await r.json();
-      const res = j?.chart?.result?.[0];
-      if (!res) throw new Error(j?.chart?.error?.description || `Ingen data for ${symbol}`);
+      const res = les(await r.json());
       MINNE.set(sti, { t: Date.now(), res });
       if (MINNE.size > 500) MINNE.delete(MINNE.keys().next().value);
       if (cache) {
@@ -107,9 +122,10 @@ const rund = (x, d = 4) => (x == null || !isFinite(x) ? null : Math.round(x * 10
 // Status ut fra Yahoos handelsperiode. "stengt_endelig" betyr at sluttauksjonen er registrert
 // (siste handel etter ordinær slutt), og at "siste" da er dagens sluttkurs hos Yahoo.
 function status(meta, naa) {
-  const p = meta.currentTradingPeriod?.regular;
-  const t = meta.regularMarketTime;
-  if (!p || !t) return "ukjent";
+  return statusFra(meta.currentTradingPeriod?.regular, meta.regularMarketTime, naa);
+}
+function statusFra(p, t, naa) {
+  if (!p || !p.start || !p.end || !t) return "ukjent";
   if (naa < p.start) return t < p.start ? "for_apning" : "ukjent";
   if (naa < p.end) return "apen";
   if (t >= p.end) return "stengt_endelig";
@@ -142,21 +158,52 @@ async function sisteKurs(args) {
   if (!liste.length) throw new Error("tickere mangler");
   if (liste.length > MAKS_TICKERE) throw new Error(`Høyst ${MAKS_TICKERE} tickere per kall`);
   const naa = Date.now() / 1000;
-  const svar = await Promise.all(
-    [...new Set(liste.map((t) => String(t).trim().toUpperCase()))].map(async (t) => {
-      try {
-        return oppsummer((await hentChart(yahooSymbol(t), "1d")).meta, naa);
-      } catch (e) {
-        return { ticker: t, feil: String(e.message || e) };
-      }
-    }),
-  );
+  const inn = [...new Set(liste.map((t) => String(t).trim().toUpperCase()))];
+  const sym = new Map(); // ticker -> Yahoo-symbol, eller feil
+  for (const t of inn) {
+    try { sym.set(t, yahooSymbol(t)); } catch (e) { sym.set(t, { feil: String(e.message || e) }); }
+  }
+  const gyldige = [...new Set([...sym.values()].filter((v) => typeof v === "string"))];
+  const spark = {};
+  for (let i = 0; i < gyldige.length; i += 20) {
+    try { Object.assign(spark, await hentSpark(gyldige.slice(i, i + 20))); } catch (e) { /* reserve under */ }
+  }
+  const svar = await Promise.all(inn.map(async (t) => {
+    const s = sym.get(t);
+    if (typeof s !== "string") return { ticker: t, ...s };
+    const sp = sparkOppsummer(spark[s], naa);
+    if (sp) return sp;
+    try {
+      return oppsummer((await hentChart(s, "1d")).meta, naa); // reserve: ett kall for denne
+    } catch (e) {
+      return { ticker: s, feil: String(e.message || e) };
+    }
+  }));
   return { hentet: new Date(naa * 1000).toISOString(), kilde: "Yahoo Finance", kurser: svar };
+}
+
+function sparkOppsummer(x, naa) {
+  if (!x || !Array.isArray(x.close) || !Array.isArray(x.timestamp)) return null;
+  let i = x.close.length - 1;
+  while (i >= 0 && x.close[i] == null) i--;
+  if (i < 0) return null;
+  const siste = x.close[i], t = x.timestamp[i], forrige = x.chartPreviousClose ?? x.previousClose;
+  return {
+    ticker: x.symbol,
+    siste: rund(siste),
+    forrige_close: rund(forrige),
+    endring_pst: forrige ? rund(((siste - forrige) / forrige) * 100, 2) : null,
+    tid: iso(t),
+    alder_sek: Math.max(0, Math.round(naa - t)),
+    status: statusFra({ start: x.start, end: x.end }, t, naa),
+    apner: iso(x.start),
+    stenger: iso(x.end),
+  };
 }
 
 async function intradag(args) {
   const sym = yahooSymbol(args?.ticker);
-  const intervall = ["1m", "2m", "5m", "15m"].includes(args?.intervall) ? args.intervall : "5m";
+  const intervall = ["1m", "2m", "5m", "15m", "1d"].includes(args?.intervall) ? args.intervall : "5m";
   const naa = Date.now() / 1000;
   const res = await hentChart(sym, intervall);
   const q = res.indicators?.quote?.[0] || {};
