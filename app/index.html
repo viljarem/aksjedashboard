@@ -217,20 +217,9 @@ a.lrad:active,button.lrad:active{background:var(--fyll)}
 .ixhode h2{margin:0}
 .ixfot{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--dempet);margin-top:6px}
 .ixfot i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-/* Markedshelse (Stockbee) */
-.mh-topp{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
-.mh-regime{font-size:20px;font-weight:700;letter-spacing:.02em;padding:6px 14px;border-radius:10px;color:#fff;background:var(--c)}
-.mh-tekst{font-size:13px;color:var(--dempet);line-height:1.4;flex:1 1 240px}
-.mh-tekst b{color:var(--blekk);font-weight:600}
-.mh-hist{display:flex;gap:2px;align-items:flex-end;height:22px;flex:0 1 300px}
-.mh-hist i{flex:1;height:100%;border-radius:2px;background:var(--c);opacity:.85;min-width:2px}
-.mh-flis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.mh-f{background:var(--fyll2);border-radius:11px;padding:10px 12px;border-left:3px solid var(--c,transparent)}
-.mh-f .n{font-size:12px;color:var(--dempet)}
-.mh-f .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
-.mh-f .v small{font-size:13px;font-weight:500;color:var(--dempet)}
-.mh-f .s{font-size:11.5px;color:var(--dempet);margin-top:1px}
-.mh-fot{font-size:12px;color:var(--dempet);margin-top:12px;line-height:1.45}
+.mhlys{display:inline-flex;align-items:center;gap:7px;flex:none;height:28px;padding:0 11px 0 9px;border:0;border-radius:999px;background:var(--fyll);color:var(--blekk);font:inherit;font-size:12.5px;font-weight:700;letter-spacing:.03em;cursor:pointer}
+.mhlys i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent)}
+@media (hover:hover){.mhlys:hover{background:color-mix(in srgb,var(--fyll) 100%,var(--blekk) 8%)}}
 .bredde{display:flex;flex-direction:column;gap:13px;justify-content:center}
 .maaler .rad{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
 .maaler .rad b{font-weight:600}
@@ -569,6 +558,7 @@ svg.spark{width:84px;height:24px;display:block}
     <claude-header class="topp">
       <a class="tilbake" id="tilbake" href="#mer" hidden aria-label="Tilbake til Mer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Mer</a>
       <h1 id="tittel">Dashbord</h1>
+      <button class="mhlys" id="mhlys" type="button" hidden aria-haspopup="dialog"></button>
       <div class="sok">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         <input id="sok" type="search" placeholder="Søk ticker eller navn" autocomplete="off" aria-label="Søk etter aksje">
@@ -641,6 +631,7 @@ async function start() {
   }
   $("#fot").innerHTML = '<span class="fl">Sluttkurser <b>' + esc(dato(META.dato, true)) + '</b></span><span class="fl f-ekstra">' + META.antall + " aksjer · dekning " + Math.round(META.dekning * 100) + ' %</span><span class="fl f-ekstra">Regelsett ' + esc(META.regelsett) + "</span>";
   $("#fot").title = "Sluttkurser " + dato(META.dato, true) + " · " + META.antall + " aksjer, dekning " + Math.round(META.dekning * 100) + " % · Regelsett " + META.regelsett;
+  visMhLys();
   rute(); startLive(); startTv();
 }
 
@@ -696,7 +687,6 @@ function visDashbord() {
   $("#v-dashbord").innerHTML = '<div class="rutenett">' +
     '<div class="kort s12"><div class="marked"><div class="indeks"><div class="ixhode"><h2>Oslo Børs hovedindeks</h2>' + (ix ? '<div class="seg liten" id="ix-per" role="group" aria-label="Periode for indeksen">' + IXPER.map(([t], i) => '<button data-ixper="' + i + '" aria-pressed="' + ((+I.ixPer || 0) === i) + '">' + t + "</button>").join("") + "</div>" : "") + "</div>" + (ix ? '<span class="tall">' + nf(2).format(ix.close) + '</span><span class="' + fortegn(ix.endring) + '">' + pst(ix.endring, 2) + '</span> <span class="dempet">' + (ix.over_sma50 ? "over" : "under") + " SMA50 · " + (ix.over_sma200 ? "over" : "under") + ' SMA200</span><div id="indeksgraf"></div>' + (META.marked ? '<div class="ixfot"><span><i style="background:' + MHF.G + ';opacity:.35"></i>BULL</span><span><i style="background:' + MHF.R + ';opacity:.35"></i>BEAR</span><span>Ingen farge: HOLD</span><span><i style="background:' + MHF.G + '"></i>Aksjer opp 25 % siste kvartal</span><span><i style="background:' + MHF.R + '"></i>Ned 25 %</span></div>' : "") : '<span class="dempet">Indeksen mangler i dagens kursdata.</span>') + '</div>' +
       '<div class="bredde"><h2 style="margin:0">Markedsbredde, ' + m.likvide + " likvide aksjer</h2>" + maaler("Trend template 7/7", m.tt7, m.likvide) + maaler("Trend template minst 6/7", m.tt6, m.likvide) + maaler("Over SMA50", m.over_sma50, m.likvide) + maaler("Over SMA200", m.over_sma200, m.likvide) + maaler("Opp / ned siste dag", m.opp, m.likvide, m.ned) + "</div></div></div>" +
-    markedshelse() +
     '<div class="kort s12" id="dash-logg"></div><div class="kort s12" id="dash-dagbok"></div><div class="kort s12" id="dash-ideer" hidden></div>' +
     '<div class="kort s7"><h2>Ferske brudd, kjøpssignal</h2>' + tabell([["Aksje"], ["Type"], ["Bruddag"], ["Pivot", "h"], ["Kjøp maks", "h"], ["Stopp", "h"], ["Close", "h"], ["Nå", "h livekol"]],
       ferske.map(({r, typ, w}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(typ) + "</td><td>" + dato(w.brudd_d) + '</td><td class="h">' + kr(w.pivot) + '</td><td class="h">' + kr(w.pivot * 1.03) + '</td><td class="h">' + kr(Math.max(w.stopp, r.close * .93)) + '</td><td class="h">' + kr(r.close) + '</td><td class="h livekol" data-pivot="' + (+w.pivot || 0) + '" data-krav="' + VOLKRAV[typ] + '">' + liveCelle(r.t, w.pivot, VOLKRAV[typ]) + "</td></tr>"), "Ingen ferske brudd siste fem handelsdager.") + "</div>" +
@@ -730,27 +720,28 @@ function mhPerioder(fra) {
   for (let i = 0; i < m.d.length; i++) { if (m.d[i] < fra) continue; const r = m.regime[i], s = ut[ut.length - 1]; if (s && s[2] === r) s[1] = m.d[i]; else ut.push([m.d[i], m.d[i], r]); }
   return ut;
 }
-function markedshelse() {
-  const m = META.marked; if (!m) return "";
-  const i = m.d.length - 1, r = m.regime[i]; let j = i; while (j > 0 && m.regime[j - 1] === r) j--;
-  const p10 = v => v == null ? "–" : nf(0).format(v / 10) + " %", rt = v => v == null ? "∞" : nf(2).format(v);
-  const fl = (n, v, s2, c) => '<div class="mh-f"' + (c ? ' style="--c:' + c + '"' : "") + '><div class="n">' + n + '</div><div class="v">' + v + '</div>' + (s2 ? '<div class="s">' + s2 + "</div>" : "") + "</div>";
-  const par = (u, d) => (u > d ? MHF.G : d > u ? MHF.R : null), op = (u, d) => u + ' <small>/ ' + d + "</small>";
-  const ratioF = v => v == null || v >= 2 ? MHF.G : v < .5 ? MHF.R : null;
-  const forkl = {G: "Flere aksjer stiger kraftig enn faller, både siste kvartal og siste 34 dager.", R: "Flere aksjer faller kraftig enn stiger, både siste kvartal og siste 34 dager.", Y: "Blandede signaler mellom kvartalet, 34 dager og 5-dagers ratio."}[r];
-  const hist = m.regime.slice(-60).split("").map(x => '<i style="--c:' + MHF[x] + '"></i>').join("");
-  return '<div class="kort s12"><h2>Markedshelse</h2><div class="mh-topp"><span class="mh-regime" style="--c:' + MHF[r] + '">' + MHNAVN[r] + '</span><div class="mh-tekst"><b>' + MHNAVN[r] + " i " + (i - j + 1) + (i - j ? " dager" : " dag") + "</b>, siden " + dato(m.d[j], true) + ". " + forkl + '</div><div class="mh-hist" title="Regimet de siste 60 handelsdagene">' + hist + "</div></div>" +
-    '<div class="mh-flis">' +
-      fl("Opp / ned 4 % i dag", op(m.u4[i], m.d4[i]), "Dagens kjøps- og salgspress", m.u4[i] >= 7 && m.u4[i] > m.d4[i] ? MHF.G : m.d4[i] >= 7 && m.d4[i] > m.u4[i] ? MHF.R : null) +
-      fl("5-dagers ratio", rt(m.r5[i]), "Opp 4 % delt på ned 4 %", ratioF(m.r5[i])) +
-      fl("10-dagers ratio", rt(m.r10[i]), "Over 2 sterkt, under 0,5 svakt", ratioF(m.r10[i])) +
-      fl("Opp / ned 25 % kvartal", op(m.uq[i], m.dq[i]), "Hovedtrenden i bredden", par(m.uq[i], m.dq[i])) +
-      fl("Opp / ned 13 % 34 dager", op(m.u34[i], m.d34[i]), "Mellomlang trend", par(m.u34[i], m.d34[i])) +
-      fl("Opp / ned 25 % måned", op(m.um[i], m.dm[i]), "Kortsiktig momentum", par(m.um[i], m.dm[i])) +
-      fl("T2108", p10(m.t2108[i]), "Andel over 40-dagers snitt. Under 20 % er oversolgt, over 80 % overkjøpt", m.t2108[i] != null && m.t2108[i] <= 200 ? MHF.G : m.t2108[i] >= 800 ? MHF.R : null) +
-      fl("Over SMA50", p10(m.o50[i]), m.n[i] + " likvide aksjer") +
-    '</div><div class="mh-fot">Stockbee Market Monitor på aksjer med snittomsetning over 0,5 mill kr. BULL når kvartalet og 34 dager er positive og 5-dagers ratio er minst 0,8, BEAR når begge er negative og ratioen under 1,5, ellers HOLD. Til informasjon: testet mot K2-handlene siden 2017 ga regimet ingen sikker forskjell i resultat, så det er ikke en kjøpsregel.</div></div>';
+/* Regimelyset i verktøylinjen øverst. Trykk for tallene bak. */
+function visMhLys() {
+  const b = $("#mhlys"), m = META && META.marked; if (!b || !m) return;
+  const i = m.d.length - 1, r = m.regime[i];
+  b.hidden = false; b.style.setProperty("--c", MHF[r]);
+  b.innerHTML = "<i></i>" + MHNAVN[r]; b.title = "Markedshelse (Stockbee): " + MHNAVN[r] + ". Trykk for detaljer.";
+  b.onclick = () => visMhArk(b);
 }
+function visMhArk(knapp) {
+  const m = META.marked, i = m.d.length - 1, r = m.regime[i]; let j = i; while (j > 0 && m.regime[j - 1] === r) j--;
+  const p10 = v => v == null ? "–" : nf(0).format(v / 10) + " %", rt = v => v == null ? "∞" : nf(2).format(v);
+  const rad = (n, v, s2) => '<div class="lrad"><span class="lt">' + n + (s2 ? "<small>" + s2 + "</small>" : "") + '</span><span class="lv">' + v + "</span></div>";
+  const forkl = {G: "Flere aksjer stiger kraftig enn faller, både siste kvartal og siste 34 dager.", R: "Flere aksjer faller kraftig enn stiger, både siste kvartal og siste 34 dager.", Y: "Blandede signaler mellom kvartalet, 34 dager og 5-dagers ratio."}[r];
+  visArk("Markedshelse",
+    lGruppe("", '<div class="lrad"><span class="lt"><b style="color:' + MHF[r] + '">● ' + MHNAVN[r] + "</b> i " + (i - j + 1) + (i - j ? " dager" : " dag") + ", siden " + dato(m.d[j], true) + "<small>" + forkl + "</small></span></div>") +
+    lGruppe("Tallene bak", rad("Opp / ned 25 % siste kvartal", m.uq[i] + " / " + m.dq[i]) + rad("Opp / ned 13 % siste 34 dager", m.u34[i] + " / " + m.d34[i]) +
+      rad("5-dagers ratio", rt(m.r5[i]), "Aksjer opp 4 % delt på ned 4 %") + rad("10-dagers ratio", rt(m.r10[i])) + rad("Opp / ned 4 % i dag", m.u4[i] + " / " + m.d4[i]) +
+      rad("Opp / ned 25 % siste måned", m.um[i] + " / " + m.dm[i]) + rad("T2108", p10(m.t2108[i]), "Andel over 40-dagers snitt") + rad("Over SMA50", p10(m.o50[i])) + rad("Likvide aksjer", m.n[i]),
+      "Stockbee Market Monitor. BULL når kvartalet og 34 dager er positive og 5-dagers ratio er minst 0,8, BEAR når begge er negative og ratioen under 1,5, ellers HOLD. Til informasjon, ikke en kjøpsregel: testet mot K2-handlene og mot indeksen siden 2017 ga regimet ingen sikker fordel. Historikken ser du som bakgrunnsfarge i indeksgrafen på dashbordet."),
+    {knapp});
+}
+
 function tegnIndeks() {
   if (!window.Highcharts || !META.indeks) return;
   const per = IXPER[+I.ixPer || 0] || IXPER[2], alle = META.indeks.serie, siste = alle[alle.length - 1][0], fra = per[1] ? siste - per[1] : alle[0][0];
