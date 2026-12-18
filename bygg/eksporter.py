@@ -139,6 +139,8 @@ def main(kursdata: str, ut: str):
             "tt": naa["tt"], "krit": [bool(x) for x in d.attrs["tt_krit"]],
             "rs": _r(d["RS"].iloc[-1], 3), "rvol": _r(d["Volume"].iloc[-1] / vsn, 3) if vsn > 0 else None,
             "oms": _r(d["Omsetning20"].iloc[-1], 3),
+            # snittvolum 50 dager til og med siste dag: grunnlaget for neste dags relative volum (live i appen)
+            "vsn": _r(d["Volume"].iloc[-50:].mean(), 0) if len(d) >= 50 else None,
             "fra_hoy": _r(siste_c / d["Hi52"].iloc[-1] - 1, 3), "fra_lav": _r(siste_c / d["Lo52"].iloc[-1] - 1, 3),
             "sma50": _r(siste_c / d["SMA50"].iloc[-1] - 1, 3), "sma200": _r(siste_c / d["SMA200"].iloc[-1] - 1, 3),
             "vcp_status": naa["vcp_status"], "d40_status": naa["d40_status"],

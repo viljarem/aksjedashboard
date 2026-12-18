@@ -86,6 +86,8 @@ a{color:var(--aksent);text-decoration:none}
 body:not(.har-live) .livekol{display:none}
 .live{white-space:nowrap;font-variant-numeric:tabular-nums}
 .live small{font-size:11px;margin-left:4px}
+.livevol{display:block;font-size:11px;color:var(--dempet);font-variant-numeric:tabular-nums;white-space:nowrap}
+.livevol.opp{color:var(--opp);font-weight:600}
 .livehode{font-size:12.5px;font-weight:500;color:var(--dempet);letter-spacing:0;white-space:nowrap}
 .livehode:empty{display:none}
 .livehode b{color:var(--blekk);font-weight:600}
@@ -643,11 +645,11 @@ function visDashbord() {
       '<div class="bredde"><h2 style="margin:0">Markedsbredde, ' + m.likvide + " likvide aksjer</h2>" + maaler("Trend template 7/7", m.tt7, m.likvide) + maaler("Trend template minst 6/7", m.tt6, m.likvide) + maaler("Over SMA50", m.over_sma50, m.likvide) + maaler("Over SMA200", m.over_sma200, m.likvide) + maaler("Opp / ned siste dag", m.opp, m.likvide, m.ned) + "</div></div></div>" +
     '<div class="kort s12" id="dash-logg"></div><div class="kort s12" id="dash-dagbok"></div><div class="kort s12" id="dash-ideer" hidden></div>' +
     '<div class="kort s7"><h2>Ferske brudd, kjøpssignal</h2>' + tabell([["Aksje"], ["Type"], ["Bruddag"], ["Pivot", "h"], ["Kjøp maks", "h"], ["Stopp", "h"], ["Close", "h"], ["Nå", "h livekol"]],
-      ferske.map(({r, typ, w}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(typ) + "</td><td>" + dato(w.brudd_d) + '</td><td class="h">' + kr(w.pivot) + '</td><td class="h">' + kr(w.pivot * 1.03) + '</td><td class="h">' + kr(Math.max(w.stopp, r.close * .93)) + '</td><td class="h">' + kr(r.close) + '</td><td class="h livekol" data-pivot="' + (+w.pivot || 0) + '">' + liveCelle(r.t, w.pivot) + "</td></tr>"), "Ingen ferske brudd siste fem handelsdager.") + "</div>" +
+      ferske.map(({r, typ, w}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(typ) + "</td><td>" + dato(w.brudd_d) + '</td><td class="h">' + kr(w.pivot) + '</td><td class="h">' + kr(w.pivot * 1.03) + '</td><td class="h">' + kr(Math.max(w.stopp, r.close * .93)) + '</td><td class="h">' + kr(r.close) + '</td><td class="h livekol" data-pivot="' + (+w.pivot || 0) + '" data-krav="' + VOLKRAV[typ] + '">' + liveCelle(r.t, w.pivot, VOLKRAV[typ]) + "</td></tr>"), "Ingen ferske brudd siste fem handelsdager.") + "</div>" +
     '<div class="kort s5"><h2>Brudd uten nok volum, følges 5 dager</h2>' + tabell([["Aksje"], ["Type"], ["Dag"], ["Pivot", "h"], ["Volum", "h"], ["Nå", "h livekol"]],
-      lv.map(({r, x}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(x.type) + "</td><td>" + x.dag + '/5</td><td class="h">' + kr(x.pivot) + '</td><td class="h">' + (x.voldag >= 0 ? '<span class="opp">kom dag ' + x.voldag + "</span>" : pst0(x.andel, 0) + " av kravet") + '</td><td class="h livekol" data-pivot="' + (+x.pivot || 0) + '">' + liveCelle(r.t, x.pivot) + "</td></tr>"), "Ingen brudd venter på volum.") + "</div>" +
+      lv.map(({r, x}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(x.type) + "</td><td>" + x.dag + '/5</td><td class="h">' + kr(x.pivot) + '</td><td class="h">' + (x.voldag >= 0 ? '<span class="opp">kom dag ' + x.voldag + "</span>" : pst0(x.andel, 0) + " av kravet") + '</td><td class="h livekol" data-pivot="' + (+x.pivot || 0) + '" data-krav="' + VOLKRAV[x.type] + '">' + liveCelle(r.t, x.pivot, VOLKRAV[x.type]) + "</td></tr>"), "Ingen brudd venter på volum.") + "</div>" +
     '<div class="kort s7"><h2>Nærmest brudd</h2>' + tabell([["Aksje"], ["Type"], ["Til pivot"], ["Pivot", "h"], ["Stopp", "h"], ["Close", "h"], ["Nå", "h livekol"], ["TT"]],
-      setups.slice(0, 14).map(({r, typ, w}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(typ) + '</td><td><span class="avst"><i style="width:' + Math.max(4, 100 - w.avstand / .12 * 100) + '%"></i></span>' + pst0(w.avstand) + '</td><td class="h">' + kr(w.pivot) + '</td><td class="h">' + kr(w.stopp) + '</td><td class="h">' + kr(r.close) + '</td><td class="h livekol" data-pivot="' + (+w.pivot || 0) + '">' + liveCelle(r.t, w.pivot) + "</td><td>" + ttPrikker(r) + "</td></tr>"), "Ingen setups akkurat nå.") + "</div>" +
+      setups.slice(0, 14).map(({r, typ, w}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(typ) + '</td><td><span class="avst"><i style="width:' + Math.max(4, 100 - w.avstand / .12 * 100) + '%"></i></span>' + pst0(w.avstand) + '</td><td class="h">' + kr(w.pivot) + '</td><td class="h">' + kr(w.stopp) + '</td><td class="h">' + kr(r.close) + '</td><td class="h livekol" data-pivot="' + (+w.pivot || 0) + '" data-krav="' + VOLKRAV[typ] + '">' + liveCelle(r.t, w.pivot, VOLKRAV[typ]) + "</td><td>" + ttPrikker(r) + "</td></tr>"), "Ingen setups akkurat nå.") + "</div>" +
     '<div class="kort s5"><h2>Åpne modellhandler</h2>' + tabell([["Aksje"], ["Type"], ["Kjøpt"], ["Resultat", "h"], ["Over SMA50", "h"], ["Nå", "h livekol"]],
       pos.map(({r, x}) => '<tr class="klikk" data-t="' + esc(r.t) + '"><td><span class="tk">' + esc(r.t) + "</span></td><td>" + typePille(x.type) + "</td><td>" + dato(x.inn_d) + '</td><td class="h ' + fortegn(x.pct) + '">' + pst(x.pct) + '</td><td class="h' + (r.sma50 < .03 ? " ned" : "") + '">' + pst(r.sma50) + '</td><td class="h livekol">' + liveCelle(r.t) + "</td></tr>"), "Ingen åpne handler.") +
       (solgt.length ? '<h2 style="margin-top:16px">Solgt siste handelsdag</h2>' + tabell([["Aksje"], ["Type"], ["Årsak"], ["Resultat", "h"], ["R", "h"]],
@@ -1693,7 +1695,7 @@ function handelRad(h) {
   let ut = '<li class="handel' + (b.lukket ? " lukket" : "") + '" data-h="' + id + '"><div class="hhode"><button class="tk tickknapp" data-t="' + esc(h.ticker) + '" title="Åpne i Chart">' + esc(h.ticker) + '</button><span class="pille ' + (h.setup === "40D" ? "t40" : h.setup === "VCP" ? "tvcp" : "lv") + '">' + esc(h.setup) + "</span>" +
     (b.lukket ? (h.fulgtePlan === true ? '<span class="st s2">fulgte planen</span>' : h.fulgtePlan === false ? '<span class="st s5">fulgte ikke planen</span>' : '<span class="st s1">ikke evaluert</span>') : "") + h.tagger.map(t => '<button class="tagg" data-htagg="' + esc(t) + '">#' + esc(t) + "</button>").join("") + (h.usendt ? '<span class="dempet" title="Ikke synkronisert ennå">●</span>' : "") + kn + "</div>" +
     '<dl class="htall"><div><dt>Kjøpt</dt><dd>' + kortDato(h.dato) + " · " + nf(0).format(h.antall) + " à " + kr(h.kurs) + "</dd></div>" +
-    (b.lukket ? "<div><dt>Solgt</dt><dd>" + kortDato(b.sisteSalg) + " à " + kr(b.snittSalg) + " · " + b.dager + " d</dd></div>" : "<div><dt>Kurs nå</dt><dd>" + (b.naa == null ? "ukjent" : kr(b.naa)) + (b.live ? ' <span class="livetid">kl. ' + esc(klokke(b.live.tid)) + "</span>" : "") + (b.solgt ? " · " + nf(0).format(b.rest) + " igjen" : "") + " · " + b.dager + " d</dd></div><div><dt>Stopp</dt><dd" + (b.tilStopp != null && b.tilStopp < .02 ? ' class="ned"' : "") + ">" + (h.stopp ? kr(h.stopp) + (b.tilStopp != null ? " (" + pst0(b.tilStopp) + " unna)" : "") : "ikke satt") + "</dd></div>") +
+    (b.lukket ? "<div><dt>Solgt</dt><dd>" + kortDato(b.sisteSalg) + " à " + kr(b.snittSalg) + " · " + b.dager + " d</dd></div>" : "<div><dt>Kurs nå</dt><dd>" + (b.naa == null ? "ukjent" : kr(b.naa)) + (b.live ? ' <span class="livetid">kl. ' + esc(klokke(b.live.tid)) + (liveRvol(h.ticker) != null ? " · vol " + gang(liveRvol(h.ticker)) : "") + "</span>" : "") + (b.solgt ? " · " + nf(0).format(b.rest) + " igjen" : "") + " · " + b.dager + " d</dd></div><div><dt>Stopp</dt><dd" + (b.tilStopp != null && b.tilStopp < .02 ? ' class="ned"' : "") + ">" + (h.stopp ? kr(h.stopp) + (b.tilStopp != null ? " (" + pst0(b.tilStopp) + " unna)" : "") : "ikke satt") + "</dd></div>") +
     '<div><dt>Resultat</dt><dd class="' + fortegn(b.resultat) + '"><b>' + kroner(b.resultat, true) + "</b> · " + pst(b.pct) + " · " + rTekst(b.R) + "</dd></div></dl>";
   if (LG.selg === h.id) ut += '<form class="hskjema smal" data-salg="' + id + '"><div class="hgitter">' + '<label class="felt2"><span>Salgsdato</span><input name="dato" type="date" value="' + iDag() + '" min="' + esc(h.dato) + '" max="' + iDag() + '" required></label><label class="felt2"><span>Kurs</span><input name="kurs" inputmode="decimal" autocomplete="off" value="' + (b.naa != null ? String(b.naa).replace(".", ",") : "") + '"></label><label class="felt2"><span>Antall (av ' + nf(0).format(b.rest) + ')</span><input name="antall" inputmode="decimal" autocomplete="off" value="' + String(b.rest).replace(".", ",") + '"></label><label class="felt2"><span>Kurtasje, kr</span><input name="kurtasje" inputmode="decimal" autocomplete="off" value="' + String(I.kurtasje == null ? 29 : I.kurtasje).replace(".", ",") + '"></label></div><div class="nfeil" role="alert" hidden></div><div class="nrad"><button class="valg prim" type="submit">Lagre salget</button><button class="valg" type="button" data-hnei>Avbryt</button></div></form>';
   if (LG.apen === h.id) ut += handelDetalj(h);
@@ -1777,7 +1779,7 @@ function oppdaterLogg(egen) {
 document.addEventListener("focusout", () => setTimeout(() => { if (LG.venter && !(document.activeElement && document.activeElement.closest && document.activeElement.closest("#v-logg form"))) { LG.venter = false; if ($("#v-logg").classList.contains("paa")) visLogg(); } }, 300));
 function tegnDashLogg(el) {
   const a = mineHandler().filter(h => !beregn(h).lukket);
-  el.innerHTML = '<h2>Mine åpne posisjoner <a class="h2lenke" href="#logg">Åpne handelsloggen</a></h2>' + tabell([["Aksje"], ["Setup"], ["Kjøpt"], ["Kurs", "h"], ["Nå", "h"], ["Stopp", "h"], ["Resultat", "h"], ["%", "h"], ["R", "h"]], a.map(h => { const b = beregn(h); return '<tr class="klikk" data-t="' + esc(h.ticker) + '"><td><span class="tk">' + esc(h.ticker) + "</span></td><td>" + esc(h.setup) + "</td><td>" + kortDato(h.dato) + '</td><td class="h">' + kr(h.kurs) + '</td><td class="h">' + (b.naa == null ? "–" : kr(b.naa)) + '</td><td class="h' + (b.tilStopp != null && b.tilStopp < .02 ? " ned" : "") + '">' + (h.stopp ? kr(h.stopp) : "–") + '</td><td class="h ' + fortegn(b.resultat) + '">' + kroner(b.resultat, true) + '</td><td class="h ' + fortegn(b.resultat) + '">' + pst(b.pct) + '</td><td class="h">' + rTekst(b.R) + "</td></tr>"; }), 'Ingen åpne posisjoner. Kjøp loggfører du i <a href="#logg">handelsloggen</a>.');
+  el.innerHTML = '<h2>Mine åpne posisjoner <a class="h2lenke" href="#logg">Åpne handelsloggen</a></h2>' + tabell([["Aksje"], ["Setup"], ["Kjøpt"], ["Kurs", "h"], ["Nå", "h"], ["Stopp", "h"], ["Resultat", "h"], ["%", "h"], ["R", "h"]], a.map(h => { const b = beregn(h); return '<tr class="klikk" data-t="' + esc(h.ticker) + '"><td><span class="tk">' + esc(h.ticker) + "</span></td><td>" + esc(h.setup) + "</td><td>" + kortDato(h.dato) + '</td><td class="h">' + kr(h.kurs) + '</td><td class="h">' + (b.naa == null ? "–" : kr(b.naa)) + (b.live ? liveVol(h.ticker, 0) : "") + '</td><td class="h' + (b.tilStopp != null && b.tilStopp < .02 ? " ned" : "") + '">' + (h.stopp ? kr(h.stopp) : "–") + '</td><td class="h ' + fortegn(b.resultat) + '">' + kroner(b.resultat, true) + '</td><td class="h ' + fortegn(b.resultat) + '">' + pst(b.pct) + '</td><td class="h">' + rTekst(b.R) + "</td></tr>"; }), 'Ingen åpne posisjoner. Kjøp loggfører du i <a href="#logg">handelsloggen</a>.');
 }
 function tegnChartLogg(el) {
   const t = el.dataset.ticker, a = mineHandler().filter(h => h.ticker === t);
@@ -1935,15 +1937,29 @@ function iBorstid() {
   const m = +d.hour * 60 + +d.minute; return !["Sat", "Sun"].includes(d.weekday) && m >= 8 * 60 + 55 && m <= 16 * 60 + 45;
 }
 const LIVESTATUS = {apen: "", for_apning: "før åpning", sluttauksjon: "sluttauksjon", stengt_endelig: "sluttkurs", stengt: "stengt"};
-function liveCelle(t, pivot) {
+function liveCelle(t, pivot, krav) {
   const x = liveFor(t); if (!x) return "";
   const e = x.endring_pst == null ? "" : '<small class="' + fortegn(x.endring_pst) + '">' + pst(x.endring_pst / 100) + "</small>";
   const over = pivot ? (x.siste >= pivot ? " over pivot" : " " + pst0((pivot - x.siste) / x.siste) + " til pivot") : "";
-  return '<span class="live" title="Forsinket kurs kl. ' + esc(klokke(x.tid)) + (LIVESTATUS[x.status] ? ", " + esc(LIVESTATUS[x.status]) : "") + esc(over) + '">' + kr(x.siste) + e + "</span>";
+  return '<span class="live" title="Forsinket kurs kl. ' + esc(klokke(x.tid)) + (LIVESTATUS[x.status] ? ", " + esc(LIVESTATUS[x.status]) : "") + esc(over) + '">' + kr(x.siste) + e + "</span>" + liveVol(t, krav);
 }
 function liveHode(t) {
   const x = liveFor(t); if (!x) return "";
-  return "Nå <b>" + kr(x.siste) + '</b> <span class="' + fortegn(x.endring_pst) + '">' + (x.endring_pst == null ? "" : pst(x.endring_pst / 100)) + "</span> · " + (x.status === "stengt_endelig" ? "sluttkurs" : "kl. " + esc(klokke(x.tid)) + ", forsinket");
+  const rv = liveRvol(t), vol = rv == null ? "" : ' · <span title="' + esc(volTittel(x, rv, 0)) + '">volum ' + gang(rv) + " snitt</span>";
+  return "Nå <b>" + kr(x.siste) + '</b> <span class="' + fortegn(x.endring_pst) + '">' + (x.endring_pst == null ? "" : pst(x.endring_pst / 100)) + "</span>" + vol + " · " + (x.status === "stengt_endelig" ? "sluttkurs" : "kl. " + esc(klokke(x.tid)) + ", forsinket");
+}
+// Relativt volum nå: volumet hittil i dag mot snittvolumet per dag de siste 50 dagene (samme snitt som K2 bruker).
+const VOLKRAV = {VCP: 1.4, "40D": 3};   // volumkravet for brudd, som i motor/parametre.py
+function vsnFor(t) {
+  const r = PER.get(t); if (r && r.vsn > 0) return r.vsn;
+  const f = fullFil && fullFil.t === t ? fullFil : null; if (!f || !f.v || f.v.length < 50) return null;   // eldre kursdata uten vsn: regn av fila hvis den er lastet
+  const s = f.v.slice(-50).reduce((a, b) => a + (b || 0), 0); return s > 0 ? s / 50 : null;
+}
+function liveRvol(t) { const x = liveFor(t); if (!x || x.volum == null) return null; const n = vsnFor(t); return n ? x.volum / n : null; }
+const volTittel = (x, rv, krav) => "Volum hittil i dag: " + nf(0).format(x.volum) + " aksjer = " + gang(rv) + " snittet per dag siste 50 dager" + (krav ? " (krav for brudd " + gang(krav) + ")" : "") + (x.status === "apen" || x.status === "for_apning" ? ". Dagen er ikke ferdig, så tallet stiger utover dagen." : ".");
+function liveVol(t, krav) {   // linje under kursen i «Nå»-cellene; grønn når volumet alt er over kravet for brudd
+  const rv = liveRvol(t); if (rv == null) return "";
+  return '<span class="livevol' + (krav && rv >= krav ? " opp" : "") + '" title="' + esc(volTittel(liveFor(t), rv, krav)) + '">vol ' + gang(rv) + "</span>";
 }
 // Kursfilen med dagens foreløpige søyle lagt til, når connectoren har en nyere dag enn filen.
 function medLive(f) {
@@ -2009,7 +2025,7 @@ function etterLive() {
   document.body.classList.toggle("har-live", [...LIVE.m.keys()].some(t => liveFor(t)));
   const hode = $("#livehode"); if (hode) hode.innerHTML = liveHode(valgt);
   const db = $("#v-dashbord"); if (db.classList.contains("paa") && db.querySelector(".livekol")) {
-    db.querySelectorAll("tr[data-t]").forEach(tr => { const c = tr.querySelector("td.livekol"); if (!c) return; const ny = liveCelle(tr.dataset.t, +c.dataset.pivot || 0); if (c.innerHTML !== ny) c.innerHTML = ny; });
+    db.querySelectorAll("tr[data-t]").forEach(tr => { const c = tr.querySelector("td.livekol"); if (!c) return; const ny = liveCelle(tr.dataset.t, +c.dataset.pivot || 0, +c.dataset.krav || 0); if (c.innerHTML !== ny) c.innerHTML = ny; });
   }
   oppdaterLogg(false);
   const fot = $("#fot"); if (fot && META) { let l = fot.querySelector(".livefot"); if (!l) { l = document.createElement("span"); l.className = "livefot"; fot.appendChild(l); }

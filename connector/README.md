@@ -13,7 +13,8 @@ sluttkurs og dagsvolum herfra er de samme som der etter sluttauksjonen.
 
 Verktøy: `siste_kurs { tickere: [...] }` (opptil 40, hentes 20 om gangen) og `intradag { ticker, intervall }` (`1d` gir dagens søyle). Tickere uten
 punktum får `.OL`; amerikanske aksjer skrives `NVDA.US`. Status `stengt_endelig` betyr at sluttauksjonen er registrert og at `siste`
-er dagens sluttkurs.
+er dagens sluttkurs. Fra versjon 0.3.0 gir `siste_kurs` også dagens `volum`, `hoy`, `lav` og `navn` (Yahoos v7-spark),
+som appen bruker til relativt volum mot snittet siste 50 dager.
 
 Merk: volumet i Yahoos minuttsøyler stemmer ikke med dagsvolumet. Bruk feltet `volum`
 (dagsvolum) og ikke summen av søylene.

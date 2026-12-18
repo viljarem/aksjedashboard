@@ -11,7 +11,7 @@
 // Kursene er Yahoos (for Oslo Børs vanligvis forsinket). De er et tillegg i appen;
 // screener, lister og signaler bygger fortsatt på sluttkursene i kurs-data.
 
-const VERSJON = "0.2.0";
+const VERSJON = "0.3.0";
 const MAKS_TICKERE = 40; // Cloudflare gratis: høyst 50 utgående kall per forespørsel
 const CACHE_SEK = 30; // samme kurs deles i 30 s mellom vinduer og enheter, så Yahoo får færre kall
 
@@ -74,12 +74,16 @@ async function hentChart(symbol, intervall) {
   });
 }
 
-// Opptil 20 tickere i ett kall (Yahoos «spark»). Gir siste kurs, forrige close og handelsperioden.
+// Opptil 20 tickere i ett kall (Yahoos «spark», v7). Gir samme meta som chart: siste kurs, forrige close,
+// dagens høy/lav/volum og handelsperioden. Symboler Yahoo ikke kjenner, mangler i svaret.
 async function hentSpark(symboler) {
-  const sti = `/v8/finance/spark?symbols=${symboler.map(encodeURIComponent).join(",")}&range=1d&interval=5m`;
+  const sti = `/v7/finance/spark?symbols=${symboler.map(encodeURIComponent).join(",")}&range=1d&interval=1d`;
   return hentYahoo(sti, symboler.join(","), (j) => {
-    if (!j || typeof j !== "object" || Array.isArray(j)) throw new Error("Uventet svar fra Yahoo");
-    return j;
+    const res = j?.spark?.result;
+    if (!Array.isArray(res)) throw new Error("Uventet svar fra Yahoo");
+    const ut = {};
+    for (const x of res) { const m = x?.response?.[0]?.meta; if (m && x.symbol && m.regularMarketPrice != null) ut[x.symbol] = m; }
+    return ut;
   });
 }
 
@@ -171,8 +175,7 @@ async function sisteKurs(args) {
   const svar = await Promise.all(inn.map(async (t) => {
     const s = sym.get(t);
     if (typeof s !== "string") return { ticker: t, ...s };
-    const sp = sparkOppsummer(spark[s], naa);
-    if (sp) return sp;
+    if (spark[s]) return oppsummer(spark[s], naa);
     try {
       return oppsummer((await hentChart(s, "1d")).meta, naa); // reserve: ett kall for denne
     } catch (e) {
@@ -180,25 +183,6 @@ async function sisteKurs(args) {
     }
   }));
   return { hentet: new Date(naa * 1000).toISOString(), kilde: "Yahoo Finance", kurser: svar };
-}
-
-function sparkOppsummer(x, naa) {
-  if (!x || !Array.isArray(x.close) || !Array.isArray(x.timestamp)) return null;
-  let i = x.close.length - 1;
-  while (i >= 0 && x.close[i] == null) i--;
-  if (i < 0) return null;
-  const siste = x.close[i], t = x.timestamp[i], forrige = x.chartPreviousClose ?? x.previousClose;
-  return {
-    ticker: x.symbol,
-    siste: rund(siste),
-    forrige_close: rund(forrige),
-    endring_pst: forrige ? rund(((siste - forrige) / forrige) * 100, 2) : null,
-    tid: iso(t),
-    alder_sek: Math.max(0, Math.round(naa - t)),
-    status: statusFra({ start: x.start, end: x.end }, t, naa),
-    apner: iso(x.start),
-    stenger: iso(x.end),
-  };
 }
 
 async function intradag(args) {
