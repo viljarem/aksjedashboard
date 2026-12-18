@@ -1033,7 +1033,7 @@ async function visChart() {
     '<div class="chartkontroll"><div class="seg" id="periode" role="group" aria-label="Periode">' + PERIODER.map(([t, , lang], i) => '<button data-per="' + i + '" aria-label="' + lang + '" aria-pressed="' + (PERAKTIV === i) + '">' + t + "</button>").join("") + "</div>" +
       '<div class="seg liten" id="intervall" role="group" aria-label="Intervall"><button data-int="D" title="Dagschart" aria-label="Dagschart" aria-pressed="' + (I.intervall !== "U") + '">D</button><button data-int="U" title="Ukechart" aria-label="Ukechart" aria-pressed="' + (I.intervall === "U") + '">U</button></div>' +
       '<div class="ck-hoyre"><button class="rund med-tekst" id="tegn-knapp" title="Tegneverktøy" aria-pressed="' + TEGNAAPEN + '">' + ik + '<path d="M4 20l4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="M14 7l3 3"/></svg><span>Tegn</span></button>' +
-      '<button class="rund med-tekst" id="ind-knapp" title="Indikatorer og visning" aria-haspopup="dialog" aria-expanded="false">' + ik + '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Indikatorer</span></button>' +
+      '<button class="rund med-tekst" id="ind-knapp" title="Chartvalg: indikatorer, signaler og farger" aria-haspopup="dialog" aria-expanded="false">' + ik + '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Indikatorer</span></button>' +
       '<button class="rund" id="mer-knapp" title="Flere valg" aria-label="Flere valg" aria-haspopup="menu" aria-expanded="false">' + ik + '<circle cx="5.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></button></div></div>' +
     '<div class="verktoy" id="verktoy" role="toolbar" aria-label="Tegneverktøy"' + (TEGNAAPEN ? "" : " hidden") + ">" +
       TEGNEVERKTOY.map(([k, n, p]) => '<button class="vk highcharts-' + k + '" title="' + n + '" aria-label="' + n + '">' + ik + p + "</svg></button>").join("") +
@@ -1088,7 +1088,7 @@ addEventListener("resize", () => { clearTimeout(window.__rz); window.__rz = setT
   const s = innerWidth + "x" + innerHeight, [w0, h0] = sistStr.split("x").map(Number); if (w0 === innerWidth && Math.abs(h0 - innerHeight) < 120) return; sistStr = s;
   lukkMeny(); if (grafFil && $("#v-chart").classList.contains("paa") && !document.fullscreenElement) tegnGraf(grafFil, true); }, 250); });
 document.addEventListener("fullscreenchange", () => { if (grafFil && $("#v-chart").classList.contains("paa")) tegnGraf(grafFil, true); });
-const tegnPaaNytt = () => { if (grafFil) tegnGraf(grafFil, true); };
+const tegnPaaNytt = () => { if (grafFil && $("#v-chart").classList.contains("paa")) tegnGraf(grafFil, true); };
 
 /* Periodevelgeren over chartet. Valget huskes og synkroniseres som I.periode. Zoomer eller drar brukeren, blir ingen periode markert. */
 const PERIODER = [["3M", 3, "3 måneder"], ["6M", 6, "6 måneder"], ["1Å", 12, "1 år"], ["3Å", 36, "3 år"], ["Alt", 0, "Alt"]];
@@ -1128,23 +1128,30 @@ const lGruppe = (h, rader, fot) => '<div class="lgruppe">' + (h ? '<div class="l
 const erPaa = k => k === "visNotat" ? I[k] !== false : !!I[k];
 const lBryter = (attr, k, n, o = {}) => '<label class="lrad">' + (o.c ? '<i class="prikk" style="background:' + o.c + '"></i>' : "") + '<span class="lt">' + n + (o.s ? "<small>" + o.s + "</small>" : "") + '</span><input type="checkbox" class="sw" ' + attr + '="' + k + '"' + (erPaa(k) ? " checked" : "") + "></label>";
 const lSeg = (attr, k, n, a) => '<div class="lrad stablet"><span class="lt">' + n + '</span><div class="seg" role="group" aria-label="' + n + '">' + a.map(([v, t]) => "<button " + attr + '="' + k + '" data-v="' + v + '" aria-pressed="' + (String(I[k]) === String(v)) + '">' + t + "</button>").join("") + "</div></div>";
-function visChartArk(knapp) {
+/* Kort oppsummering av chartvalgene, vist i Innstillinger. */
+function chartOppsummering() {
+  const a = [I.type === "line" ? "Linje" : "Candlestick", I.intervall === "U" ? "uke" : "dag"];
+  const snitt = SNITT.filter(([k]) => I[k]).map(([, n]) => n); if (snitt.length) a.push(snitt.join(", "));
+  const p = PANELER.filter(([k]) => I[k]).length; if (p) a.push(p + (p === 1 ? " panel" : " paneler"));
+  return a.join(" · ");
+}
+function visChartArk(knapp, etter) {
   const sw = (k, n, o) => lBryter("data-ind", k, n, o);
-  visArk("Indikatorer og visning",
-    lGruppe("Visning", lSeg("data-ind", "type", "Graftype", [["candlestick", "Candlestick"], ["line", "Linje"]]) + lSeg("data-ind", "intervall", "Intervall", [["D", "Dag"], ["U", "Uke"]]) + sw("log", "Logaritmisk prisakse", {s: "Like prosentvise endringer får lik høyde"}),
-      "Dra i datoene under grafen for å endre tidsskalaen, og i prisaksen til høyre for å strekke ut eller klemme sammen candles. Da kan du også dra chartet opp og ned. Dra grafen mot venstre for å få plass til å tegne fram i tid.") +
-    lGruppe("Farger på candles", CANDLER.map(([k, n, s2]) => '<button class="lrad" data-candle="' + k + '" aria-pressed="' + ((I.candle || "std") === k) + '">' + candleIkon(k) + '<span class="lt">' + n + (s2 ? "<small>" + s2 + "</small>" : "") + '</span><span class="hake" aria-hidden="true">✓</span></button>').join("") +
-      '<div class="lrad cvelg"><span class="lt">Egen opp og ned</span><label>Opp<input type="color" data-cfarge="cOpp" value="' + (I.cOpp || css("--opp")) + '"></label><label>Ned<input type="color" data-cfarge="cNed" value="' + (I.cNed || css("--ned")) + '"></label></div>') +
+  visArk("Chartvalg",
+    lGruppe("Visning", lSeg("data-ind", "type", "Graftype", [["candlestick", "Candlestick"], ["line", "Linje"]]) + lSeg("data-ind", "intervall", "Intervall", [["D", "Dag"], ["U", "Uke"]]) + sw("log", "Logaritmisk prisakse", {s: "Like prosentvise endringer får lik høyde"})) +
     lGruppe("Glidende snitt", SNITT.map(([k, n, c, , e]) => sw(k, n, {c: c || "var(--dempet)", s: k === "sma50" ? "Salgslinjen i K2" : e ? "Eksponentielt, stiplet linje" : ""})).join("")) +
     lGruppe("På prisgrafen", sw("bb", "Bollinger-bånd", {c: "var(--aksent)", s: "20 dager, 2 standardavvik"}) + sw("visTT", "Trend template-stripe", {c: "var(--opp)", s: "Mørk grønn er 7/7, lys grønn er 6/7"}) + sw("stage", "Stage 1–4 (Weinstein)", {c: "var(--opp)", s: "Bakgrunnsfarge: grå bunn, grønn opptrend, oransje topp, rød nedtrend"})) +
     lGruppe("Volum", sw("volum", "Volum") + sw("volsma", "Volum-SMA50", {c: "var(--setup)", s: "I ukechart: snitt av 10 uker"}) + sw("vbp", "Volume by price", {c: "var(--dempet)", s: "Volum per prisnivå i utsnittet. Sterkest felt er POC"})) +
     lGruppe("Paneler under grafen", PANELER.map(([k, n]) => sw(k, n, {c: PFARGE[k]})).join("")) +
-    lGruppe("Signaler", sw("vis40", "40D-base", {c: "var(--c40)"}) + sw("visVcp", "VCP", {c: "var(--vcp)"}) + sw("visHandler", "Modellhandler med resultat") + sw("visLv", "Brudd uten nok volum", {c: "var(--lv)"}) + sw("visSetup", "Setups som venter på brudd") + sw("visKopp", "Kopp og hank", {c: "var(--kopp)", s: "Mønsteret tegnes automatisk. Ikke en del av K2"}) + sw("visNotat", "Notater fra dagboka"), "Tersklene er låst til regelsett K2. Valgene huskes og følger deg mellom mobil og PC."),
+    lGruppe("Signaler", sw("vis40", "40D-base", {c: "var(--c40)"}) + sw("visVcp", "VCP", {c: "var(--vcp)"}) + sw("visHandler", "Modellhandler med resultat") + sw("visLv", "Brudd uten nok volum", {c: "var(--lv)"}) + sw("visSetup", "Setups som venter på brudd") + sw("visKopp", "Kopp og hank", {c: "var(--kopp)", s: "Mønsteret tegnes automatisk. Ikke en del av K2"}) + sw("visNotat", "Notater fra dagboka"), "Tersklene er låst til regelsett K2.") +
+    lGruppe("Farger på candles", CANDLER.map(([k, n, s2]) => '<button class="lrad" data-candle="' + k + '" aria-pressed="' + ((I.candle || "std") === k) + '">' + candleIkon(k) + '<span class="lt">' + n + (s2 ? "<small>" + s2 + "</small>" : "") + '</span><span class="hake" aria-hidden="true">✓</span></button>').join("") +
+      '<div class="lrad cvelg"><span class="lt">Egen opp og ned</span><label>Opp<input type="color" data-cfarge="cOpp" value="' + (I.cOpp || css("--opp")) + '"></label><label>Ned<input type="color" data-cfarge="cNed" value="' + (I.cNed || css("--ned")) + '"></label></div>',
+      "Dra i datoene under grafen for å endre tidsskalaen, og i prisaksen for å strekke ut eller klemme sammen candles. Dra grafen mot venstre for å tegne fram i tid. Valgene huskes og følger deg mellom mobil og PC."),
     {knapp, endret: e => {
         const cfk = e.target.dataset.cfarge; if (cfk) { I[cfk] = e.target.value; I.candle = "egen"; e.target.closest(".ark-innhold, body").querySelectorAll("[data-candle]").forEach(x => { x.setAttribute("aria-pressed", x.dataset.candle === "egen"); if (x.dataset.candle === "egen") x.querySelector(".cikon").outerHTML = candleIkon("egen"); }); lagre(); tegnPaaNytt(); return; }
-        const k = e.target.dataset.ind; if (!k || e.target.type !== "checkbox") return; I[k] = e.target.checked; lagre(); tegnPaaNytt(); },
+        const k = e.target.dataset.ind; if (!k || e.target.type !== "checkbox") return; I[k] = e.target.checked; lagre(); tegnPaaNytt(); if (etter) etter(); },
       klikk: e => { const bc = e.target.closest("button[data-candle]"); if (bc) { I.candle = bc.dataset.candle; bc.parentNode.querySelectorAll("[data-candle]").forEach(x => x.setAttribute("aria-pressed", x === bc)); lagre(); tegnPaaNytt(); return; }
-        const b = e.target.closest("button[data-ind]"); if (!b) return; I[b.dataset.ind] = b.dataset.v; b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); lagre(); tegnPaaNytt(); }});
+        const b = e.target.closest("button[data-ind]"); if (!b) return; I[b.dataset.ind] = b.dataset.v; b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); lagre(); tegnPaaNytt(); if (etter) etter(); }});
 }
 
 /* ---------- ark og menyer ---------- */
@@ -1599,10 +1606,8 @@ function visInnst() {
   const temaer = [["auto", "Automatisk", "linear-gradient(135deg,#F2F2F7 50%,#1C1C1E 50%)"], ["lyst", "Lyst", "linear-gradient(#F2F2F7 0 34%,#fff 34%)"], ["morkt", "Mørkt", "linear-gradient(#000 0 34%,#1C1C1E 34%)"], ["sunrise", "Sunrise", "linear-gradient(160deg,#FAF0E6,#F0A27A)"]];
   el.innerHTML = '<div class="innst">' +
     lGruppe("Utseende", '<div class="tema">' + temaer.map(([v, n, bg]) => '<button data-k="tema" data-v="' + v + '" aria-pressed="' + (I.tema === v) + '"><i style="background:' + bg + '"></i>' + n + "</button>").join("") + "</div>", "Automatisk følger lyst eller mørkt utseende på enheten.") +
-    lGruppe("Chart", seg("type", "Graftype", [["candlestick", "Candlestick"], ["line", "Linje"]]) + seg("periode", "Periode", [[0, "3M"], [1, "6M"], [2, "1Å"], [3, "3Å"], [4, "Alt"]]) +
-      sw("sma50", "SMA50", "Salgslinjen i K2") + sw("sma150", "SMA150") + sw("sma200", "SMA200") + sw("volum", "Volum") + sw("visTT", "Trend template-stripe") + sw("log", "Logaritmisk prisakse"),
-      "Flere indikatorer og paneler slår du av og på med «Indikatorer» over chartet.") +
-    lGruppe("Signaler i chart", sw("vis40", "40D-base") + sw("visVcp", "VCP") + sw("visHandler", "Modellhandler med resultat") + sw("visLv", "Brudd uten nok volum") + sw("visSetup", "Setups som venter på brudd") + sw("visKopp", "Kopp og hank") + sw("stage", "Stage 1–4 (Weinstein)") + sw("visNotat", "Notater fra dagboka"), "Tersklene er låst til regelsett K2.") +
+    lGruppe("Chart", '<button class="lrad pil" id="i-chartvalg" type="button"><span class="lt">Chartvalg<small>' + esc(chartOppsummering()) + '</small></span></button>',
+      "Indikatorer, signaler og candle-farger. Samme valg som knappen «Indikatorer» over chartet.") +
     lGruppe("Handelslogg", '<label class="lrad" for="i-kurtasje"><span class="lt">Kurtasje per handel<small>Forhåndsutfylt når du loggfører kjøp og salg</small></span><input id="i-kurtasje" class="tall" data-k="kurtasje" inputmode="decimal" autocomplete="off" value="' + String(I.kurtasje == null ? 29 : I.kurtasje).replace(".", ",") + '"><span class="lv">kr</span></label>') +
     lGruppe("TradingView", '<div class="lrad"><span class="lt">K2-lister og -alarmer<small id="tvstatus">–</small></span><button class="valg liten prim" id="tvsynk" type="button">Synk nå</button></div>', "Appen synker selv når den åpnes med nye sluttkurser. Har den ikke gjort det innen kl. 21:55, gjør kveldsjobben det. Bare de fire K2-listene og alarmer med navn som begynner på «K2 » endres.") +
     lGruppe("Data", '<div class="lrad"><span class="lt">Sluttkurser</span><span class="lv">' + esc(dato(META.dato, true)) + "</span></div>" + (META.kjort ? '<div class="lrad"><span class="lt">Hentet</span><span class="lv">' + esc(META.kjort) + "</span></div>" : "") +
@@ -1610,7 +1615,7 @@ function visInnst() {
       'Oslo Børs, Euronext Expand og Euronext Growth. Kursene er splittjustert, ikke utbyttejustert, som i TradingView.<br><span id="synkstatus"></span>') + "</div>";
   visSynk(); visTvStatus();
   if (!TV.status) tvDb().then(db => db && tvLesStatus(db)).then(x => { if (x) { TV.status = x; visTvStatus(); } });
-  el.onclick = e => { if (e.target.closest("#tvsynk")) { tvSynk(false); return; } const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k; I[k] = k === "periode" ? +b.dataset.v : b.dataset.v; lagre(); settTema(); visInnst(); };
+  el.onclick = e => { if (e.target.closest("#tvsynk")) { tvSynk(false); return; } const cv = e.target.closest("#i-chartvalg"); if (cv) { visChartArk(cv, () => visInnst()); return; } const b = e.target.closest("button[data-k]"); if (!b) return; const k = b.dataset.k; I[k] = k === "periode" ? +b.dataset.v : b.dataset.v; lagre(); settTema(); visInnst(); };
   el.onchange = e => { const k = e.target.dataset.k; if (!k) return; if (e.target.type === "checkbox") I[k] = e.target.checked; else { const v = tall(e.target.value); I[k] = v == null || v < 0 ? 29 : v; e.target.value = String(I[k]).replace(".", ","); } lagre(); };
 }
 /* «Mer» er siste fane på mobil, med det som ikke får plass i fanelinjen. */
@@ -1619,7 +1624,7 @@ function visMer() {
   const nn = noter().length, ni = mineIdeer().length;
   $("#v-mer").innerHTML = lGruppe("", '<a class="lrad med-ikon" href="#dagbok">' + ikon("#FF9500", '<path d="M6 4.5A1.5 1.5 0 0 1 7.5 3H18v15H7.5A1.5 1.5 0 0 0 6 19.5zM6 19.5A1.5 1.5 0 0 0 7.5 21H18v-3"/>') + '<span class="lt">Dagbok<small>' + (nn ? nn + (nn === 1 ? " notat" : " notater") : "Ingen notater ennå") + "</small></span></a>" +
     '<a class="lrad med-ikon" href="#ideer">' + ikon("#F2B600", '<path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.8 10.6c.8.7 1.3 1.6 1.3 2.6V16h5v-.8c0-1 .5-1.9 1.3-2.6A6 6 0 0 0 12 3z"/>') + '<span class="lt">Ideer<small>' + (ni ? ni + (ni === 1 ? " idé" : " ideer") : "Ingen ideer ennå") + "</small></span></a>" +
-    '<a class="lrad med-ikon" href="#innstillinger">' + ikon("#8E8E93", '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>') + '<span class="lt">Innstillinger<small>Tema, chart og signaler</small></span></a>') +
+    '<a class="lrad med-ikon" href="#innstillinger">' + ikon("#8E8E93", '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>') + '<span class="lt">Innstillinger<small>Tema, chartvalg, handelslogg og TradingView</small></span></a>') +
     lGruppe("Data", '<div class="lrad"><span class="lt">Sluttkurser</span><span class="lv">' + esc(dato(META.dato, true)) + '</span></div><div class="lrad"><span class="lt">Aksjer</span><span class="lv">' + META.antall + " · dekning " + Math.round(META.dekning * 100) + ' %</span></div><div class="lrad"><span class="lt">Regelsett</span><span class="lv">' + esc(META.regelsett) + "</span></div>");
 }
 
