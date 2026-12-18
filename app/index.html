@@ -1403,7 +1403,7 @@ function visInnst() {
       "Flere indikatorer og paneler slår du av og på med «Indikatorer» over chartet.") +
     lGruppe("Signaler i chart", sw("vis40", "40D-base") + sw("visVcp", "VCP") + sw("visHandler", "Modellhandler med resultat") + sw("visLv", "Brudd uten nok volum") + sw("visSetup", "Setups som venter på brudd") + sw("visNotat", "Notater fra dagboka"), "Tersklene er låst til regelsett K2.") +
     lGruppe("Handelslogg", '<label class="lrad" for="i-kurtasje"><span class="lt">Kurtasje per handel<small>Forhåndsutfylt når du loggfører kjøp og salg</small></span><input id="i-kurtasje" class="tall" data-k="kurtasje" inputmode="decimal" autocomplete="off" value="' + String(I.kurtasje == null ? 29 : I.kurtasje).replace(".", ",") + '"><span class="lv">kr</span></label>') +
-    lGruppe("TradingView", '<div class="lrad"><span class="lt">K2-lister og -alarmer<small id="tvstatus">–</small></span><button class="valg liten prim" id="tvsynk" type="button">Synk nå</button></div>', "Appen synker selv når den åpnes med nye sluttkurser. Har den ikke gjort det innen kl. 22:50, gjør kveldsjobben det. Bare de fire K2-listene og alarmer med navn som begynner på «K2 » endres.") +
+    lGruppe("TradingView", '<div class="lrad"><span class="lt">K2-lister og -alarmer<small id="tvstatus">–</small></span><button class="valg liten prim" id="tvsynk" type="button">Synk nå</button></div>', "Appen synker selv når den åpnes med nye sluttkurser. Har den ikke gjort det innen kl. 21:55, gjør kveldsjobben det. Bare de fire K2-listene og alarmer med navn som begynner på «K2 » endres.") +
     lGruppe("Data", '<div class="lrad"><span class="lt">Sluttkurser</span><span class="lv">' + esc(dato(META.dato, true)) + "</span></div>" + (META.kjort ? '<div class="lrad"><span class="lt">Hentet</span><span class="lv">' + esc(META.kjort) + "</span></div>" : "") +
       '<div class="lrad"><span class="lt">Aksjer</span><span class="lv">' + META.antall + '</span></div><div class="lrad"><span class="lt">K2-handler siden 2017</span><span class="lv">' + META.handler_totalt + "</span></div>",
       'Oslo Børs, Euronext Expand og Euronext Growth. Kursene er splittjustert, ikke utbyttejustert, som i TradingView.<br><span id="synkstatus"></span>') + "</div>";
@@ -2037,7 +2037,7 @@ function etterLive() {
 /* ---------- TradingView: K2-lister og -alarmer synkes fra appen, uten Claude ----------
    Samme regler som bygg/tradingview.py og kveldsjobben: bare de fire K2-listene og alarmer med navn
    som begynner på «K2 », høyst 45 kall. Appen prøver når den åpnes med nye data; har den ikke klart det
-   innen kveldsjobben kl. 22:50, gjør Claude det. Status ligger i dokumentet tv/status (delt, ingen persondata). */
+   innen kveldsjobben kl. 21:55, gjør Claude det. Status ligger i dokumentet tv/status (delt, ingen persondata). */
 const TVNAVN = ["Tradingview", "TradingView MCP"], TVMAKS = 45, TVLISTER = ["K2 Nær brudd", "K2 Kjøpbar", "K2 Åpne", "K2 Uten volum"];
 const TV = {pagar: false, status: null, melding: "", startet: false};
 const kr2 = x => x.toFixed(2).replace(".", ",");
