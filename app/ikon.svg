@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0A84FF"/><stop offset=".55" stop-color="#0FA3B8"/><stop offset="1" stop-color="#30D158"/></linearGradient>
+    <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14.5" fill="url(#bg)"/>
+  <rect width="64" height="64" rx="14.5" fill="url(#gl)"/>
+  <path d="M9 30.5h46" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <g stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+    <path d="M17 33v20M29 29v20M43 13v26" />
+  </g>
+  <rect x="13.5" y="37" width="7" height="12" rx="1.8" fill="#fff" fill-opacity=".55"/>
+  <rect x="25.5" y="33" width="7" height="12" rx="1.8" fill="#fff" fill-opacity=".75"/>
+  <rect x="39.5" y="18" width="7" height="17" rx="1.8" fill="#fff"/>
+  <path d="M47.5 14.5l5-5M47.8 9.5h4.7v4.7" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
